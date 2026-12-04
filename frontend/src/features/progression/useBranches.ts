@@ -6,12 +6,12 @@ import type { PlaybackState } from './usePlayback';
 import { triedAt } from './usePlayback';
 import type { ProgressionState } from './useProgression';
 
-/** How many branches grow: the interim of docs/product/screen-promise.md, 5, until #203. */
-export const BRANCH_COUNT = 5;
-
-/** The branches: the first candidates of the answer, in the order of its groups. */
-export function branchesOf(groups: CandidateGroups['groups'], count = BRANCH_COUNT): Candidate[] {
-  return groups.flatMap((group) => group.candidates).slice(0, count);
+/** The branches: candidates that carry a branch mark, in the mark's index order. */
+export function branchesOf(groups: CandidateGroups['groups']): Candidate[] {
+  return groups
+    .flatMap((group) => group.candidates)
+    .filter((c): c is Candidate & { branch: NonNullable<Candidate['branch']> } => c.branch != null)
+    .sort((a, b) => a.branch.index - b.branch.index);
 }
 
 /** Where a branch grows: after the last slot, or beside the slot of the footprint. */

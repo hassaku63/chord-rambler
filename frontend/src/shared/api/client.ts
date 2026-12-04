@@ -361,6 +361,15 @@ function parseCandidate(value: unknown, where: string): Candidate {
       style: stringAt(p, 'style', where),
     };
   }
+  if ('branch' in fields) {
+    const where = at('branch');
+    const { fields: b, basis } = labelAt(fields.branch, where);
+    candidate.branch = {
+      basis,
+      index: integerAt(b, 'index', where),
+      seat: stringAt(b, 'seat', where),
+    };
+  }
   return candidate;
 }
 

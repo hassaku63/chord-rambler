@@ -102,7 +102,7 @@ paths:
     post:
       operationId: getNextCandidates
       summary: The candidates for a slot added after the last
-      description: "Answers with the chords that may follow the last slot of the progression in a slot of the beats given, as query.NextCandidates gives them: three groups (diatonic, secondary-dominant, borrowed) in this order, each with all of its chords. The diatonic group is ordered by the catalogue of function transitions the server loads when it starts. Each label carries its basis. No sentences are returned."
+      description: "Answers with the chords that may follow the last slot of the progression in a slot of the beats given, as query.NextCandidates gives them: three groups (diatonic, secondary-dominant, borrowed) in this order, each with all of its chords. The diatonic group is ordered by the catalogue of function transitions the server loads when it starts. Candidates chosen as branches (query.Branches) carry an optional branch mark (index, seat, basis school); the others leave it out. Each label carries its basis. No sentences are returned."
       requestBody:
         required: true
         content:
@@ -532,6 +532,23 @@ components:
             - $ref: "#/components/schemas/CadenceLabel"
         preference:
           $ref: "#/components/schemas/PreferenceLabel"
+        branch:
+          $ref: "#/components/schemas/BranchLabel"
+    BranchLabel:
+      type: object
+      description: "That the candidate is a branch chosen from the next candidates (docs/architecture/theory-conventions.md, 8). Absent when the candidate is not a branch. Present only on next-candidates for now; slot-candidates leave it out until the experience-B slice."
+      required: [basis, index, seat]
+      properties:
+        basis:
+          $ref: "#/components/schemas/Basis"
+        index:
+          type: integer
+          minimum: 1
+          description: The 1-based order of the branch among the branches returned.
+        seat:
+          type: string
+          description: "The seat the branch fills: a diatonic function (tonic, subdominant, dominant) or a kind (secondary-dominant, borrowed)."
+          enum: [tonic, subdominant, dominant, secondary-dominant, borrowed]
     SlotCandidate:
       description: The labels of a Candidate, and those that look at the next slot and at the role of the slot.
       allOf:

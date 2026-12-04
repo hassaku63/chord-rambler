@@ -104,20 +104,98 @@ func TestNextCandidatesAfterG7InC(t *testing.T) {
 			  "reading": {"basis": "school", "kind": "diatonic", "function": "tonic", "modes": [], "fromParallelMinor": false},
 			  "rootMotion": {"basis": "computation", "interval": "P4"}, "commonTones": {"basis": "computation", "count": 1},
 			  "resolution": {"basis": "school", "resolution": "expected"},
-			  "preference": {"basis": "convention", "from": "dominant", "to": "tonic", "preference": "common", "style": "classical"}}`},
+			  "preference": {"basis": "convention", "from": "dominant", "to": "tonic", "preference": "common", "style": "classical"},
+			  "branch": {"basis": "school", "index": 1, "seat": "tonic"}}`},
 		{"secondary-dominant",
 			[]string{"A", "A7", "B", "B7", "C7", "D", "D7", "E", "E7"},
 			`{"chord": {"basis": "definition", "name": "A"}, "roman": {"basis": "school", "numeral": "V/ii"},
 			  "reading": {"basis": "school", "kind": "secondary-dominant", "function": "none", "modes": [], "fromParallelMinor": false, "target": 2},
 			  "rootMotion": {"basis": "computation", "interval": "M2"}, "commonTones": {"basis": "computation", "count": 0},
-			  "resolution": {"basis": "school", "resolution": "irregular"}}`},
+			  "resolution": {"basis": "school", "resolution": "irregular"},
+			  "branch": {"basis": "school", "index": 4, "seat": "secondary-dominant"}}`},
 		{"borrowed",
 			[]string{"E♭", "E♭maj7", "Fm", "Fm7", "A♭", "A♭maj7", "B♭", "B♭7"},
 			`{"chord": {"basis": "definition", "name": "E♭"}, "roman": {"basis": "computation", "numeral": "♭III"},
 			  "reading": {"basis": "school", "kind": "borrowed", "function": "none", "modes": ["dorian", "phrygian", "aeolian"], "fromParallelMinor": true},
 			  "rootMotion": {"basis": "computation", "interval": "m6"}, "commonTones": {"basis": "computation", "count": 1},
-			  "resolution": {"basis": "school", "resolution": "irregular"}}`},
+			  "resolution": {"basis": "school", "resolution": "irregular"},
+			  "branch": {"basis": "school", "index": 5, "seat": "borrowed"}}`},
 	})
+}
+
+type branchMarkWant struct {
+	index int
+	seat  string
+	chord string
+}
+
+// The examples of #203, written as branch marks on the next-candidates answer
+// (index, seat, chord). Candidates that are not branches leave the mark out.
+func TestNextCandidatesBranchMarks(t *testing.T) {
+	tests := []struct {
+		name, body string
+		want       []branchMarkWant
+	}{
+		{"after C", `{"progression": {"key": "C", "slots": [{"chord": "C", "beats": 4}]}, "beats": 4}`,
+			[]branchMarkWant{
+				{1, "subdominant", "Dm"}, {2, "tonic", "Em"}, {3, "dominant", "G"},
+				{4, "secondary-dominant", "A"}, {5, "borrowed", "E♭"},
+			}},
+		{"after G7", `{"progression": {"key": "C", "slots": [{"chord": "G7", "beats": 4}]}, "beats": 4}`,
+			[]branchMarkWant{
+				{1, "tonic", "C"}, {2, "subdominant", "Dm"}, {3, "dominant", "Bdim"},
+				{4, "secondary-dominant", "A"}, {5, "borrowed", "E♭"},
+			}},
+		{"empty", `{"progression": {"key": "C", "slots": []}, "beats": 4}`,
+			[]branchMarkWant{
+				{1, "tonic", "C"}, {2, "subdominant", "Dm"}, {3, "dominant", "G"},
+				{4, "secondary-dominant", "A"}, {5, "borrowed", "E♭"},
+			}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rec := post(t, nextCandidatesPath, tt.body)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("status = %d, want 200\n%s", rec.Code, rec.Body)
+			}
+			got := decode[candidateGroups](t, rec)
+			type markedCandidate struct {
+				Branch *struct {
+					Basis string `json:"basis"`
+					Index int    `json:"index"`
+					Seat  string `json:"seat"`
+				} `json:"branch"`
+				Chord struct {
+					Name string `json:"name"`
+				} `json:"chord"`
+			}
+			var marked []branchMarkWant
+			var total int
+			for _, g := range got.Groups {
+				for _, raw := range g.Candidates {
+					total++
+					var c markedCandidate
+					if err := json.Unmarshal(raw, &c); err != nil {
+						t.Fatal(err)
+					}
+					if c.Branch == nil {
+						continue
+					}
+					if c.Branch.Basis != "school" {
+						t.Errorf("%s: basis = %q, want school", c.Chord.Name, c.Branch.Basis)
+					}
+					marked = append(marked, branchMarkWant{c.Branch.Index, c.Branch.Seat, c.Chord.Name})
+				}
+			}
+			if total != 31 {
+				t.Errorf("%d candidates, want 31", total)
+			}
+			slices.SortFunc(marked, func(a, b branchMarkWant) int { return a.index - b.index })
+			if !slices.Equal(marked, tt.want) {
+				t.Errorf("marked = %v, want %v", marked, tt.want)
+			}
+		})
+	}
 }
 
 // A slot to prepare G7 in C is fitted by the subdominants, ii first; with no

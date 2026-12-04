@@ -88,6 +88,9 @@ func TestEveryValueHasAnIdentifier(t *testing.T) {
 		{"Style", func(t *testing.T) []string {
 			return idsOf(t, valuesOf(catalog.Classical), styleID)
 		}, []string{"classical"}},
+		{"BranchSeat", func(t *testing.T) []string {
+			return idsOf(t, valuesOf(query.SeatTonic), seatID)
+		}, []string{"tonic", "subdominant", "dominant", "secondary-dominant", "borrowed"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -130,13 +130,18 @@ function candidatesAfter(progression: Schemas['Progression']): Schemas['Candidat
     name: string,
     numeral: string,
     kind: Schemas['ChordReadingLabel']['kind'],
+    branch?: Schemas['BranchLabel'],
   ): Schemas['Candidate'] => ({
     chord: { basis: 'definition', name },
     roman: { basis: 'computation', numeral },
     reading: { ...diatonic, kind, function: 'none' },
     ...(after && { resolution: { basis: 'school', resolution: 'none' } }),
+    ...(branch && { branch }),
   });
-  const f: Schemas['Candidate'] = { ...candidate('F', 'IV', 'diatonic'), reading: diatonic };
+  const f: Schemas['Candidate'] = {
+    ...candidate('F', 'IV', 'diatonic', { basis: 'school', index: 1, seat: 'subdominant' }),
+    reading: diatonic,
+  };
   if (after) {
     f.rootMotion = { basis: 'computation', interval: 'm3' };
     f.commonTones = { basis: 'computation', count: 2 };
@@ -151,8 +156,22 @@ function candidatesAfter(progression: Schemas['Progression']): Schemas['Candidat
   return {
     groups: [
       { kind: 'diatonic', candidates: [f] },
-      { kind: 'secondary-dominant', candidates: [candidate('D7', 'V7/V', 'secondary-dominant')] },
-      { kind: 'borrowed', candidates: [candidate('Fm', 'iv', 'borrowed')] },
+      {
+        kind: 'secondary-dominant',
+        candidates: [
+          candidate('D7', 'V7/V', 'secondary-dominant', {
+            basis: 'school',
+            index: 2,
+            seat: 'secondary-dominant',
+          }),
+        ],
+      },
+      {
+        kind: 'borrowed',
+        candidates: [
+          candidate('Fm', 'iv', 'borrowed', { basis: 'school', index: 3, seat: 'borrowed' }),
+        ],
+      },
     ],
   };
 }
@@ -172,11 +191,16 @@ function candidatesFor({
   return {
     groups: candidatesAfter(before).groups.map(({ kind, candidates }) => ({
       kind,
-      candidates: candidates.map((c) => ({
-        ...c,
-        ...(next && { nextResolution: { basis: 'school', resolution: 'none' } }),
-        ...(structural && { roleFit: { basis: 'school', fit: 'undecided', unmet: [] } }),
-      })),
+      candidates: candidates.map((c) => {
+        // Branch marks belong on next-candidates only (#223); experience B is #224.
+        const withoutBranch: Schemas['SlotCandidate'] = { ...c };
+        delete withoutBranch.branch;
+        return {
+          ...withoutBranch,
+          ...(next && { nextResolution: { basis: 'school', resolution: 'none' } }),
+          ...(structural && { roleFit: { basis: 'school', fit: 'undecided', unmet: [] } }),
+        };
+      }),
     })),
   };
 }
