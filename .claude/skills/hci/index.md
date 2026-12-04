@@ -246,7 +246,7 @@
 | 判断の問い | 主の操作は大きく、近くにあるか。24×24 CSS px の正方形が的の中に収まるか、収まらないなら間隔の例外を満たすか。重要な操作は 44 に届くか。隣を押し間違えたら何が起きるか。取り返しのつかない操作が、よく使う操作の隣にないか |
 | 適切・不適切な例 | 適切: 「試聴」と「足す」の間を空け、押し間違えても足さないようにする。不適切: 枠のカードで、消す操作が長さや役割の選択と同じ大きさで隣に並ぶ |
 | chord-rambler との接点 | 操作の高さ 24px（`frontend/src/features/progression/progression.css`）、枠のカードの「消す」、候補の「足す」と「試聴」、再生の操作。axe-core の検査（`frontend/e2e/accessibility.spec.ts`）が小さすぎる的を見る |
-| 確認日 | 2026-11-18 / 間隔 365 日（NN/g、UX Tigers、WCAG 2.2 Understanding 2.5.8 を開いた。Fitts の原論文と、Apple・Google の下限の原資料は開いていない） |
+| 確認日 | 2026-12-04 / 間隔 365 日（NN/g、UX Tigers、WCAG 2.2 Understanding 2.5.8 を開いた。Fitts の原論文と、Apple・Google の下限の原資料は開いていない） |
 
 ### オブジェクト指向 UI（OOUI）
 

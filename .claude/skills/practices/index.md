@@ -137,14 +137,14 @@
 | 欄 | 内容 |
 | --- | --- |
 | 出どころ | Mark Seemann「Impureim sandwich」。https://blog.ploeh.dk/2020/03/02/impureim-sandwich/ |
-| ソース | `ploeh/ploeh.github.com:_posts/2020-03-02-impureim-sandwich.html@1034c92` |
+| ソース | `ploeh/ploeh.github.com:_posts/2020-03-02-impureim-sandwich.html@c6c8350` |
 | 何を言っているか | 純粋な関数は不純な動作を呼べないが、逆はできる。だから入口は不純になる。処理を、不純な出どころからデータを集める、そのデータで純粋な関数を呼ぶ、戻り値に基づいて状態（画面を含む）を変える、の 3 段に並べる。 |
 | 確からしさ | 一流派の主張（関数型の設計の立場、一著者の命名）。著者は、常にできるとは言っておらず、できないときは別の型を使うと答えている。誤用: 常に守る規則として扱い、計算の途中でしか要否が決まらないデータまで、先に全部読む。 |
 | 当たるべき場面 | エンジンと、画面・音の再生・保存との境目を決めるとき。エンジンの関数に、時刻・乱数・保存・音の API を触らせる差分が来たとき。 |
 | 判断の問い | エンジンの関数が、入出力・時刻・乱数・画面や音の API を、直接または引数を通して呼んでいないか。この操作を「集める、計算する、反映する」の 3 段に並べ替えられるか。 |
 | このプロジェクトの立場 | 未定 |
 | 対象 | なし |
-| 確認 | 2026-11-15 / 間隔 365 日 |
+| 確認 | 2026-12-04 / 間隔 365 日 |
 
 ## 3. 抽象を足すか、足さないか
 
@@ -257,14 +257,14 @@
 | 欄 | 内容 |
 | --- | --- |
 | 出どころ | Go wiki「TableDrivenTests」。https://go.dev/wiki/TableDrivenTests 。Go wiki「Go Code Review Comments」の「Useful Test Failures」。https://go.dev/wiki/CodeReviewComments 。標準ライブラリ `testing` の文書。https://pkg.go.dev/testing |
-| ソース | `golang/wiki:TableDrivenTests.md@fe2268b`, `golang/wiki:CodeReviewComments.md@fe2268b`, `golang/go:src/testing/testing.go@7b28810` |
-| 何を言っているか | 表の 1 行が入力と期待を持つ 1 件で、`t.Run` に名前を付けて回す。名前は `-run` の `/` で区切った式で選べる。`t.Errorf` は止まらずに続けるので、どの入力で失敗するかの形が見える。失敗の文は入力・得た値・期待の順に書き、`got` を先にする。`t.Parallel` は `t.Setenv` や `t.Chdir` と一緒に使えない。`t.Context` は、`Cleanup` の関数を呼ぶ直前に取り消される。Go 1.22 からは、ループの変数を写し直す必要がない。 |
+| ソース | `golang/wiki:TableDrivenTests.md@fe2268b`, `golang/wiki:CodeReviewComments.md@fe2268b`, `golang/go:src/testing/testing.go@e606b44` |
+| 何を言っているか | 表の 1 行が入力と期待を持つ 1 件で、`t.Run` に名前を付けて回す。名前は `-run` の `/` で区切った式で選べる。`t.Errorf` は止まらずに続けるので、どの入力で失敗するかの形が見える。失敗の文は入力・得た値・期待の順に書き、`got` を先にする。`t.Parallel` は `t.Setenv` や `t.Chdir` と一緒に使えず、サブテストで呼ぶと親のテスト関数が戻るまで実行が再開されない。`t.Context` は、`Cleanup` の関数を呼ぶ直前に取り消される。Go 1.22 からは、ループの変数を写し直す必要がない。 |
 | 確からしさ | 公式の推奨（Go のチームの wiki と標準ライブラリの文書）。wiki は、表を map にすると順序に依らないことを確かめられる、とも書く。誤用: 失敗の文に入力を書かず、どの行が落ちたか分からない。比べる補助の関数を自作して、失敗の文を貧しくする。 |
 | 当たるべき場面 | エンジンの事例のテスト（「事例をデータの表にする」の Go での書き方）を書く、レビューするとき。テストを並行にするか決めるとき。テストで `context.Context` が要るとき。 |
 | 判断の問い | 落ちたとき、テストのコードを読まずに、どの入力で何を得て何を期待したかが分かるか。`t.Fatalf` は、それ以上続けても意味がない所だけで使っているか。並行にしたテストが、環境変数・作業ディレクトリ・共有の値を触っていないか。 |
 | このプロジェクトの立場 | エンジンのテストはテーブル駆動（`docs/dev/workflow.md` の「テストの書き方」）。ループの変数の写し直しは lint が落とす（`backend/.golangci.yml` の `copyloopvar`）。並行にするかは未定 |
 | 対象 | `go@1.27` |
-| 確認 | 2026-11-15 / 間隔 180 日 |
+| 確認 | 2026-12-04 / 間隔 180 日 |
 
 ### `log/slog` の属性は、書き方をそろえ、共通のものは `With` で付ける
 
@@ -374,15 +374,15 @@
 
 | 欄 | 内容 |
 | --- | --- |
-| 出どころ | Testing Library の文書「About Queries」の「Priority」。https://testing-library.com/docs/queries/about#priority |
-| ソース | `testing-library/testing-library-docs:docs/queries/about.mdx@7c49d04` |
+| 出どころ | Testing Library の文書「About Queries」の「Priority」。https://testing-library.com/docs/queries/about/#priority |
+| ソース | `testing-library/testing-library-docs:docs/queries/about.mdx@749ce3b` |
 | 何を言っているか | テストは利用者の使い方に似せる。問い合わせは、誰でも使える手がかり（役割と名前、ラベル、プレースホルダー、文字、入力の値）、意味の属性（代替の文字、`title`）、テスト用の ID の順に選ぶ。役割と名前でほぼ何でも取れ、取れないなら UI が使いにくい印かもしれない。テスト用の ID は、利用者に見えないので、役割や文字で取れないときだけにする。 |
 | 確からしさ | 公式の推奨（道具の作者の指針）。誤用: 取りにくい要素にテスト用の ID を付けて済ませ、UI が読み上げで使えないことに気づかない。 |
 | 当たるべき場面 | 画面のテストを書く、レビューするとき。テストのために要素へ属性を足したくなったとき。 |
 | 判断の問い | この問い合わせは、上の段の手がかりで書けないか。テスト用の ID を足すなら、役割や文字で取れない理由を言えるか。 |
 | このプロジェクトの立場 | DOM の直接の操作と `container` は lint が落とす（`frontend/eslint.config.js` の `eslint-plugin-testing-library`）。問い合わせの段の選び方は未定 |
 | 対象 | `@testing-library/react@16` |
-| 確認 | 2026-11-15 / 間隔 365 日 |
+| 確認 | 2026-12-04 / 間隔 365 日 |
 
 ### Vitest のモックは、何が自動で戻るかを知って戻す
 
