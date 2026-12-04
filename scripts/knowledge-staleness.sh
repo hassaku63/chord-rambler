@@ -85,9 +85,11 @@ if [ "$offline" -eq 0 ]; then
     code=${out%% *}; final=${out#* }
     case "$code" in
       200)
-        # Ignore a trailing slash or http->https; report a different host or path.
-        a=$(printf '%s' "$url" | sed -E 's#^https?://##; s#/$##')
-        b=$(printf '%s' "$final" | sed -E 's#^https?://##; s#/$##')
+        # Ignore a trailing slash, http->https, or a #fragment (curl never sends
+        # it, so url_effective cannot keep it even when the page is unchanged).
+        # Use | as the sed delimiter so a literal # in the fragment strip is safe.
+        a=$(printf '%s' "$url" | sed -E 's|^https?://||; s|#.*||; s|/$||')
+        b=$(printf '%s' "$final" | sed -E 's|^https?://||; s|#.*||; s|/$||')
         [ "$a" = "$b" ] || moved+="- $url → $final"$'\n' ;;
       401|403|429) refused+="- $url（$code）"$'\n' ;;
       *) broken+="- $url（$code）"$'\n' ;;
