@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/hassaku63/chord-rambler/backend/internal/material"
+	"github.com/hassaku63/chord-rambler/backend/internal/progression"
 	"github.com/hassaku63/chord-rambler/backend/internal/query"
 	"github.com/hassaku63/chord-rambler/backend/internal/reading"
 )
@@ -42,6 +44,12 @@ type (
 		Resolution  *resolutionLabel   `json:"resolution,omitempty"`
 		Cadence     *cadenceLabel      `json:"cadence,omitempty"`
 		Preference  *preferenceLabel   `json:"preference,omitempty"`
+		Branch      *branchLabel       `json:"branch,omitempty"`
+	}
+	branchLabel struct {
+		Basis string `json:"basis"`
+		Index int    `json:"index"`
+		Seat  string `json:"seat"`
 	}
 	slotCandidateLabels struct {
 		candidateLabels
@@ -136,9 +144,15 @@ func (a *api) nextCandidates() http.HandlerFunc {
 			// The slot asked about is the one after the last.
 			return groupsResponse[candidateLabels]{}, inSlot(p.Len(), err)
 		}
+		marks, err := branchMarksOf(p, groups)
+		if err != nil {
+			return groupsResponse[candidateLabels]{}, err
+		}
 		out := groupsResponse[candidateLabels]{Groups: make([]candidateGroup[candidateLabels], 0, len(groups))}
 		for _, g := range groups {
-			cg, err := groupOf(g.Kind, g.Candidates, labelsOf)
+			cg, err := groupOf(g.Kind, g.Candidates, func(c query.Candidate) (candidateLabels, error) {
+				return labelsOf(c, marks[c.Chord])
+			})
 			if err != nil {
 				return groupsResponse[candidateLabels]{}, err
 			}
@@ -186,9 +200,28 @@ func groupOf[C, O any](kind reading.Kind, cs []C, labels func(C) (O, error)) (ca
 	return out, nil
 }
 
+// branchMarksOf maps each branch's chord to its mark, as query.Branches chooses
+// them. A chord that is not a branch has no entry.
+func branchMarksOf(p progression.Progression, groups []query.CandidateGroup) (map[material.Chord]*branchLabel, error) {
+	branches, err := query.Branches(p, groups)
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[material.Chord]*branchLabel, len(branches))
+	school := basisID(query.School)
+	for _, b := range branches {
+		out[b.Candidate.Chord] = &branchLabel{
+			Basis: school,
+			Index: b.Index,
+			Seat:  seatID(b.Seat),
+		}
+	}
+	return out, nil
+}
+
 // labelsOf writes the labels of a candidate. The numeral is written from the
-// candidate's position.
-func labelsOf(c query.Candidate) (candidateLabels, error) {
+// candidate's position. mark is the branch mark when the candidate is a branch.
+func labelsOf(c query.Candidate, mark *branchLabel) (candidateLabels, error) {
 	name, err := chordNameOf(c.Chord)
 	if err != nil {
 		return candidateLabels{}, err
@@ -203,6 +236,7 @@ func labelsOf(c query.Candidate) (candidateLabels, error) {
 		Reading:    chordReadingOf(c.Reading.Basis(), c.Reading.Main),
 		Resolution: resolutionOf(c.Resolution),
 		Cadence:    cadenceOf(c.Cadence),
+		Branch:     mark,
 	}
 	if l := c.RootMotion; l != nil {
 		out.RootMotion = &rootMotionLabel{Basis: basisID(l.Basis()), Interval: l.Interval.String()}
@@ -219,9 +253,10 @@ func labelsOf(c query.Candidate) (candidateLabels, error) {
 	return out, nil
 }
 
-// slotLabelsOf writes the labels of a candidate for a slot to fill.
+// slotLabelsOf writes the labels of a candidate for a slot to fill. Branch
+// marks are left out (experience B / #224).
 func slotLabelsOf(c query.SlotCandidate) (slotCandidateLabels, error) {
-	base, err := labelsOf(c.Candidate)
+	base, err := labelsOf(c.Candidate, nil)
 	if err != nil {
 		return slotCandidateLabels{}, err
 	}

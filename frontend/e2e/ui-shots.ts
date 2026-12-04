@@ -76,7 +76,7 @@ const states: { name: string; reach: (page: Page) => Promise<void> }[] = [
     reach: async (page) => {
       await openScreen(page);
       await addByName(page, 'C');
-      await pickBranch(page, 'F IV');
+      await pickBranch(page, 'Dm ii');
     },
   },
   {
@@ -86,8 +86,8 @@ const states: { name: string; reach: (page: Page) => Promise<void> }[] = [
       for (const chord of ['C', 'Am']) {
         await addByName(page, chord);
       }
-      await pickBranch(page, 'F IV');
-      await page.getByRole('button', { name: 'F を確定する', exact: true }).click();
+      await pickBranch(page, 'Dm ii');
+      await page.getByRole('button', { name: 'Dm を確定する', exact: true }).click();
       await branches(page);
       await expect(page.getByRole('toolbar', { name: '探索の足跡' })).toBeVisible();
     },
