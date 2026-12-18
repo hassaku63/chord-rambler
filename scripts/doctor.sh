@@ -22,6 +22,7 @@ report() { # tool wanted found
 report golang "$(want golang)" "$(cd backend && go version 2>/dev/null | awk '{ sub(/^go/, "", $3); print $3 }')"
 report nodejs "$(want nodejs)" "$(node --version 2>/dev/null)"
 report golangci-lint "$(want golangci-lint)" "$(golangci-lint version 2>/dev/null | sed -nE 's/.*version v?([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')"
+report terraform "$(want terraform)" "$(terraform version 2>/dev/null | head -1 | sed -nE 's/^Terraform v([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')"
 # `make actions-lint` falls back to the pinned image, so a running Docker is enough.
 docker_running() { docker info >/dev/null 2>&1; }
 if command -v actionlint >/dev/null 2>&1 || ! docker_running; then

@@ -26,7 +26,9 @@ jobs:
           fetch-depth: 2
       - name: Tool versions from .tool-versions
         id: tv
-        run: echo "lint=v$(awk '$1 == "golangci-lint" { print $2 }' .tool-versions)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "lint=v$(awk '$1 == "golangci-lint" { print $2 }' .tool-versions)" >> "$GITHUB_OUTPUT"
+          echo "terraform=$(awk '$1 == "terraform" { print $2 }' .tool-versions)" >> "$GITHUB_OUTPUT"
       # CI uses the Go the application is built with, not the runner's.
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -50,6 +52,11 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
         working-directory: frontend
+      # `make check` runs terraform fmt and validate on deploy/terraform.
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ steps.tv.outputs.terraform }}
+          terraform_wrapper: false
       # `make e2e` needs the Chromium of the Playwright in the lockfile.
       # The runner already has the libraries Chromium needs; --with-deps would also
       # fetch nine font packages from apt, which once took five minutes (#57).

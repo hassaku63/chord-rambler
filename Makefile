@@ -13,6 +13,7 @@ COMPOSE := GO_VERSION=$(GO_VERSION) NODE_VERSION=$(NODE_VERSION) VERSION=$(VERSI
 
 .PHONY: help setup check doctor fmt fmt-check lint test build dev-backend dev-frontend \
         image up down logs smoke dockerfile-lint pr-size \
+        deploy deploy-plan deploy-bootstrap deploy-destroy terraform-fmt terraform-fmt-check terraform-validate \
         docs-check practices-check standards-check hci-check bundle-budget shell-lint actions-lint \
         backend-fmt backend-fmt-check backend-lint backend-test backend-build backend-deps-check \
         frontend-fmt frontend-fmt-check frontend-typecheck frontend-lint frontend-test frontend-build frontend-deps-check e2e chromium-check
@@ -21,17 +22,17 @@ help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
 # Every gate. CI calls this same target.
-check: fmt-check lint test build bundle-budget e2e docs-check practices-check standards-check hci-check ## Run every gate
+check: fmt-check lint test build bundle-budget e2e docs-check practices-check standards-check hci-check terraform-validate ## Run every gate
 
 setup: ## Install the dependencies (Go modules, npm packages)
 	cd $(BACKEND) && go mod download
 	cd $(FRONTEND) && npm ci
 
-doctor: ## Compare local Go / Node / golangci-lint / actionlint with .tool-versions
+doctor: ## Compare local Go / Node / golangci-lint / actionlint / Terraform with .tool-versions
 	bash scripts/doctor.sh
 
-fmt: backend-fmt frontend-fmt ## Format all code in place
-fmt-check: backend-fmt-check frontend-fmt-check ## Verify formatting without changing files
+fmt: backend-fmt frontend-fmt terraform-fmt ## Format all code in place
+fmt-check: backend-fmt-check frontend-fmt-check terraform-fmt-check ## Verify formatting without changing files
 lint: backend-lint frontend-lint shell-lint actions-lint ## Run every linter
 test: backend-test frontend-test ## Run every test
 build: backend-build frontend-build ## Build the API server (backend/bin/server) and the screen (frontend/dist)
@@ -121,6 +122,30 @@ dockerfile-lint: ## hadolint the Dockerfile, with a local hadolint or the pinned
 	if command -v hadolint >/dev/null; then hadolint Dockerfile; \
 	elif docker info >/dev/null 2>&1; then docker run --rm -i "hadolint/hadolint:v$$v" < Dockerfile; \
 	else echo "dockerfile-lint: needs hadolint $$v or a running Docker"; exit 1; fi
+
+# --- deployment to ECS (docs/dev/deploy.md; AWS_PROFILE, default isucon2026) ---
+
+deploy-bootstrap: ## Create the S3 bucket for the Terraform state, once per account
+	bash scripts/deploy.sh bootstrap
+
+deploy: ## Build and push the images of HEAD to ECR, then terraform apply
+	bash scripts/deploy.sh apply
+
+deploy-plan: ## Show what make deploy would change
+	bash scripts/deploy.sh plan
+
+deploy-destroy: ## Remove everything Terraform made (the state bucket stays)
+	bash scripts/deploy.sh destroy
+
+terraform-fmt: ## terraform fmt in place
+	terraform fmt -recursive deploy/terraform
+
+terraform-fmt-check: ## Fail if any Terraform file is not terraform fmt-ed
+	terraform fmt -check -recursive deploy/terraform
+
+terraform-validate: ## terraform validate without a backend (fetches the provider the first time)
+	terraform -chdir=deploy/terraform init -backend=false -input=false >/dev/null
+	terraform -chdir=deploy/terraform validate
 
 # --- size of the change ------------------------------------------------------
 
