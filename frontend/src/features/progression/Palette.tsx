@@ -1,0 +1,153 @@
+import { useState } from 'react';
+import type { Candidate, SlotCandidate } from '@/shared/api/client';
+import { KEY_TRIADS, OUTSIDE_KINDS } from './words';
+
+/** What a pad needs of a candidate, whether it is for the next chord or for one in place. */
+export type PadChord = Pick<Candidate, 'chord' | 'roman' | 'members' | 'explanation'> & {
+  branch?: Candidate['branch'];
+};
+
+export type PaletteGroups = { kind: string; candidates: (Candidate | SlotCandidate)[] }[];
+
+/** The pads in their places: the seven of the key, two outside it, and the rest. */
+export function arrange(groups: PaletteGroups): {
+  inKey: (PadChord | null)[];
+  outside: PadChord[];
+  more: PadChord[];
+} {
+  const all = groups.flatMap((g) => g.candidates.map((c) => ({ kind: g.kind, c })));
+  const diatonic = all.filter((x) => x.kind === 'diatonic').map((x) => x.c);
+  const inKey = KEY_TRIADS.map((n) => diatonic.find((c) => c.roman.numeral === n) ?? null);
+  // One from each group outside the key: the branch the engine chose, else the first.
+  const outside = OUTSIDE_KINDS.flatMap((kind) => {
+    const group = all.filter((x) => x.kind === kind).map((x) => x.c as PadChord);
+    const pick = group.find((c) => c.branch !== undefined) ?? group[0];
+    return pick === undefined ? [] : [pick];
+  });
+  const shown = new Set([...inKey, ...outside]);
+  const more = all.map((x) => x.c as PadChord).filter((c) => !shown.has(c));
+  return { inKey, outside, more };
+}
+
+/** Whether the palette adds a chord after the last, or puts one in place of a chord. */
+export type PaletteMode =
+  { kind: 'add'; at: number } | { kind: 'replace'; index: number; name: string };
+
+type PadProps = {
+  chord: PadChord;
+  digit?: number | undefined;
+  take: string;
+  trying: boolean;
+  onTry: (chord: PadChord) => void;
+  onTake: (chord: PadChord) => void;
+};
+
+function Pad({ chord, digit, take, trying, onTry, onTake }: PadProps) {
+  const name = chord.chord.name;
+  return (
+    <li className="sk-pad" data-trying={trying || undefined}>
+      <button
+        type="button"
+        className="sk-pad-try"
+        onClick={() => onTry(chord)}
+        onDoubleClick={() => onTake(chord)}
+      >
+        {digit !== undefined && (
+          <kbd className="sk-pad-digit" aria-hidden="true">
+            {digit}
+          </kbd>
+        )}
+        <span className="sk-pad-name">{name}</span>
+        <span className="sk-pad-roman">{chord.roman.numeral}</span>
+        <span className="sk-pad-brief">{chord.explanation.brief?.text ?? ''}</span>
+        <span className="sk-sr">を聴く</span>
+      </button>
+      <button type="button" className="sk-pad-take" onClick={() => onTake(chord)}>
+        <span className="sk-sr">{name} を</span>
+        {take}
+      </button>
+    </li>
+  );
+}
+
+type PaletteProps = {
+  mode: PaletteMode;
+  groups: PaletteGroups | null;
+  busy: boolean;
+  trying: string | null;
+  onTry: (chord: PadChord) => void;
+  onTake: (chord: PadChord) => void;
+  onTyped: (name: string) => void;
+};
+
+/**
+ * The chords to try and take. The seven of the key keep their places (and
+ * the keys 1 to 7), so that the hand learns them; each says in a word what it
+ * would do here, as the engine reads it.
+ */
+export function Palette({ mode, groups, busy, trying, onTry, onTake, onTyped }: PaletteProps) {
+  const [typed, setTyped] = useState('');
+  const take = mode.kind === 'add' ? '足す' : '替える';
+  const heading =
+    mode.kind === 'add'
+      ? `つぎのコード（${mode.at + 1} 番目に足す）`
+      : `${mode.index + 1} 番目の ${mode.name} を替える`;
+  const { inKey, outside, more } = arrange(groups ?? []);
+  const pad = (chord: PadChord, digit?: number) => (
+    <Pad
+      key={chord.chord.name}
+      chord={chord}
+      digit={digit}
+      take={take}
+      trying={trying === chord.chord.name}
+      onTry={onTry}
+      onTake={onTake}
+    />
+  );
+  return (
+    <section className="sk-palette" aria-labelledby="sk-palette-heading" aria-busy={busy}>
+      <h2 id="sk-palette-heading">{heading}</h2>
+      {groups === null ? (
+        <p className="sk-note">コードを読み込んでいます。</p>
+      ) : (
+        <>
+          <h3>キーの中</h3>
+          <ul className="sk-pads sk-pads-key">
+            {inKey.map((chord, i) => (chord === null ? null : pad(chord, i + 1)))}
+          </ul>
+          {outside.length > 0 && (
+            <>
+              <h3>キーの外</h3>
+              <ul className="sk-pads">{outside.map((chord) => pad(chord))}</ul>
+            </>
+          )}
+          <details className="sk-more">
+            <summary>もっと見る（{more.length}）</summary>
+            <ul className="sk-pads sk-pads-small">{more.map((chord) => pad(chord))}</ul>
+          </details>
+        </>
+      )}
+      <form
+        className="sk-typed"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (typed.trim() !== '') {
+            onTyped(typed.trim());
+            setTyped('');
+          }
+        }}
+      >
+        <label>
+          コード名で入れる
+          <input
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            placeholder="例: Csus4"
+            autoComplete="off"
+          />
+        </label>
+        <button type="submit">{take}</button>
+      </form>
+    </section>
+  );
+}

@@ -1,0 +1,163 @@
+import type { ProgressionReading, Slot, SlotReading } from '@/shared/api/client';
+import { TERMS, wordFor } from './terms';
+import type { ReadingState } from './useProgressionReading';
+import { FUNCTION_WORK } from './words';
+
+type ChordSlot = Extract<SlotReading, { content: 'chord' }>;
+
+function chordReading(slot: SlotReading | undefined): ChordSlot | null {
+  return slot?.content === 'chord' ? slot : null;
+}
+
+/** How many chords a row holds before it wraps: four bars, one phrase of the engine. */
+const ROW_LENGTH = 4;
+
+/**
+ * The reading of the whole sketch as values in a line, not a sentence: the
+ * functions in order (T S D T), the cadences, and the chords outside the key.
+ */
+export function summaryOf(reading: ProgressionReading): {
+  functions: string;
+  cadences: string[];
+  outside: number;
+} {
+  const chords = reading.slots.map(chordReading);
+  return {
+    functions: chords
+      .map((c) => (c === null ? '・' : (wordFor(TERMS.functionMark, c.reading.function) ?? '－')))
+      .join(' '),
+    cadences: chords.flatMap((c) => {
+      const word = c === null ? null : wordFor(TERMS.cadence, c.cadence.cadence);
+      return word === null ? [] : [word];
+    }),
+    outside: chords.filter((c) => c !== null && c.reading.kind !== 'diatonic').length,
+  };
+}
+
+/** The one line of values above the row; nothing while the sketch is empty or not read. */
+export function Summary({ reading }: { reading: ReadingState }) {
+  if (reading.state !== 'read' || reading.reading.slots.length === 0) {
+    return null;
+  }
+  const { functions, cadences, outside } = summaryOf(reading.reading);
+  return (
+    <dl className="sk-summary" aria-label="進行の読み">
+      <div>
+        <dt>機能の並び</dt>
+        <dd>{functions}</dd>
+      </div>
+      <div>
+        <dt>終止</dt>
+        <dd>{cadences.length === 0 ? 'なし' : cadences.join('、')}</dd>
+      </div>
+      <div>
+        <dt>キーの外のコード</dt>
+        <dd>{outside}</dd>
+      </div>
+    </dl>
+  );
+}
+
+type TileProps = {
+  slot: Slot;
+  index: number;
+  reading: ChordSlot | null;
+  selected: boolean;
+  sounding: boolean;
+  /** Whether a chord follows, so that the resolution toward it can show. */
+  followed: boolean;
+  onSelect: (index: number) => void;
+};
+
+/** The words a tile shows, from the chord's reading; none while it is not read. */
+function wordsOf(reading: ChordSlot | null, followed: boolean) {
+  if (reading === null) {
+    return { fn: 'none', work: null, roman: '', kind: null, cadence: null, resolution: null };
+  }
+  const fn = reading.reading.function;
+  const kind = wordFor(TERMS.kind, reading.reading.kind);
+  return {
+    fn,
+    work: FUNCTION_WORK[fn as keyof typeof FUNCTION_WORK] ?? null,
+    roman: reading.roman?.numeral ?? '',
+    kind: kind === TERMS.kind.diatonic ? null : kind,
+    cadence: wordFor(TERMS.cadence, reading.cadence.cadence),
+    resolution: followed ? wordFor(TERMS.resolution, reading.resolution.resolution) : null,
+  };
+}
+
+function Tile({ slot, index, reading, selected, sounding, followed, onSelect }: TileProps) {
+  const { fn, work, roman, kind, cadence, resolution } = wordsOf(reading, followed);
+  const name = slot.chord ?? '休み';
+  return (
+    <li className="sk-cell">
+      <button
+        type="button"
+        className={`sk-tile sk-fn-${fn}`}
+        aria-pressed={selected}
+        aria-current={sounding ? 'true' : undefined}
+        data-index={index}
+        onClick={() => onSelect(index)}
+      >
+        <span className="sk-sr">{index + 1} 番目 </span>
+        <span className="sk-tile-name">{name}</span>
+        <span className="sk-tile-roman">{roman}</span>
+        <span className="sk-tile-work">
+          {work}
+          {work !== null && <small>{wordFor(TERMS.function, fn)}</small>}
+        </span>
+        {kind !== null && <span className="sk-tile-kind">{kind}</span>}
+      </button>
+      {resolution !== null && (
+        <span className={`sk-res sk-res-${reading?.resolution.resolution ?? ''}`}>
+          {resolution}
+        </span>
+      )}
+      {cadence !== null && <span className="sk-cadence">{cadence}</span>}
+    </li>
+  );
+}
+
+type RowProps = {
+  slots: Slot[];
+  reading: ReadingState;
+  selected: number | null;
+  sounding: number | null;
+  onSelect: (index: number) => void;
+};
+
+/**
+ * The sketch's chords in time order, four to a line. A tile shows the chord,
+ * its Roman numeral and the work of its function; the reading's resolution
+ * shows after the chord that moves, and its cadence under the chord it ends on.
+ */
+export function ChordRow({ slots, reading, selected, sounding, onSelect }: RowProps) {
+  const read = reading.state === 'read' ? reading.reading.slots : [];
+  const rows: number[][] = [];
+  slots.forEach((_, i) => {
+    if (i % ROW_LENGTH === 0) {
+      rows.push([]);
+    }
+    rows.at(-1)?.push(i);
+  });
+  return (
+    <div className="sk-rows" aria-label="コードの並び" role="group">
+      {rows.map((indexes) => (
+        <ol key={indexes[0]} className="sk-row" start={(indexes[0] ?? 0) + 1}>
+          {indexes.map((i) => (
+            <Tile
+              key={i}
+              slot={slots[i] ?? { beats: 4 }}
+              index={i}
+              reading={chordReading(read[i])}
+              selected={selected === i}
+              sounding={sounding === i}
+              followed={i < slots.length - 1}
+              onSelect={onSelect}
+            />
+          ))}
+        </ol>
+      ))}
+    </div>
+  );
+}

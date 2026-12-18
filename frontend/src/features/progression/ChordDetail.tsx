@@ -1,0 +1,88 @@
+import type { Candidate } from '@/shared/api/client';
+import type { LabelRow } from './labels';
+import { TERMS, wordFor } from './terms';
+
+type Sentence = Candidate['explanation']['mechanism'][number];
+
+/** What the panel explains: a chord with the engine's sentences, or with its labels only. */
+export type DetailSubject = {
+  /** The chord and where it is: 「Am（2 番目）」, 「G（足すなら 5 番目）」. */
+  title: string;
+  members: string[];
+  sentences: Sentence[] | null;
+  /** The labels to show when the engine gives no sentences for the chord. */
+  rows: LabelRow[];
+};
+
+function Said({ sentence }: { sentence: Sentence }) {
+  const basis = wordFor(TERMS.basis, sentence.basis) ?? sentence.basis;
+  return (
+    <li>
+      {sentence.text}
+      <span className="sk-basis" title={`根拠: ${basis}`}>
+        {basis}
+      </span>
+    </li>
+  );
+}
+
+/**
+ * The panel beside the palette: how the chord works where it is. The
+ * sentences are the engine's (docs/architecture/explanations.md); the screen
+ * writes none. Those about the chord's work show first; the facts of the move
+ * (root motion, common tones, how common it is) open below.
+ */
+export function ChordDetail({ subject }: { subject: DetailSubject | null }) {
+  if (subject === null) {
+    return (
+      <section className="sk-detail" aria-label="しくみ">
+        <h2>しくみ</h2>
+        <p className="sk-note">コードを押すと、ここにそのコードのしくみが出ます。</p>
+      </section>
+    );
+  }
+  const { title, members, sentences, rows } = subject;
+  const first = sentences?.filter((s) => s.basis === 'school' || s.basis === 'definition') ?? [];
+  const rest = sentences?.filter((s) => !first.includes(s)) ?? [];
+  return (
+    <section className="sk-detail" aria-label="しくみ">
+      <h2>{title} のしくみ</h2>
+      {members.length > 0 && (
+        <p className="sk-members">
+          構成音 <span>{members.join(' ')}</span>
+        </p>
+      )}
+      {sentences === null ? (
+        <dl className="sk-rows-list">
+          {rows.map((row) => (
+            <div key={row.term}>
+              <dt>{row.term}</dt>
+              <dd>
+                {row.word}
+                <span className="sk-basis">{row.basis}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <>
+          <ul className="sk-sentences">
+            {first.map((s) => (
+              <Said key={s.text} sentence={s} />
+            ))}
+          </ul>
+          {rest.length > 0 && (
+            <details className="sk-more">
+              <summary>もっと詳しく</summary>
+              <ul className="sk-sentences">
+                {rest.map((s) => (
+                  <Said key={s.text} sentence={s} />
+                ))}
+              </ul>
+            </details>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
