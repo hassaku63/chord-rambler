@@ -143,9 +143,11 @@ terraform-fmt: ## terraform fmt in place
 terraform-fmt-check: ## Fail if any Terraform file is not terraform fmt-ed
 	terraform fmt -check -recursive deploy/terraform
 
+# Its own data directory, so the S3 backend that make deploy sets up (and its
+# AWS session) is not needed here.
 terraform-validate: ## terraform validate without a backend (fetches the provider the first time)
-	terraform -chdir=deploy/terraform init -backend=false -input=false >/dev/null
-	terraform -chdir=deploy/terraform validate
+	TF_DATA_DIR=.terraform/validate terraform -chdir=deploy/terraform init -backend=false -input=false >/dev/null
+	TF_DATA_DIR=.terraform/validate terraform -chdir=deploy/terraform validate
 
 # --- size of the change ------------------------------------------------------
 
