@@ -31,9 +31,29 @@ var endings = map[query.Basis][]string{
 // muddy", and no choice of the user is wrong.
 var forbidden = []string{"濁らない", "安全", "使える", "使えない", "誤り", "間違い"}
 
+// briefEndings is how a brief of each basis may end: as the sentences may, but
+// a phrase without the full stop (docs/architecture/explanations.md, "枝の一言").
+var briefEndings = map[query.Basis][]string{
+	query.Definition: {"でできている"},
+	query.School: {
+		"正格終止", "変格終止", "半終止", "解決する先",
+		"（トニック）", "（サブドミナント）", "緊張を作る", "へ向かうドミナント", "借りた和音",
+	},
+}
+
 // checkSentence reports what is wrong with a sentence of the basis: no text,
 // an ending its basis does not allow, or a forbidden word.
 func checkSentence(s text.Sentence) []string {
+	return checkEnding(s, endings)
+}
+
+// checkBrief reports what is wrong with a brief as checkSentence does, by the
+// endings of a brief.
+func checkBrief(s text.Sentence) []string {
+	return checkEnding(s, briefEndings)
+}
+
+func checkEnding(s text.Sentence, endings map[query.Basis][]string) []string {
 	var out []string
 	if s.Text == "" {
 		out = append(out, "no text")
@@ -195,6 +215,15 @@ func testReadingSentences(t *testing.T) {
 						check(t, l.Main, l.Basis(), s, ok)
 						if ok && kind == reading.FactsOnly {
 							t.Errorf("%+v: facts only gave %q", l.Main, s.Text)
+						}
+						// With no other label, the brief is of the reading, and
+						// there is one exactly when the reading has a sentence.
+						b, bok := text.Brief(query.Candidate{Reading: l})
+						if bok != ok {
+							t.Errorf("%+v: brief %v, sentence %v", l.Main, bok, ok)
+						}
+						if bok {
+							checkBriefOf(t, l.Main, text.ReadingFact, l.Basis(), b)
 						}
 					}
 				}
