@@ -147,5 +147,5 @@
 | 計画のタブ | plan tab | 画面のタブ `plan` | 体験 B を行うタブ。探索のタブと、同じ進行を扱う |
 | ノード | node | — | キャンバスの上の和音の印 |
 | 本線 | main line | — | キャンバスの上で、確定した枠のノードを順につないだもの。進行と同じ並び |
-| 枝 | branch | `query.Branches`、`query.Branch`、`query.BranchSeat`。画面 `Branches`、`useBranches` | 末尾の次の候補から、意図の違う席ごとに選んだ代表（流儀の 8）。画面では、探索のタブで本線の末尾から伸びる候補のノード |
+| 枝 | branch | `query.Branches`、`query.Branch`、`query.BranchSeat`。契約 `branch`（`BranchLabel`。`index`、`seat`、`basis: school`）。画面 `Branches`、`useBranches` | 末尾の次の候補から、意図の違う席ごとに選んだ代表（流儀の 8）。画面では、探索のタブで本線の末尾から伸びる候補のノード |
 | 探索の足跡 | footprint | 画面 `Footprint` | 1 歩前の分岐で、確定しなかった枝。薄く残し、選び直せる |

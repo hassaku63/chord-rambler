@@ -370,7 +370,7 @@
 - 末尾の和音の変形（和音の変形の節 / #115）にある和音は代表にしない。変形の一覧を作れない和音（sus など）のあとは何も除かない。
 - ダイアトニックの席は、解決が「期待どおり」の候補を先に見る。セカンダリー・ドミナントは、向かう先がダイアトニックの代表の度数であるものを、代表が並びに出る席の順で選ぶ。借用和音は度数の順の最初。
 - 並びは、ダイアトニックの 3 席（代表が並びに出る順）、セカンダリー・ドミナント、借用和音。
-- 名前は `Branches(p, groups)`。`groups` は同じ進行 `p` への `NextCandidates` の答え。`Branch` は、何番目か `Index`（1 から）、席 `Seat`（`BranchSeat`）、代表の `Candidate` を持つ。根拠の種類は流儀（`School`）。経路は増やさない。応答への印は API の節と #223。
+- 名前は `Branches(p, groups)`。`groups` は同じ進行 `p` への `NextCandidates` の答え。`Branch` は、何番目か `Index`（1 から）、席 `Seat`（`BranchSeat`）、代表の `Candidate` を持つ。根拠の種類は流儀（`School`）。経路は増やさない。`POST /progressions/next-candidates` の候補に任意の印 `branch`（`index`、`seat`、`basis: school`）として写す。枠を埋める候補の印は #224。
 
 ### 枠を埋める候補
 
@@ -455,6 +455,7 @@ API の形（進行の送り方、経路、応答の札、失敗）は、契約 
 
 - 本文は `{progression, beats}`、`{progression, slot}`、`{key, chord}`。応答は `{groups: [{kind, candidates}]}` と `{variations: [...]}`。`slot` を落とした本文は、枠 0 と読まず 400 にする。
 - 候補の札は、和音名・ローマ数字・読みを読みの経路と同じ関数で書く。ローマ数字は候補の位置（`Candidate.Position`）から書く。足した札は、根音の動き（`rootMotion`）、共通音の数（`commonTones`）、好み（`preference`。前と次の機能、段階、様式の範囲）、枠を埋める候補の `nextResolution`、`nextCadence`、役割に合うか（`roleFit`。当たらなかった条件の並び `unmet` を持つ）。候補の `resolution` は前の枠の和音から候補への解決で、読みの経路（その和音から次へ）と向きが違う。候補には構成音とテンションの注意を出さない。
+- 末尾の次の候補（#203 の D1 / #223）は、`query.Branches` の結果を任意の項目 `branch`（`BranchLabel`。何番目か `index`、席 `seat`、根拠の種類 `basis: school`）として候補に写す。枝でない候補には付けない。31 個の候補は今のまま返す。席の識別子は用語集の機能と種別の名前（`tonic`、`subdominant`、`dominant`、`secondary-dominant`、`borrowed`）。枠を埋める候補にはまだ付けない（#224）。
 - 変形の札は、和音名、入力の印（`isInput`）、構成音、読み、テンションの注意、調の外の音（`outOfKey`）。
 - エンジンが断る問い（`progression.ErrIndex`、`ErrLength`、`ErrCrossesPhrase`、`material.ErrAlterOutOfRange`、`query.ErrNoTriadQuality`）は 400 にする。`detail` の文は、ハンドラの 1 か所の表（`refusals`）が、番兵のエラーごとに利用者の言葉で決める。枠が分かるとき（進行の読み取りの失敗、枠を埋める候補の `slot`、次の候補で足す枠）は、problem に任意の欄 `slot`（0 から数える。RFC 9457 の拡張の欄）を入れ、`detail` の前にも枠の番号を付ける（`slot 1: …`）。複数の枠にまたがる問題や、枠のない問題（鍵、JSON の形、`slot` の欠け）は `slot` を持たない。エンジンのエラーの文（Go の名前や関数の前置きを含む）は、ログにだけ書く。表にない番兵のエラーと、ほかの失敗は 500。
 - 複数語の識別子は、カタログの JSON の語（`less_common`）ではなく契約の書き方（`less-common`）にする。札に出ない `unstated` も、全域のテストのため契約の列挙に載せる。

@@ -72,7 +72,7 @@ export interface paths {
     put?: never;
     /**
      * The candidates for a slot added after the last
-     * @description Answers with the chords that may follow the last slot of the progression in a slot of the beats given, as query.NextCandidates gives them: three groups (diatonic, secondary-dominant, borrowed) in this order, each with all of its chords. The diatonic group is ordered by the catalogue of function transitions the server loads when it starts. Each label carries its basis. No sentences are returned.
+     * @description Answers with the chords that may follow the last slot of the progression in a slot of the beats given, as query.NextCandidates gives them: three groups (diatonic, secondary-dominant, borrowed) in this order, each with all of its chords. The diatonic group is ordered by the catalogue of function transitions the server loads when it starts. Candidates chosen as branches (query.Branches) carry an optional branch mark (index, seat, basis school); the others leave it out. Each label carries its basis. No sentences are returned.
      */
     post: operations['getNextCandidates'];
     delete?: never;
@@ -319,6 +319,18 @@ export interface components {
       /** @description The cadence of the candidate's slot. Present when that slot is the last of a full phrase. */
       cadence?: components['schemas']['CadenceLabel'];
       preference?: components['schemas']['PreferenceLabel'];
+      branch?: components['schemas']['BranchLabel'];
+    };
+    /** @description That the candidate is a branch chosen from the next candidates (docs/architecture/theory-conventions.md, 8). Absent when the candidate is not a branch. Present only on next-candidates for now; slot-candidates leave it out until the experience-B slice. */
+    BranchLabel: {
+      basis: components['schemas']['Basis'];
+      /** @description The 1-based order of the branch among the branches returned. */
+      index: number;
+      /**
+       * @description The seat the branch fills: a diatonic function (tonic, subdominant, dominant) or a kind (secondary-dominant, borrowed).
+       * @enum {string}
+       */
+      seat: 'tonic' | 'subdominant' | 'dominant' | 'secondary-dominant' | 'borrowed';
     };
     /** @description The labels of a Candidate, and those that look at the next slot and at the role of the slot. */
     SlotCandidate: components['schemas']['Candidate'] & {

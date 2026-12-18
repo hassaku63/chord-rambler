@@ -207,6 +207,22 @@ func preferenceID(p catalog.Preference) string {
 	return ""
 }
 
+func seatID(s query.BranchSeat) string {
+	switch s {
+	case query.SeatTonic:
+		return "tonic"
+	case query.SeatSubdominant:
+		return "subdominant"
+	case query.SeatDominant:
+		return "dominant"
+	case query.SeatSecondaryDominant:
+		return "secondary-dominant"
+	case query.SeatBorrowed:
+		return "borrowed"
+	}
+	return ""
+}
+
 // styleID has a case for the zero value (a style never set) so that the
 // switch stays one the lint (exhaustive) checks while there is one style, as
 // query.basisOfGrounds does.

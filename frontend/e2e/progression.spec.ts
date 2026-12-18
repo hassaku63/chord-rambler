@@ -34,24 +34,24 @@ test('a progression built from branches plays slot by slot', async ({ page }) =>
   await expect((await branches(page)).getByRole('button').first()).toBeFocused();
 
   // Pressing a branch picks it; the context panel puts it in.
-  await pickBranch(page, 'F IV');
+  await pickBranch(page, 'Dm ii');
   await expect(page.getByRole('complementary').getByRole('heading', { level: 2 })).toHaveText(
-    'F（2 番目の枠の枝）',
+    'Dm（2 番目の枠の枝）',
   );
-  await page.getByRole('button', { name: 'F を確定する', exact: true }).click();
+  await page.getByRole('button', { name: 'Dm を確定する', exact: true }).click();
   await expect(slots).toHaveCount(2);
-  await expect(slots.nth(1)).toContainText('IV');
+  await expect(slots.nth(1)).toContainText('ii');
 
-  // A branch of the footprint takes the place of F, by a double click.
+  // A branch of the footprint takes the place of Dm, by a double click.
   const footprint = page.getByRole('toolbar', { name: '探索の足跡', exact: true });
-  await footprint.getByRole('button', { name: 'Dm7 ii7', exact: true }).dblclick();
+  await footprint.getByRole('button', { name: 'Em iii', exact: true }).dblclick();
   await expect(slots).toHaveCount(2);
-  await expect(slots.nth(1)).toContainText('Dm7');
-  await expect(slots.nth(1)).toContainText('ii7');
-  await expect(footprint.getByRole('button', { name: 'F IV', exact: true })).toBeVisible();
+  await expect(slots.nth(1)).toContainText('Em');
+  await expect(slots.nth(1)).toContainText('iii');
+  await expect(footprint.getByRole('button', { name: 'Dm ii', exact: true })).toBeVisible();
 
   // Tab from a chosen node passes the branches without letting the slot go.
-  const node = page.getByRole('button', { name: /^2 Dm7 ii7/ });
+  const node = page.getByRole('button', { name: /^2 Em iii/ });
   await node.click();
   await node.press('Tab');
   await expect(footprint.getByRole('button').first()).toBeFocused();

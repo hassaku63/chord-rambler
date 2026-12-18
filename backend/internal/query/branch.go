@@ -56,8 +56,9 @@ type Branch struct {
 // (docs/architecture/theory-conventions.md, 8; the owner's call A1·B1 on
 // #203). p is the progression those groups were asked for: its last chord's
 // variations (#115) are not chosen as representatives. When the last slot
-// holds no chord, or the chord has no list of variations (ErrNoTriadQuality),
-// nothing is excluded.
+// holds no chord, or the chord has no list of variations (ErrNoTriadQuality,
+// or material.ErrAlterOutOfRange when a variation cannot be spelt), nothing is
+// excluded.
 //
 // There are five seats: tonic, subdominant and dominant among the diatonic
 // candidates, then secondary dominant, then borrowed. Each seat picks one
@@ -210,7 +211,9 @@ func excludedVariations(p progression.Progression) (map[material.Chord]struct{},
 	}
 	vs, err := Variations(last, p.Key())
 	if err != nil {
-		if errors.Is(err, ErrNoTriadQuality) {
+		// No list of variations: a triad that is not major, minor or
+		// diminished, or a variation that cannot be spelt (dim7 on C♭).
+		if errors.Is(err, ErrNoTriadQuality) || errors.Is(err, material.ErrAlterOutOfRange) {
 			return out, nil
 		}
 		return nil, fmt.Errorf("branches: %w", err)

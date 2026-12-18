@@ -205,6 +205,7 @@ describe('parseCandidateGroups', () => {
       preference: 'common',
       style: 'classical',
     },
+    branch: { basis: 'school', index: 1, seat: 'subdominant' },
   };
   const bodyOf = (candidate: object) => ({
     groups: [{ kind: 'diatonic', candidates: [candidate] }],
@@ -229,6 +230,14 @@ describe('parseCandidateGroups', () => {
     {
       name: 'a preference without style',
       body: bodyOf({ ...bare, preference: { ...full.preference, style: undefined } }),
+    },
+    {
+      name: 'a branch without seat',
+      body: bodyOf({ ...bare, branch: { basis: 'school', index: 1 } }),
+    },
+    {
+      name: 'a branch index that is not an integer',
+      body: bodyOf({ ...bare, branch: { basis: 'school', index: '1', seat: 'tonic' } }),
     },
   ])('rejects $name', ({ body }) => {
     expect(() => parseCandidateGroups(body)).toThrow('unexpected body');
