@@ -1,0 +1,640 @@
+/* The sketch screen. Every class starts with sk- so that it does not mix with
+   the earlier screen's progression.css. The colours of the functions are pale
+   grounds only; the tile always says the function in words too. */
+
+.sk-screen {
+  --sk-tonic: #e3efdc;
+  --sk-tonic-edge: #6d9a5c;
+  --sk-sub: #ddebee;
+  --sk-sub-edge: #4f8a96;
+  --sk-dom: #f6e6cc;
+  --sk-dom-edge: #b07a1e;
+  --sk-none: #eeede6;
+  --sk-none-edge: #8c8f86;
+  --sk-radius: 10px;
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 1rem 1.5rem 2rem;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.sk-screen button {
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sk-screen button:hover:not(:disabled) {
+  background: var(--color-chosen);
+}
+
+.sk-screen button:disabled {
+  color: var(--color-ink-muted);
+  border-color: var(--color-dot);
+  cursor: default;
+}
+
+.sk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sk-screen :focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.sk-screen .sk-primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.sk-screen .sk-primary:hover:not(:disabled) {
+  background: #1b3a31;
+}
+
+.sk-screen h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.sk-screen h3 {
+  margin: 1rem 0 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  letter-spacing: 0.04em;
+}
+
+.sk-note,
+.sk-hint {
+  margin: 0.25rem 0;
+  color: var(--color-ink-muted);
+  font-size: 0.85rem;
+}
+
+.sk-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.sk-field select,
+.sk-field input,
+.sk-typed input {
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.sk-field input[type='number'] {
+  width: 4.5rem;
+}
+
+/* --- the list of sketches ---------------------------------------------------- */
+
+.sk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sk-list ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-screen .sk-list li button {
+  display: grid;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--sk-radius);
+  background: transparent;
+  text-align: left;
+}
+
+.sk-screen .sk-list li button[aria-current='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+}
+
+.sk-list-name {
+  font-size: 0.8rem;
+  color: var(--color-ink-muted);
+}
+
+.sk-list-chords {
+  font-family: var(--font-chord);
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.sk-list-key {
+  font-size: 0.75rem;
+  color: var(--color-ink-muted);
+}
+
+.sk-screen .sk-new {
+  align-self: flex-start;
+}
+
+.sk-screen .sk-new[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  font-weight: 600;
+}
+
+.sk-workbench {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: var(--color-ink-muted);
+}
+
+/* --- the sketch -------------------------------------------------------------- */
+
+.sk-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.sk-bar,
+.sk-transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sk-title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.sk-spacer {
+  flex: 1;
+}
+
+.sk-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+}
+
+.sk-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 0 0 0 auto;
+  font-size: 0.85rem;
+}
+
+.sk-summary div {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.sk-summary dt {
+  color: var(--color-ink-muted);
+}
+
+.sk-summary dd {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.sk-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--sk-radius);
+  background: var(--sk-dom);
+  font-size: 0.9rem;
+}
+
+.sk-empty {
+  margin: 0;
+  padding: 2rem 1rem;
+  border: 1px dashed var(--color-dot);
+  border-radius: var(--sk-radius);
+  color: var(--color-ink-muted);
+  text-align: center;
+}
+
+.sk-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* --- the row of chords -------------------------------------------------------- */
+
+.sk-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sk-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sk-screen .sk-tile {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  justify-items: start;
+  gap: 0.1rem;
+  min-height: 7.5rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--sk-none-edge);
+  border-left-width: 6px;
+  border-radius: var(--sk-radius);
+  background: var(--sk-none);
+  text-align: left;
+}
+
+.sk-screen .sk-tile.sk-fn-tonic {
+  border-color: var(--sk-tonic-edge);
+  background: var(--sk-tonic);
+}
+
+.sk-screen .sk-tile.sk-fn-subdominant {
+  border-color: var(--sk-sub-edge);
+  background: var(--sk-sub);
+}
+
+.sk-screen .sk-tile.sk-fn-dominant {
+  border-color: var(--sk-dom-edge);
+  background: var(--sk-dom);
+}
+
+.sk-screen .sk-tile[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px var(--color-accent);
+}
+
+/* What sounds now: a thick underline, so that it shows without colour or motion. */
+.sk-screen .sk-tile[aria-current='true'] {
+  box-shadow: inset 0 -6px 0 var(--color-accent);
+}
+
+.sk-screen .sk-tile[aria-pressed='true'][aria-current='true'] {
+  box-shadow:
+    0 0 0 3px var(--color-accent),
+    inset 0 -6px 0 var(--color-accent);
+}
+
+.sk-tile-name {
+  font: 2rem/1.1 var(--font-chord);
+}
+
+.sk-tile-roman {
+  font-size: 0.95rem;
+  color: var(--color-ink-muted);
+}
+
+.sk-tile-work {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.sk-tile-work small {
+  font-size: 0.7rem;
+  color: var(--color-ink-muted);
+}
+
+.sk-tile-kind {
+  font-size: 0.7rem;
+  color: var(--color-ink-muted);
+}
+
+.sk-res {
+  position: absolute;
+  top: 2.4rem;
+  right: -0.75rem;
+  z-index: 1;
+  transform: translateX(50%);
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--color-paper);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.sk-res-expected::after {
+  content: ' →';
+}
+
+.sk-res-irregular::after {
+  content: ' ⤳';
+}
+
+.sk-cadence {
+  align-self: flex-end;
+  padding: 0 0.5rem;
+  border-bottom: 2px solid var(--color-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* --- the palette and the side ------------------------------------------------- */
+
+.sk-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.sk-palette,
+.sk-detail,
+.sk-variations,
+.sk-starter {
+  padding: 1rem 1.25rem;
+  border-radius: var(--sk-radius);
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px var(--color-shadow);
+}
+
+.sk-palette[aria-busy='true'] .sk-pads {
+  opacity: 0.6;
+}
+
+.sk-pads {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-pads-small {
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  margin-top: 0.5rem;
+}
+
+.sk-pad {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-dot);
+  border-radius: var(--sk-radius);
+  background: var(--color-paper);
+  overflow: hidden;
+}
+
+.sk-pad[data-trying] {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 -4px 0 var(--color-accent);
+}
+
+.sk-screen .sk-pad-try {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 0;
+  min-height: 5rem;
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.sk-pad-digit {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.45rem;
+  font: 0.7rem var(--font-mono);
+  color: var(--color-ink-muted);
+}
+
+.sk-pad-name {
+  font: 1.45rem/1.15 var(--font-chord);
+}
+
+.sk-pad-roman {
+  font-size: 0.8rem;
+  color: var(--color-ink-muted);
+}
+
+.sk-pad-brief {
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.sk-screen .sk-pad-take {
+  min-height: 1.9rem;
+  border: 0;
+  border-top: 1px solid var(--color-dot);
+  border-radius: 0;
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.sk-more {
+  margin-top: 0.75rem;
+}
+
+.sk-more summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--color-ink-muted);
+}
+
+.sk-typed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  font-size: 0.85rem;
+}
+
+.sk-typed label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sk-typed input {
+  width: 8rem;
+}
+
+.sk-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sk-members span {
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.sk-sentences {
+  margin: 0.25rem 0;
+  padding-left: 1.1rem;
+}
+
+.sk-sentences li {
+  margin: 0.2rem 0;
+  max-width: 40em;
+}
+
+.sk-basis {
+  margin-left: 0.4rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--color-dot);
+  border-radius: 4px;
+  font-size: 0.65rem;
+  color: var(--color-ink-muted);
+  vertical-align: 0.1em;
+}
+
+.sk-rows-list {
+  margin: 0;
+}
+
+.sk-rows-list div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.sk-rows-list dt {
+  min-width: 5rem;
+  color: var(--color-ink-muted);
+}
+
+.sk-rows-list dd {
+  margin: 0;
+}
+
+.sk-variations ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-variations li {
+  display: inline-flex;
+  gap: 0.15rem;
+}
+
+.sk-screen .sk-variations li button:first-child {
+  font-family: var(--font-chord);
+}
+
+/* --- the start panel ---------------------------------------------------------- */
+
+.sk-patterns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-pattern {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--color-dot);
+  border-radius: var(--sk-radius);
+  background: var(--color-paper);
+}
+
+.sk-pattern p {
+  margin: 0;
+}
+
+.sk-pattern-names {
+  font: 1.35rem/1.3 var(--font-chord);
+}
+
+.sk-pattern-roman {
+  font-size: 0.8rem;
+  color: var(--color-ink-muted);
+}
+
+.sk-pattern-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.sk-starter-other {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+/* --- narrow --------------------------------------------------------------------- */
+
+@media (max-width: 1000px) {
+  .sk-screen {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.75rem;
+  }
+
+  .sk-lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .sk-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sk-res {
+    position: static;
+    transform: none;
+    align-self: flex-start;
+  }
+}
