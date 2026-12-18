@@ -57,3 +57,28 @@ test('at 1280 by 800 the canvas, the strip and the context panel show together',
   await expect(page.getByRole('region', { name: '時間と再生' })).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('complementary')).toBeInViewport({ ratio: 1 });
 });
+
+test('at 1280 by 800 the branches from the last node stay in the canvas as the line grows', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openScreen(page);
+  for (const chord of ['C', 'Am', 'F', 'G7', 'C', 'Am', 'Dm', 'G7']) {
+    await addByName(page, chord);
+  }
+  const canvas = page.getByRole('region', { name: '流れ' });
+  const twigs = canvas.getByRole('toolbar', { name: '枝' });
+  await expect(twigs).toHaveAttribute('aria-busy', 'false');
+  const view = await canvas.boundingBox();
+  const box = await twigs.boundingBox();
+  expect(view).not.toBeNull();
+  expect(box).not.toBeNull();
+  if (view !== null && box !== null) {
+    expect(box.x).toBeGreaterThanOrEqual(view.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(view.x + view.width);
+    expect(box.y).toBeGreaterThanOrEqual(view.y);
+    expect(box.y + box.height).toBeLessThanOrEqual(view.y + view.height);
+  }
+  // The page itself did not scroll to bring them in.
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
