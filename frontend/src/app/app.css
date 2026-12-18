@@ -75,3 +75,9 @@ body {
     height: 100vh;
   }
 }
+
+.app-back {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--color-ink-muted);
+}
