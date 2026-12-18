@@ -91,7 +91,7 @@ func checkGroups(t *testing.T, rec *httptest.ResponseRecorder, want []group) {
 
 // After G7 in C, the diatonic chords to which the dominant commonly moves (the
 // tonics: I, iii, vi) come first, each by its degree, triad before seventh
-// (docs/architecture/domain-model.md, 末尾の次の候補). G up to C is a fourth
+// (#116). G up to C is a fourth
 // and they share G; G7 to C resolves as expected. The other groups go by the
 // degree: V/ii (A) and ♭III (E♭, which phrygian, dorian and aeolian on C
 // hold), each a step or a sixth from G, and G7 resolves irregularly to them.

@@ -118,7 +118,7 @@ export const PARALLEL_MINOR = '同主短調';
 
 /**
  * The degree a secondary dominant points to, as the diatonic chord on it is
- * written (V/ii, V7/IV: docs/architecture/domain-model.md).
+ * written (V/ii, V7/IV: docs/architecture/theory-conventions.md, 6).
  */
 export const TARGET_NUMERALS: Readonly<Record<number, string>> = {
   2: 'ii',

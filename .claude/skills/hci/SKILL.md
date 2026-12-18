@@ -45,5 +45,5 @@ description: HCI・認知心理学・インタラクションデザインの知�
 | 当たるべき場面 | どの判断のときに引くか |
 | 判断の問い | 自分の案に当てる問い |
 | 適切・不適切な例 | 画面の例 |
-| chord-rambler との接点 | 今の画面（`docs/architecture/screen.md`）とコンセプト（`docs/product/concept.md`）のどこに効くか |
+| chord-rambler との接点 | 今の画面（`frontend/src/features/progression/`）とコンセプト（`docs/product/concept.md`）のどこに効くか |
 | 確認日 | `YYYY-MM-DD / 間隔 N 日（開いたもの。開けなかったもの）`。どれも開けなかったときは `未確認（理由）` |
