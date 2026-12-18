@@ -36,7 +36,9 @@ describe('ProgressionScreen with branches in the explore tab', () => {
   it('grows the first candidates as branches from a start point, with chord and numeral', async () => {
     render(<ProgressionScreen />);
 
-    expect(await screen.findByText('始まり')).toBeInTheDocument();
+    expect(
+      await within(screen.getByRole('region', { name: '流れ' })).findByText('始まり'),
+    ).toBeInTheDocument();
     await branch('F');
     expect(within(branches()).getAllByRole('button').map(text)).toEqual([
       'F IV',
