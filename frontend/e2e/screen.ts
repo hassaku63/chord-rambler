@@ -4,7 +4,9 @@ import { expect } from '@playwright/test';
 /** Opens the screen and waits until it has heard from the API server. */
 export async function openScreen(page: Page): Promise<void> {
   await page.goto('/');
-  await expect(page.getByText(/サーバーにつながっています/)).toHaveRole('status');
+  await expect(page.getByRole('heading', { name: 'chord-rambler' })).toBeVisible();
+  // The line of the server says nothing once the server answers.
+  await expect(page.locator('.app-header [role="status"]')).toBeEmpty();
 }
 
 /** The strip of slots. */

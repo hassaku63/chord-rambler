@@ -30,6 +30,11 @@ function chordRows(reading: ChordReading): LabelRow[] {
   ];
 }
 
+/** The members of a chord from the root, joined by spaces (構成音 C E G); none for a chord with no notes. */
+function membersRows(members: Candidate['members']): LabelRow[] {
+  return row('構成音', members.notes.length === 0 ? null : members.notes.join(' '), members.basis);
+}
+
 /** What the notes outside the key are called, in the detailed view and in the variations' marks. */
 const OUT_OF_KEY = '調の外の音';
 
@@ -45,13 +50,15 @@ export function labelRows(slot: SlotReading): LabelRow[] {
   if (slot.content !== 'chord') {
     return fit;
   }
-  const { reading, resolution, cadence, tensionCautions, outOfKey } = slot;
+  const { members, reading, resolution, cadence, tensionCautions, outOfKey } = slot;
   const cautions = tensionCautions.cautions
     .map((c) => `${c.tension}（${c.chordTone} の半音上）`)
     .join('、');
   return [
+    ...membersRows(members),
     ...chordRows(reading),
-    ...row('解決', wordFor(TERMS.resolution, resolution.resolution), resolution.basis),
+    // Named by where it goes, so that the term is not the word again (解決 解決).
+    ...row('次の枠へ', wordFor(TERMS.resolution, resolution.resolution), resolution.basis),
     ...row('終止', wordFor(TERMS.cadence, cadence.cadence), cadence.basis),
     ...(cautions ? row('テンションの注意', cautions, tensionCautions.basis) : []),
     ...(outOfKey ? row(OUT_OF_KEY, outOfKeyWord(outOfKey), outOfKey.basis) : []),
@@ -155,9 +162,10 @@ export function candidateMarks(candidate: Candidate): string[] {
  * resolution of the chord before it under the term given.
  */
 function rowsOf(candidate: Candidate, resolutionTerm: string): LabelRow[] {
-  const { rootMotion, commonTones, resolution, cadence, preference } = candidate;
+  const { members, rootMotion, commonTones, resolution, cadence, preference } = candidate;
   const grade = preference && preferenceWord(preference);
   return [
+    ...membersRows(members),
     ...chordRows(candidate.reading),
     ...(rootMotion ? row('根音の動き', rootMotionWord(rootMotion.interval), rootMotion.basis) : []),
     ...(commonTones ? row('共通音', `${commonTones.count}`, commonTones.basis) : []),
@@ -173,7 +181,7 @@ function rowsOf(candidate: Candidate, resolutionTerm: string): LabelRow[] {
 
 /** The labels of a candidate for the slot after the last. */
 export function candidateRows(candidate: Candidate): LabelRow[] {
-  return rowsOf(candidate, '末尾の和音の解決');
+  return rowsOf(candidate, '末尾から');
 }
 
 /**
@@ -181,7 +189,7 @@ export function candidateRows(candidate: Candidate): LabelRow[] {
  * the one it is beside, which is no longer the last.
  */
 export function footprintRows(candidate: Candidate): LabelRow[] {
-  return rowsOf(candidate, '前の枠の和音の解決');
+  return rowsOf(candidate, '前の枠から');
 }
 
 /** A word with what it is about (次の枠へ 解決), or null when there is no word. */
@@ -210,13 +218,9 @@ export function slotCandidateRows(candidate: SlotCandidate): LabelRow[] {
   const { nextResolution, nextCadence, roleFit } = candidate;
   const unmet = roleFit?.unmet.map((id) => wordFor(TERMS.unmet, id) ?? id).join('、');
   return [
-    ...rowsOf(candidate, '前の枠の和音の解決'),
+    ...rowsOf(candidate, '前の枠から'),
     ...(nextResolution
-      ? row(
-          '次の枠への解決',
-          wordFor(TERMS.resolution, nextResolution.resolution),
-          nextResolution.basis,
-        )
+      ? row('次の枠へ', wordFor(TERMS.resolution, nextResolution.resolution), nextResolution.basis)
       : []),
     ...(nextCadence
       ? row('次の枠の終止', wordFor(TERMS.cadence, nextCadence.cadence), nextCadence.basis)

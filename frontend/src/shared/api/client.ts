@@ -306,6 +306,7 @@ function parseSlotReading(value: unknown, where: string): SlotReading {
   const slot: ChordSlotReading = {
     content,
     chord: oneStringLabel(fields.chord, 'name', at('chord')),
+    members: parseNotesLabel(fields.members, at('members')),
     reading: parseChordReadingLabel(fields.reading, at('reading')),
     resolution: oneStringLabel(fields.resolution, 'resolution', at('resolution')),
     cadence: oneStringLabel(fields.cadence, 'cadence', at('cadence')),
@@ -335,6 +336,7 @@ function parseCandidate(value: unknown, where: string): Candidate {
   const candidate: Candidate = {
     chord: oneStringLabel(fields.chord, 'name', at('chord')),
     roman: oneStringLabel(fields.roman, 'numeral', at('roman')),
+    members: parseNotesLabel(fields.members, at('members')),
     reading: parseChordReadingLabel(fields.reading, at('reading')),
   };
   if ('rootMotion' in fields) {

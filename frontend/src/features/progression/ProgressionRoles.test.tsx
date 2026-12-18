@@ -10,6 +10,7 @@ const dm7: Schemas['SlotReading'] = {
   content: 'chord',
   chord: { basis: 'definition', name: 'Dm7' },
   roman: { basis: 'computation', numeral: 'ii7' },
+  members: { basis: 'definition', notes: ['D', 'F', 'A', 'C'] },
   reading: {
     basis: 'school',
     kind: 'diatonic',
@@ -158,7 +159,12 @@ describe('ProgressionScreen roles', () => {
 
     const detail = screen.getByRole('region', { name: 'Dm7（ii7） の札' });
     const text = (el: HTMLElement) => el.textContent;
-    expect(within(detail).getAllByRole('term').map(text)).toEqual(['種別', '機能', '役割に合うか']);
+    expect(within(detail).getAllByRole('term').map(text)).toEqual([
+      '構成音',
+      '種別',
+      '機能',
+      '役割に合うか',
+    ]);
     expect(within(detail).getAllByRole('definition').map(text).at(-1)).toBe('合わない 〔流儀〕');
   });
 

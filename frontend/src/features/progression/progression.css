@@ -213,11 +213,12 @@
   font-size: 1rem;
 }
 
-/* The branches: dashed twigs from the last node (or the start) to each; the
-   one picked filled, the one on trial dashed and named (screen-promise.md, 4). */
+/* The branches: thin solid twigs from the last node (or the start) to each;
+   the one picked filled, the one on trial dashed and named (screen-promise.md,
+   4). The dashed line marks only what sounds and what is on trial (#252). */
 .canvas-start {
   padding: 0.5rem;
-  border: 2px dashed var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 50%;
 }
 
@@ -247,7 +248,7 @@
   left: -1.5rem;
   width: 1.5rem;
   top: 50%;
-  border-top: 2px dashed var(--color-line);
+  border-top: 1px solid var(--color-line);
 }
 
 .tail::before {
@@ -258,8 +259,8 @@
   top: -0.2rem;
   bottom: -0.2rem;
   width: 0;
-  border: 0 dashed var(--color-line);
-  border-left-width: 2px;
+  border: 0 solid var(--color-line);
+  border-left-width: 1px;
 }
 
 .tail .branch-item:first-child::after {
@@ -297,7 +298,7 @@
   font-weight: bold;
 }
 
-/* The footprint: under the node put in, in muted words and thin dashed lines, named in words. */
+/* The footprint: under the node put in, in muted words and faint solid lines, named in words. */
 .footprint {
   position: absolute;
   top: calc(100% + 0.5rem);
@@ -312,7 +313,7 @@
 
 .workbench .footprint .branch:not([aria-pressed='true']) {
   min-width: 0;
-  border: 1px dashed var(--color-line);
+  border: 1px solid var(--color-dot);
   background: transparent;
   color: inherit;
 }

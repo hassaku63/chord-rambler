@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 
@@ -17,16 +17,16 @@ describe('App', () => {
     expect(screen.getByText('サーバーを確認しています。')).toHaveRole('status');
   });
 
-  it('shows the version once the server answers', async () => {
+  it('says nothing once the server answers, and shows no version', async () => {
     stubServer(() =>
       Promise.resolve(new Response(JSON.stringify({ status: 'ok', version: 'abc1234' }))),
     );
 
     render(<App />);
 
-    expect(await screen.findByText('サーバーにつながっています（版 abc1234）。')).toHaveRole(
-      'status',
-    );
+    const header = screen.getByRole('banner');
+    await waitFor(() => expect(within(header).getByRole('status')).toBeEmptyDOMElement());
+    expect(screen.queryByText(/abc1234/)).not.toBeInTheDocument();
     expect(fetch).toHaveBeenCalledWith('/api/v1/health', expect.anything());
   });
 

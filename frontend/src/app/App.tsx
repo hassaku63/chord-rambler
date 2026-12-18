@@ -3,12 +3,13 @@ import type { BackendHealth } from './useBackendHealth';
 import { useBackendHealth } from './useBackendHealth';
 import './app.css';
 
+/** Words only when something is wrong or not known yet: a server that answers needs none. */
 function statusText(health: BackendHealth): string {
   switch (health.state) {
     case 'checking':
       return 'サーバーを確認しています。';
     case 'connected':
-      return `サーバーにつながっています（版 ${health.version}）。`;
+      return '';
     case 'unreachable':
       return 'サーバーにつながりません。';
   }
