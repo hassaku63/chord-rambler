@@ -9,5 +9,8 @@
       "Bash(git commit:*)"
     ],
     "deny": ["Read(./**/.env)", "Bash(git push --force:*)", "Bash(git push -f:*)"]
+  },
+  "enabledPlugins": {
+    "frontend-design@claude-plugins-official": true
   }
 }
