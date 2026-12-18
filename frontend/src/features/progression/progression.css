@@ -74,13 +74,14 @@
 }
 
 /* A control that cannot be used now (元に戻す with nothing to undo, 止める when
-   nothing sounds): no box and muted text, so it reads as unusable by shape as
-   well as by colour. Not dashed: the dashed line marks what sounds and what is
-   on trial (docs/architecture/screen.md). */
+   nothing sounds): still a box, so that it reads as a control, but unfilled,
+   with a faint line and faint text. Not dashed: the dashed line marks what
+   sounds and what is on trial (docs/architecture/screen.md). A control that
+   cannot be used needs no contrast (WCAG 1.4.3, 1.4.11). */
 .workbench :is(button, select, input):disabled {
-  border-color: transparent;
+  border-color: var(--color-dot);
   background: transparent;
-  color: var(--color-ink-muted);
+  color: var(--color-line);
   cursor: not-allowed;
 }
 
@@ -465,6 +466,12 @@
 
 .candidate + .candidate {
   border-top: 1px solid var(--color-dot);
+}
+
+/* The dashed line of the one on trial stands for the line next to it. */
+.candidate.auditioning,
+.candidate.auditioning + .candidate {
+  border-top-color: transparent;
 }
 
 .candidate-actions {
