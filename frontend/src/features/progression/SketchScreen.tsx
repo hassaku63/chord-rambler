@@ -1,4 +1,5 @@
 import type { Progression } from '@/shared/api/client';
+import { Chain } from './Chain';
 import { ChordDetail } from './ChordDetail';
 import { ChordRow } from './ChordRow';
 import { roll } from './dice';
@@ -101,12 +102,15 @@ export function SketchScreen() {
   const reading = useProgressionReading(sketch?.progression ?? NOTHING);
   return (
     <div className="sk-screen">
-      <SketchList
-        sketches={book.book.sketches}
-        active={sketch?.id ?? null}
-        onOpen={book.open}
-        onNew={book.close}
-      />
+      <div className="sk-aside">
+        <SketchList
+          sketches={book.book.sketches}
+          active={sketch?.id ?? null}
+          onOpen={book.open}
+          onNew={book.close}
+        />
+        <Chain sketches={book.book.sketches} onPlay={playback.preview} />
+      </div>
       <div className="sk-main">
         {book.removed !== null && (
           <p className="sk-notice" role="status">

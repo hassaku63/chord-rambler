@@ -1,6 +1,7 @@
 import type { KeyboardEvent } from 'react';
 import { describe, expect, it } from 'vitest';
 import type { Candidate, ProgressionReading } from '@/shared/api/client';
+import { chained } from './Chain';
 import { summaryOf } from './ChordRow';
 import { arrange } from './Palette';
 import { commandOf, stepped } from './useSketchEditor';
@@ -116,5 +117,25 @@ describe('the keys of the editing area', () => {
     { index: 0, step: -1 as const, want: 0 },
   ])('steps from $index by $step', ({ index, step, want }) => {
     expect(stepped(index, 4, step)).toBe(want);
+  });
+});
+
+describe('chained', () => {
+  const sketch = (id: string, key: string, chords: string[]) => ({
+    id,
+    name: id,
+    progression: { key, slots: chords.map((chord) => ({ chord, beats: 4 })) },
+    tempo: 90,
+    updatedAt: 0,
+  });
+
+  it('puts the sketches one after another in the key of the first', () => {
+    const a = sketch('a', 'C', ['C', 'G']);
+    const b = sketch('b', 'G', ['Am']);
+    expect(chained(['a', 'a', 'b'], [a, b])).toEqual({
+      key: 'C',
+      slots: ['C', 'G', 'C', 'G', 'Am'].map((chord) => ({ chord, beats: 4 })),
+    });
+    expect(chained([], [a])).toBeNull();
   });
 });

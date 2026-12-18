@@ -172,6 +172,40 @@
   color: var(--color-ink-muted);
 }
 
+/* --- the chain ------------------------------------------------------------------ */
+
+.sk-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.sk-chain-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-screen .sk-chain-add button {
+  min-height: 1.75rem;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+}
+
+.sk-chain-order {
+  margin: 0.5rem 0;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.sk-chain-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
 /* --- the sketch -------------------------------------------------------------- */
 
 .sk-main {
