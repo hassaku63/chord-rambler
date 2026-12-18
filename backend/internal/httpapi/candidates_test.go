@@ -95,6 +95,8 @@ func checkGroups(t *testing.T, rec *httptest.ResponseRecorder, want []group) {
 // and they share G; G7 to C resolves as expected. The other groups go by the
 // degree: V/ii (A) and ♭III (E♭, which phrygian, dorian and aeolian on C
 // hold), each a step or a sixth from G, and G7 resolves irregularly to them.
+// Each candidate carries the brief and the mechanism text makes of these
+// labels, each sentence with the basis of its label.
 func TestNextCandidatesAfterG7InC(t *testing.T) {
 	rec := post(t, nextCandidatesPath, `{"progression": {"key": "C", "slots": [{"chord": "G7", "beats": 4}]}, "beats": 4}`)
 	checkGroups(t, rec, []group{
@@ -105,21 +107,37 @@ func TestNextCandidatesAfterG7InC(t *testing.T) {
 			  "rootMotion": {"basis": "computation", "interval": "P4"}, "commonTones": {"basis": "computation", "count": 1},
 			  "resolution": {"basis": "school", "resolution": "expected"},
 			  "preference": {"basis": "convention", "from": "dominant", "to": "tonic", "preference": "common", "style": "classical"},
-			  "branch": {"basis": "school", "index": 1, "seat": "tonic"}}`},
+			  "branch": {"basis": "school", "index": 1, "seat": "tonic"},
+			  "explanation": {"brief": {"basis": "school", "text": "前の和音が解決する先"}, "mechanism": [
+			    {"basis": "school", "text": "ダイアトニックの和音で、トニックとして働き、落ち着く。"},
+			    {"basis": "school", "text": "前の和音が期待した先へ進み、この動きを解決と呼ぶ。"},
+			    {"basis": "computation", "text": "前の和音から、根音が完全 4 度上へ動く。"},
+			    {"basis": "computation", "text": "前の和音との共通音が 1 つある。"},
+			    {"basis": "convention", "text": "クラシックでは、D から T への動きはよく使われる。"}]}}`},
 		{"secondary-dominant",
 			[]string{"A", "A7", "B", "B7", "C7", "D", "D7", "E", "E7"},
 			`{"chord": {"basis": "definition", "name": "A"}, "roman": {"basis": "school", "numeral": "V/ii"}, "members": {"basis": "definition", "notes": ["A", "C♯", "E"]},
 			  "reading": {"basis": "school", "kind": "secondary-dominant", "function": "none", "modes": [], "fromParallelMinor": false, "target": 2},
 			  "rootMotion": {"basis": "computation", "interval": "M2"}, "commonTones": {"basis": "computation", "count": 0},
 			  "resolution": {"basis": "school", "resolution": "irregular"},
-			  "branch": {"basis": "school", "index": 4, "seat": "secondary-dominant"}}`},
+			  "branch": {"basis": "school", "index": 4, "seat": "secondary-dominant"},
+			  "explanation": {"brief": {"basis": "school", "text": "Dm へ向かうドミナント"}, "mechanism": [
+			    {"basis": "school", "text": "Dm（ii）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。"},
+			    {"basis": "school", "text": "前の和音が期待した先と違う和音へ進み、この動きを変則と呼ぶ。"},
+			    {"basis": "computation", "text": "前の和音から、根音が長 2 度上へ動く。"},
+			    {"basis": "computation", "text": "前の和音との共通音はない。"}]}}`},
 		{"borrowed",
 			[]string{"E♭", "E♭maj7", "Fm", "Fm7", "A♭", "A♭maj7", "B♭", "B♭7"},
 			`{"chord": {"basis": "definition", "name": "E♭"}, "roman": {"basis": "computation", "numeral": "♭III"}, "members": {"basis": "definition", "notes": ["E♭", "G", "B♭"]},
 			  "reading": {"basis": "school", "kind": "borrowed", "function": "none", "modes": ["dorian", "phrygian", "aeolian"], "fromParallelMinor": true},
 			  "rootMotion": {"basis": "computation", "interval": "m6"}, "commonTones": {"basis": "computation", "count": 1},
 			  "resolution": {"basis": "school", "resolution": "irregular"},
-			  "branch": {"basis": "school", "index": 5, "seat": "borrowed"}}`},
+			  "branch": {"basis": "school", "index": 5, "seat": "borrowed"},
+			  "explanation": {"brief": {"basis": "school", "text": "同主短調から借りた和音"}, "mechanism": [
+			    {"basis": "school", "text": "同主短調から借りた和音で、借用和音と呼ぶ。"},
+			    {"basis": "school", "text": "前の和音が期待した先と違う和音へ進み、この動きを変則と呼ぶ。"},
+			    {"basis": "computation", "text": "前の和音から、根音が短 6 度上へ動く。"},
+			    {"basis": "computation", "text": "前の和音との共通音が 1 つある。"}]}}`},
 	})
 }
 
@@ -208,7 +226,9 @@ func TestNextCandidatesBranchMarks(t *testing.T) {
 // A slot to prepare G7 in C is fitted by the subdominants, ii first; with no
 // slot before it, the rest keep the order of the degrees. V/ii has no
 // function, so it does not fit, and it goes on to G7 irregularly (it points
-// to ii). ♭III neither, and it names no resolution.
+// to ii). ♭III neither, and it names no resolution. The explanation is made of
+// the labels of the candidate only, not of those that look at the next slot or
+// at the role.
 func TestSlotCandidatesToPrepareG7InC(t *testing.T) {
 	rec := post(t, slotCandidatesPath, `{"progression": {"key": "C", "slots": [
 		{"content": "unchosen", "beats": 4, "role": "prepare"}, {"chord": "G7", "beats": 4}]}, "slot": 0}`)
@@ -217,16 +237,22 @@ func TestSlotCandidatesToPrepareG7InC(t *testing.T) {
 			[]string{"Dm", "Dm7", "F", "Fmaj7", "C", "Cmaj7", "Em", "Em7", "G", "G7", "Am", "Am7", "Bdim", "Bm7(♭5)"},
 			`{"chord": {"basis": "definition", "name": "Dm"}, "roman": {"basis": "computation", "numeral": "ii"}, "members": {"basis": "definition", "notes": ["D", "F", "A"]},
 			  "reading": {"basis": "school", "kind": "diatonic", "function": "subdominant", "modes": [], "fromParallelMinor": false},
+			  "explanation": {"brief": {"basis": "school", "text": "動き出す（サブドミナント）"}, "mechanism": [
+			    {"basis": "school", "text": "ダイアトニックの和音で、サブドミナントとして働き、動き出す。"}]},
 			  "nextResolution": {"basis": "school", "resolution": "none"},
 			  "roleFit": {"basis": "school", "fit": "fits", "unmet": []}}`},
 		{"secondary-dominant", nil,
 			`{"chord": {"basis": "definition", "name": "A"}, "roman": {"basis": "school", "numeral": "V/ii"}, "members": {"basis": "definition", "notes": ["A", "C♯", "E"]},
 			  "reading": {"basis": "school", "kind": "secondary-dominant", "function": "none", "modes": [], "fromParallelMinor": false, "target": 2},
+			  "explanation": {"brief": {"basis": "school", "text": "Dm へ向かうドミナント"}, "mechanism": [
+			    {"basis": "school", "text": "Dm（ii）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。"}]},
 			  "nextResolution": {"basis": "school", "resolution": "irregular"},
 			  "roleFit": {"basis": "school", "fit": "misfits", "unmet": ["function"]}}`},
 		{"borrowed", nil,
 			`{"chord": {"basis": "definition", "name": "E♭"}, "roman": {"basis": "computation", "numeral": "♭III"}, "members": {"basis": "definition", "notes": ["E♭", "G", "B♭"]},
 			  "reading": {"basis": "school", "kind": "borrowed", "function": "none", "modes": ["dorian", "phrygian", "aeolian"], "fromParallelMinor": true},
+			  "explanation": {"brief": {"basis": "school", "text": "同主短調から借りた和音"}, "mechanism": [
+			    {"basis": "school", "text": "同主短調から借りた和音で、借用和音と呼ぶ。"}]},
 			  "nextResolution": {"basis": "school", "resolution": "none"},
 			  "roleFit": {"basis": "school", "fit": "misfits", "unmet": ["function"]}}`},
 	})

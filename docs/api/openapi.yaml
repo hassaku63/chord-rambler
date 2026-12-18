@@ -102,7 +102,7 @@ paths:
     post:
       operationId: getNextCandidates
       summary: The candidates for a slot added after the last
-      description: "Answers with the chords that may follow the last slot of the progression in a slot of the beats given, as query.NextCandidates gives them: three groups (diatonic, secondary-dominant, borrowed) in this order, each with all of its chords. The diatonic group is ordered by the catalogue of function transitions the server loads when it starts. Candidates chosen as branches (query.Branches) carry an optional branch mark (index, seat, basis school); the others leave it out. Each label carries its basis. No sentences are returned."
+      description: "Answers with the chords that may follow the last slot of the progression in a slot of the beats given, as query.NextCandidates gives them: three groups (diatonic, secondary-dominant, borrowed) in this order, each with all of its chords. The diatonic group is ordered by the catalogue of function transitions the server loads when it starts. Candidates chosen as branches (query.Branches) carry an optional branch mark (index, seat, basis school); the others leave it out. Each label carries its basis. Each candidate carries its explanation: the sentences made from its labels, each with its basis."
       requestBody:
         required: true
         content:
@@ -511,8 +511,8 @@ components:
       enum: [diatonic, secondary-dominant, borrowed]
     Candidate:
       type: object
-      description: "A chord that may go in the slot, with the labels of the progression with it placed. A label that does not apply is absent. The slot before is the last slot for the next candidates."
-      required: [chord, roman, members, reading]
+      description: "A chord that may go in the slot, with the labels the progression has once the chord is placed there, and the explanation made from those labels. A label that does not apply is absent. The slot before is the last slot for the next candidates."
+      required: [chord, roman, members, reading, explanation]
       properties:
         chord:
           $ref: "#/components/schemas/ChordNameLabel"
@@ -538,6 +538,31 @@ components:
           $ref: "#/components/schemas/PreferenceLabel"
         branch:
           $ref: "#/components/schemas/BranchLabel"
+        explanation:
+          $ref: "#/components/schemas/CandidateExplanation"
+    CandidateExplanation:
+      type: object
+      description: "The sentences made from the labels of Candidate (docs/architecture/explanations.md), in Japanese. A SlotCandidate's explanation is made from these labels too, not from nextResolution, nextCadence or roleFit."
+      required: [mechanism]
+      properties:
+        brief:
+          description: "One fact, from the same labels as the mechanism, short enough to show on a branch (docs/architecture/explanations.md, 枝の一言). Its text is a phrase with no full stop. Every candidate carries one unless no label gives one."
+          allOf:
+            - $ref: "#/components/schemas/Sentence"
+        mechanism:
+          type: array
+          description: "One sentence for each label that gives one, in this order: reading (the kind and the function), resolution, cadence, rootMotion, commonTones, preference. The other labels give none. Empty when no label gives one."
+          items:
+            $ref: "#/components/schemas/Sentence"
+    Sentence:
+      type: object
+      description: "A sentence of an explanation and the basis of the label it is made from. It ends in the way docs/architecture/explanations.md (根拠の種類ごとの言い方) allows for its basis."
+      required: [basis, text]
+      properties:
+        basis:
+          $ref: "#/components/schemas/Basis"
+        text:
+          type: string
     BranchLabel:
       type: object
       description: "That the candidate is a branch chosen from the next candidates (docs/architecture/theory-conventions.md, 8). Absent when the candidate is not a branch. Present only on next-candidates for now; slot-candidates leave it out until the experience-B slice."

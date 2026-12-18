@@ -11,6 +11,7 @@ function candidate(
     chord: { basis: 'definition', name },
     roman: { basis: 'computation', numeral: 'I' },
     members: { basis: 'definition', notes: [] },
+    explanation: { mechanism: [] },
     reading: {
       basis: 'school',
       kind: 'diatonic',
