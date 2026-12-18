@@ -4,9 +4,10 @@ import { defineConfig, devices } from '@playwright/test';
 // dev server, in Chromium only. `make e2e` builds the API first.
 //
 // The ports are their own, so that a dev loop on 8080 and 5173 does not answer
-// in their place; neither server is reused.
-const API_PORT = 18080;
-const WEB_PORT = 15173;
+// in their place; neither server is reused. E2E_API_PORT and E2E_WEB_PORT move
+// them when something else on the machine holds them.
+const API_PORT = Number(process.env.E2E_API_PORT ?? 18080);
+const WEB_PORT = Number(process.env.E2E_WEB_PORT ?? 15173);
 const API = `http://127.0.0.1:${API_PORT}`;
 const WEB = `http://127.0.0.1:${WEB_PORT}`;
 
