@@ -5,7 +5,7 @@ description: 画面の画像とアクセシビリティツリーを状態ごと�
 
 # ui-review
 
-画面を、作った文脈を知らない目で見直す手順。返ってくる指摘は**仮説**で、検査ではない。そのため `make check` と CI には入れない。決定的に確かめられること（横にスクロールしない、axe の違反がない、通しのシナリオ）は、今どおり `frontend/e2e/` の検査に書く（ADR-0017）。
+画面を、作った文脈を知らない目で見直す手順。返ってくる指摘は**仮説**で、検査ではない。そのため `make check` と CI には入れない。決定的に確かめられること（横にスクロールしない、axe の違反がない、通しのシナリオ）は、今どおり `frontend/e2e/` の検査に書く。
 
 ## いつ使うか
 
@@ -15,13 +15,13 @@ description: 画面の画像とアクセシビリティツリーを状態ごと�
 
 ## 手順
 
-1. **動かす。** `make e2e` と同じ仕組みで動く。先に API をビルドする（`make backend-build`）。Chromium が要る。取り方と `PW_CHROMIUM_PATH` は `docs/dev/harness.md` の「画面（実ブラウザ。ADR-0017）」の節。API と画面の開発サーバーは、Playwright の `webServer` が専用のポート（`frontend/playwright.config.ts`）で起動して止める。`make e2e` と同時には走らせない（ポートがぶつかる）。
+1. **動かす。** `make e2e` と同じ仕組みで動く。先に API をビルドする（`make backend-build`）。Chromium が要る。取り方と `PW_CHROMIUM_PATH` は `docs/dev/harness.md` の「画面（実ブラウザ）」の節。API と画面の開発サーバーは、Playwright の `webServer` が専用のポート（`frontend/playwright.config.ts`）で起動して止める。`make e2e` と同時には走らせない（ポートがぶつかる）。
 2. **撮る。** `cd frontend && npm run ui:shots`。
    - 状態ごと（`1-first` 最初の画面、`2-added` 和音を足した、`3-chosen` 計画のタブで枠を選んで候補と変形が出た、`4-explored` 8 枠の進行で探索のタブのノードを選んだ、`5-branch-picked` 枝を 1 つ選んだ、`6-footprint` 枝を確定して探索の足跡が出た、`7-plan` 計画のタブで役割を置いた 4 つの枠の 1 つ目を埋め、次の枠が選ばれて候補が出た）に、幅 360・768・1280（高さ 800、配置の検査と同じ）で撮る。
    - `frontend/ui-review-out/` に、`<状態>-<幅>.png`（ページ全体）と `<状態>-<幅>.aria.yaml`（Playwright の `ariaSnapshot` で取ったアクセシビリティツリー）を書く。出力先は `UI_SHOTS_DIR` で変えられる。
    - 撮る状態を足すときは、`frontend/e2e/ui-shots.ts` の `states` に足す。
    - 撮ったら、画像を 1 枚開いて、画面が写っているか（待っている途中や、失敗の画面でないか）を自分で確かめる。
-3. **約束を集める。** 画面の約束は `docs/product/screen-promise.md`（目標の画面。ADR-0019）。次を約束として写す。
+3. **約束を集める。** 画面の約束は `docs/product/screen-promise.md`（目標の画面）。次を約束として写す。
    - 目標の画面を変える PR: 約束の文書の 1（満たす体験 E1〜E5）と、対象の区画の約束。暫定で動いているところ（約束の文書の 5）と、まだ決まっていないこと（6）も添える。
    - 今の画面を変える PR: 今の画面は目標の骨組み（約束の文書の 2）までを満たす。約束の文書の 1 と 2、`docs/architecture/screen.md` の「配置」と、対象の状態に関わる節（「候補」「枠を埋める候補」「変形」「役割」「鳴らし方」「読みの失敗」から選ぶ）を約束にする。
    - PR の意図（何を変え、何を確かめたいか）を 1〜3 行で添える。

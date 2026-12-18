@@ -5,7 +5,7 @@ description: 業界標準の索引（今は Dockerfile、BuildKit のビルド�
 
 # standards
 
-`index.md` は、chord-rambler で出会う業界標準の索引である。決定の理由は ADR-0015。
+`index.md` は、chord-rambler で出会う業界標準の索引である。
 
 ## 使い方
 
@@ -40,5 +40,5 @@ description: 業界標準の索引（今は Dockerfile、BuildKit のビルド�
 | 一次情報 | URL と、入手の条件（登録の要否、有償か） |
 | 状態 | 現行か、後継があるか。確かめた時点の版 |
 | 当たるべき場面 | どの判断のときに引くか |
-| chord-rambler との接点 | 関係するファイル、ADR、検査。食い違いがあれば、それも |
+| chord-rambler との接点 | 関係するファイル、検査。食い違いがあれば、それも |
 | 確認 | `YYYY-MM-DD / 間隔 N 日`。一次情報を実際に開いた日と、見直しの間隔 |

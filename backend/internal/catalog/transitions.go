@@ -1,7 +1,7 @@
 package catalog
 
 import (
-	_ "embed" // the catalogue is embedded in the binary (ADR-0008, 6)
+	_ "embed" // the catalogue is embedded in the binary
 	"fmt"
 	"strings"
 

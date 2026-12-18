@@ -1,10 +1,10 @@
 # 開発ハーネスの一覧
 
-`make check` と CI が行う検査の全リスト（ADR-0004）。**検査を足すときは必ずここに 1 行足す。** 長いあいだ何も捕まえず費用だけがある検査は、削除の候補にする（四半期の総点検で見る。`docs/dev/knowledge-review.md`）。
+`make check` と CI が行う検査の全リスト。**検査を足すときは必ずここに 1 行足す。** 長いあいだ何も捕まえず費用だけがある検査は、削除の候補にする（四半期の総点検で見る。`docs/dev/knowledge-review.md`）。
 
 CI の `required (make check)` は、Chromium を取ってから `make check` をそのまま呼ぶ。必須チェックはこの 1 つ。CI はそれに加えて、ネットワークが要る検査（`make backend-deps-check`、`make frontend-deps-check`）と、Docker が要る検査（`make dockerfile-lint`）と、比べる先が要る PR の大きさの予算（`make pr-size`）を、必須のジョブで走らせる。必須でない `image` のジョブが、イメージのビルドとスモークを走らせる。リポジトリの設定の CodeQL（既定の設定）が、ワークフローを置かずに静的解析を走らせる。
 
-## 文書（ADR-0002）
+## 文書
 
 | 検査 | 防ぐもの | 個別実行 | 場所 |
 | --- | --- | --- | --- |
@@ -17,15 +17,15 @@ CI の `required (make check)` は、Chromium を取ってから `make check` �
 | --- | --- | --- | --- |
 | Go のテスト（race、cover） | 振る舞いの退行 | `make backend-test`（手元の toolchain に coverage の道具がなければ `GOTEST_FLAGS=-race`） | `make check` |
 | `go build` | ビルドできないコード | `make backend-build` | `make check` |
-| ルートと契約の一致のテスト（`docs/api/openapi.yaml` の操作と、サーバーに登録したルート。契約の `paths` の形が崩れていても落ちる） | 契約にないルート、ルートのない操作（ADR-0008） | `cd backend && go test ./internal/httpapi/ -run TestRoutesMatchOpenAPI` | `make check` |
+| ルートと契約の一致のテスト（`docs/api/openapi.yaml` の操作と、サーバーに登録したルート。契約の `paths` の形が崩れていても落ちる） | 契約にないルート、ルートのない操作 | `cd backend && go test ./internal/httpapi/ -run TestRoutesMatchOpenAPI` | `make check` |
 | 列挙の識別子の全域のテスト（エンジンの列挙のどの値も、`backend/internal/httpapi/names.go` で識別子に写り、契約の `enum` に同じ並びがある） | 識別子のない値、契約にない識別子。定数を足したときの写し漏れは、lint（exhaustive）も落とす | `cd backend && go test ./internal/httpapi/ -run TestEveryValueHasAnIdentifier` | `make check` |
-| 埋め込んだカタログの読み込みと検証のテスト（項目の欠けと重複、知らない値と項目名、空の出どころと様式の範囲。JSON のファイルの一覧と、登録した読み込む関数の一覧の一致） | 壊れたカタログや、検証されないカタログを埋め込んだまま出すこと（ADR-0008 の 6） | `cd backend && go test ./internal/catalog/` | `make check` |
+| 埋め込んだカタログの読み込みと検証のテスト（項目の欠けと重複、知らない値と項目名、空の出どころと様式の範囲。JSON のファイルの一覧と、登録した読み込む関数の一覧の一致） | 壊れたカタログや、検証されないカタログを埋め込んだまま出すこと | `cd backend && go test ./internal/catalog/` | `make check` |
 | Vitest と Testing Library | 画面の振る舞いの退行 | `make frontend-test` | `make check` |
 | `tsc -b` | 型の矛盾 | `make frontend-typecheck` | `make check` |
 | 生成した API の型の鮮度（`docs/api/openapi.yaml` から `frontend/src/shared/api/schema.gen.ts`） | 画面の型と契約のずれ。YAML や OpenAPI として壊れた契約 | `bash scripts/check-api-types.sh`（直すときは `cd frontend && npm run gen:api`） | `make check` |
 | `vite build` | ビルドできない画面 | `make frontend-build` | `make check` |
 
-## 画面（実ブラウザ。ADR-0017）
+## 画面（実ブラウザ）
 
 `make e2e` は、API をビルドし、Playwright の `webServer` で API と画面の開発サーバーを専用のポート（`frontend/playwright.config.ts`）で起動して、Chromium で `frontend/e2e/` を走らせる。手元の実測（2026-11-16、4 コア。API のビルドが済んだあと）は、`make e2e` が約 12 秒、`make check` の全体が約 40〜70 秒（Go のテストのキャッシュの有無で変わる）。CI での時間はまだ測っていない。
 
@@ -64,7 +64,7 @@ Chromium が要る。手元にないときは `cd frontend && npx playwright ins
 | --- | --- | --- | --- |
 | `go mod tidy -diff`（ネットワークが要るので `make check` には入れない） | `go.mod` と `go.sum` の不整合、要らない依存 | `make backend-deps-check` | CI |
 | `npm audit --omit=dev --audit-level=high`（ネットワークが要るので `make check` には入れない） | 本番の依存の既知の脆弱性 | `make frontend-deps-check` | CI |
-| Dependabot（週次。GitHub Actions、Go のモジュール、npm、Dockerfile の実行用のイメージ（digest）。`typescript` と `@types/node` の大きな版、`@vitest/eslint-plugin` の 1.6.28 以降は上げない。理由は ADR-0009） | 依存と、SHA で固定したアクションの陳腐化 | — | GitHub |
+| Dependabot（週次。GitHub Actions、Go のモジュール、npm、Dockerfile の実行用のイメージ（digest）。`typescript` と `@types/node` の大きな版、`@vitest/eslint-plugin` の 1.6.28 以降は上げない。理由は `.github/dependabot.yml` のコメント） | 依存と、SHA で固定したアクションの陳腐化 | — | GitHub |
 
 ## 静的解析
 
@@ -79,7 +79,7 @@ Chromium が要る。手元にないときは `cd frontend && npx playwright ins
 | `.tool-versions` を CI の setup-go、setup-node、golangci-lint の導入が読む | CI と手元の版ずれ | — | CI |
 | `make doctor` | 手元の Go、Node、golangci-lint、actionlint の major.minor のずれ。hadolint と Docker は、あるかどうかを知らせる | `make doctor` | CI、手元 |
 
-## コンテナ（ADR-0010）
+## コンテナ
 
 | 検査 | 防ぐもの | 個別実行 | 場所 |
 | --- | --- | --- | --- |
@@ -99,7 +99,7 @@ Chromium が要る。手元にないときは `cd frontend && npx playwright ins
 | --- | --- | --- | --- |
 | 初回に読み込む量の予算（`frontend/dist/index.html` 自身と、それが参照する `<script src>`・`<link rel="stylesheet">` の gzip した大きさの合計。値と根拠は `scripts/check-bundle-size.sh` の 1 か所。超えると、合計・予算・ファイルごとの大きさを出して失敗する。先にビルドが要る） | 気づかないうちに画面の初回の読み込みが重くなること | `make bundle-budget`（値の上書きは `BUNDLE_BUDGET_BYTES`） | `make check` |
 
-## 知識の鮮度（ADR-0007、ADR-0015、ADR-0018）
+## 知識の鮮度
 
 | 検査 | 防ぐもの | 個別実行 | 場所 |
 | --- | --- | --- | --- |

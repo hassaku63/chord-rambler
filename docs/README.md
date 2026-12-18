@@ -16,7 +16,6 @@
 - [architecture/screen.md](architecture/screen.md) — 画面の構成（配置、札の語の表、進行の保存）
 - [architecture/explanations.md](architecture/explanations.md) — 説明の文の規則（許す単純化、許さない誤り、止め方）
 - [api/openapi.yaml](api/openapi.yaml) — API の契約（OpenAPI）。サーバーのルートと、画面の型の正
-- [architecture/adr/README.md](architecture/adr/README.md) — 設計判断の記録（ADR）の索引
 
 ## 開発
 

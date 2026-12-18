@@ -13,7 +13,7 @@
 | 一次情報 | https://docs.docker.com/reference/dockerfile/ （正典。登録なしで読める）。版ごとの変更は https://github.com/moby/buildkit/releases の `dockerfile/` で始まるタグ。書き方の指針は https://docs.docker.com/build/building/best-practices/ |
 | 状態 | 現行。`syntax` の指令は、多くの利用者には `docker/dockerfile:1` を勧めている。確かめた時点の最新の安定版は `dockerfile/1.29.0`。`-labs` の系列は別にある |
 | 当たるべき場面 | `Dockerfile` を書く・変えるとき。BuildKit の拡張を使う前に、要る最小の版を確かめるとき。ベースイメージの固定（タグか digest か）を決めるとき |
-| chord-rambler との接点 | `Dockerfile`（`# syntax=docker/dockerfile:1`、多段のビルド、`RUN --mount=type=cache`、`--target` の `api` と `web`、実行用のベースはタグと digest で固定。ADR-0010）。hadolint で検査する（`docs/dev/harness.md`） |
+| chord-rambler との接点 | `Dockerfile`（`# syntax=docker/dockerfile:1`、多段のビルド、`RUN --mount=type=cache`、`--target` の `api` と `web`、実行用のベースはタグと digest で固定）。hadolint で検査する（`docs/dev/harness.md`） |
 | 確認 | 2026-11-15 / 間隔 90 日 |
 
 ### Build checks（BuildKit の組み込みの検査）
@@ -37,7 +37,7 @@
 | 一次情報 | https://github.com/compose-spec/compose-spec の `spec.md`。Docker Compose の実装としての参照は https://docs.docker.com/reference/compose-file/ 。どちらも登録なしで読める |
 | 状態 | 現行。最上位の `version` は後方互換のためだけにあり、書くと廃止の警告が出る。既定のファイル名は `compose.yaml`（`compose.yml` も可。`docker-compose.yaml` は後方互換） |
 | 当たるべき場面 | `compose.yaml` を書く・変えるとき。手元でコンテナを動かす構成（`make up`）を変えるとき |
-| chord-rambler との接点 | `compose.yaml`（`web` と `api`。`api` は公開しない。ADR-0010）。`version` は書いていない |
+| chord-rambler との接点 | `compose.yaml`（`web` と `api`。`api` は公開しない）。`version` は書いていない |
 | 確認 | 2026-11-15 / 間隔 180 日 |
 
 ## 音楽の表記
@@ -115,7 +115,7 @@
 | 一次情報 | https://spec.openapis.org/oas/v3.1.0.html （登録なしで読める。Discriminator Object は 4.8.25）。版の一覧は https://spec.openapis.org/oas/ |
 | 状態 | 現行。版の一覧の先頭は v3.2.1 で、3.1 系の最新のパッチは v3.1.2。開いたのは 3.1.0 の本文だけ |
 | 当たるべき場面 | 契約の形（スキーマの分け方、必須の欄、判別の欄、`oneOf` の使い方）を決める・変えるとき。生成した型の形が契約の書き方によるか確かめるとき |
-| chord-rambler との接点 | 契約（`docs/api/openapi.yaml`。`openapi: 3.1.0` を宣言。ADR-0008）。画面の型は契約から生成する（`npm run gen:api`）。枠の読みは `oneOf` と、`content` を `propertyName` にした判別の欄で 2 つの形に分ける（#182）。3.1.0 は、判別の欄を `oneOf`・`anyOf`・`allOf` と使うときにだけ許し、判別は検証の近道の「ヒント」で、本文は検証で `oneOf` のちょうど 1 つに合わなければならないとする。契約は、各形の `content` に重ならない `enum` を置いて、ちょうど 1 つに合うようにしている。`mapping` は `none` と `unchosen` を同じスキーマに写す。3.1.0 の `mapping` の説明は、値とスキーマの対応を持つものとだけ述べ、複数の値を同じスキーマに写すことを禁じていない（例は 1 対 1 だけ） |
+| chord-rambler との接点 | 契約（`docs/api/openapi.yaml`。`openapi: 3.1.0` を宣言）。画面の型は契約から生成する（`npm run gen:api`）。枠の読みは `oneOf` と、`content` を `propertyName` にした判別の欄で 2 つの形に分ける（#182）。3.1.0 は、判別の欄を `oneOf`・`anyOf`・`allOf` と使うときにだけ許し、判別は検証の近道の「ヒント」で、本文は検証で `oneOf` のちょうど 1 つに合わなければならないとする。契約は、各形の `content` に重ならない `enum` を置いて、ちょうど 1 つに合うようにしている。`mapping` は `none` と `unchosen` を同じスキーマに写す。3.1.0 の `mapping` の説明は、値とスキーマの対応を持つものとだけ述べ、複数の値を同じスキーマに写すことを禁じていない（例は 1 対 1 だけ） |
 | 確認 | 2026-11-16 / 間隔 365 日 |
 
 ### Problem Details for HTTP APIs（RFC 9457）

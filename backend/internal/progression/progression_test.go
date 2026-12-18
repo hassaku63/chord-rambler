@@ -48,7 +48,7 @@ func phraseLengths(t *testing.T, p progression.Progression) [][]int {
 }
 
 // Phrases are cut every four bars from the start, and the last one may be
-// shorter (ADR-0006). A slot may cross a bar (#91).
+// shorter. A slot may cross a bar (#91).
 func TestPhrases(t *testing.T) {
 	tests := []struct {
 		name  string

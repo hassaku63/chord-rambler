@@ -3,7 +3,7 @@ import type { Candidate, Progression, Slot } from '@/shared/api/client';
 import type { Role } from './terms';
 import { isRole } from './terms';
 
-/** The 12 major keys the screen offers (ADR-0006), round the circle of fifths. */
+/** The 12 major keys the screen offers, round the circle of fifths. */
 export const KEYS = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F'] as const;
 /** The length a new slot gets: one bar of 4/4. */
 export const DEFAULT_BEATS = 4;

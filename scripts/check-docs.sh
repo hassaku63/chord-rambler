@@ -68,11 +68,6 @@ while IFS= read -r doc; do
   rel="${doc#./docs/}"
   case "$rel" in
     README.md) continue ;;
-    architecture/adr/*) # ADRs are indexed by their own README
-      adr_rel="${rel#architecture/adr/}"
-      [ "$adr_rel" = "README.md" ] && continue
-      grep -qF "($adr_rel)" docs/architecture/adr/README.md || problem "docs/architecture/adr/README.md: ADR not indexed -> $rel"
-      continue ;;
   esac
   grep -qF "($rel)" "$index" || problem "$index: document not indexed -> docs/$rel"
 done < <(find ./docs -type f -name '*.md' | sort)

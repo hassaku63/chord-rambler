@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fails when frontend/src/shared/api/schema.gen.ts is not what
-# docs/api/openapi.yaml generates (ADR-0008). Fix with `npm run gen:api`
+# docs/api/openapi.yaml generates. Fix with `npm run gen:api`
 # in frontend/ and commit the result. Also catches an OpenAPI document
 # that no longer parses.
 set -uo pipefail

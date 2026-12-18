@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Smoke test of a running stack: the web container and the api behind it
-# (ADR-0010). `make up` starts one; CI runs this against it.
+# Smoke test of a running stack: the web container and the api behind it.
+# `make up` starts one; CI runs this against it.
 #
 # Usage: scripts/smoke.sh <base URL> <expected version>
 #   e.g. scripts/smoke.sh http://localhost:8080 "$(git describe --tags --always --dirty)"

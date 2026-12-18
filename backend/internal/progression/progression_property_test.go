@@ -9,7 +9,7 @@ import (
 	"github.com/hassaku63/chord-rambler/backend/internal/progression"
 )
 
-// phraseBeats is four bars of 4/4 (#91, ADR-0006).
+// phraseBeats is four bars of 4/4 (#91).
 const phraseBeats = 16
 
 // crosses reports whether a slot of the lengths, laid one after another from

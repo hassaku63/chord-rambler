@@ -56,7 +56,7 @@
 
 ### 主音から見た位置 `Position`
 
-- 長音階の度数（1〜7）、その変化（`Flat`、`Natural`、`Sharp`）、和音の形（`Shape`。和音から根音を除いたもの。根音からの音程の集合と任意のバスで、`ShapeOf` で和音から作る）、向かう先の度数（任意。`V7/V` の `/V`）の組。調を持たず、機能や借り先も持たない（読みは関係の計算と読みのまとまりが導く。ADR-0005）。範囲の外の度数と変化、向かう先が ii〜vi の度数でないものは作れない（`NewPosition`、`WithTarget` がエラーを返す）。ゼロ値は、1 の度数に根音だけの形。
+- 長音階の度数（1〜7）、その変化（`Flat`、`Natural`、`Sharp`）、和音の形（`Shape`。和音から根音を除いたもの。根音からの音程の集合と任意のバスで、`ShapeOf` で和音から作る）、向かう先の度数（任意。`V7/V` の `/V`）の組。調を持たず、機能や借り先も持たない（読みは関係の計算と読みのまとまりが導く）。範囲の外の度数と変化、向かう先が ii〜vi の度数でないものは作れない（`NewPosition`、`WithTarget` がエラーを返す）。ゼロ値は、1 の度数に根音だけの形。
 - 主音と組み合わせる（`Position.Chord`）: 根音は、主音の長音階のその度数の音を、幹音を保って変化の分だけ動かした音（C で ♭VII は B♭）。主音を、度数の音程（変化があれば、半音広げた・狭めた音程）で移調して求めるので、綴りは移調と同じ規則で決まる。向かう先があれば、向かう先の度数の音を主音にして数える（C で V7/V は D7）。根音・構成音・バスが重変化を超えるときはエラー。
 
 ## 2. 表記
@@ -71,7 +71,7 @@
 
 ## 土台: 進行のモデル
 
-`backend/internal/progression`。調、拍子、区間 > フレーズ > 枠の入れ子と、その操作。読み込むのは `material` だけ。読みは持たない（ADR-0006）。
+`backend/internal/progression`。調、拍子、区間 > フレーズ > 枠の入れ子と、その操作。読み込むのは `material` だけ。読みは持たない。
 
 #92 の受け入れ条件（所有者が決めた）:
 
@@ -120,7 +120,7 @@
 
 ## 3. 関係の計算
 
-`backend/internal/relation`。流儀によらず、定義から計算できる事実だけを返す。名前（機能、借用和音、セカンダリー・ドミナント）は付けない（ADR-0005）。読み込むのは `material` と `progression` だけで、表記は読み込まない。
+`backend/internal/relation`。流儀によらず、定義から計算できる事実だけを返す。名前（機能、借用和音、セカンダリー・ドミナント）は付けない。読み込むのは `material` と `progression` だけで、表記は読み込まない。
 
 ### 和音 1 つと調
 
@@ -186,7 +186,7 @@
 
 ## 4. 読み
 
-`backend/internal/reading`。関係の計算の事実に流儀の規則（`docs/architecture/theory-conventions.md`）を当てて名前を付ける。読み込むのは `material`、`progression`、`relation` だけで、表記は読み込まない。読みは保存しない（ADR-0006）。
+`backend/internal/reading`。関係の計算の事実に流儀の規則（`docs/architecture/theory-conventions.md`）を当てて名前を付ける。読み込むのは `material`、`progression`、`relation` だけで、表記は読み込まない。読みは保存しない。
 
 ### 和音 1 つの読み
 
@@ -240,7 +240,7 @@
 - V は、度数 5 の和音で、長三和音か属七（変化なし）のもの。G/B、G7/F、G7(9) は V。Gsus4 と G6 は V ではない。旋律を持たないので、完全・不完全の正格終止は分けない。
 - G → Gsus4 も G7 → Csus4 も、終止も解決も述べない。Fsus2 → C は変格終止ではない。
 - 次も同じドミナントなら、解決を述べない。V の次が V か、セカンダリー・ドミナントの次が同じ向かう先のセカンダリー・ドミナントのとき。解決は、続いた最後の和音で述べる（G → G7 → C は G7 → C が期待どおりで、G には何も付かない。D7 → D7 → G も同じ）。
-- 終止は、満ちたフレーズ（16 拍）の最後の枠だけに付ける。作りかけの末尾のフレーズには、半終止も付けない（F | G7 | C の 3 小節には付かない）。あとで取り消す名前を付けないため（ADR-0012）。
+- 終止は、満ちたフレーズ（16 拍）の最後の枠だけに付ける。作りかけの末尾のフレーズには、半終止も付けない（F | G7 | C の 3 小節には付かない）。あとで取り消す名前を付けないため。
 
 #103 で決めた。所有者の判断ではない:
 
@@ -292,7 +292,7 @@
 
 ## 5. 慣習
 
-`backend/internal/catalog`。慣習を JSON のカタログとして埋め込み、読み込みで検証する（ADR-0005、ADR-0008 の 6）。読み込むのは `material`、`notation`、`progression`、`relation`、`reading` だけで、入出力は `embed` だけ。カタログの項目は根拠の種類を持ち、慣習の項目はいつも「慣習」。慣習は頻度で言い、正誤にしない（`docs/architecture/explanations.md` の「根拠の種類ごとの言い方」）。埋め込んだカタログは、すべてテスト（`TestEveryCatalogueLoads`）が読み込んで検証する。このテストは、JSON のファイルの一覧と、登録した読み込む関数の一覧が一致することも確かめるので、カタログの JSON のファイルを足したら、そのテストに読み込む関数を足す。
+`backend/internal/catalog`。慣習を JSON のカタログとして埋め込み、読み込みで検証する。読み込むのは `material`、`notation`、`progression`、`relation`、`reading` だけで、入出力は `embed` だけ。カタログの項目は根拠の種類を持ち、慣習の項目はいつも「慣習」。慣習は頻度で言い、正誤にしない（`docs/architecture/explanations.md` の「根拠の種類ごとの言い方」）。埋め込んだカタログは、すべてテスト（`TestEveryCatalogueLoads`）が読み込んで検証する。このテストは、JSON のファイルの一覧と、登録した読み込む関数の一覧が一致することも確かめるので、カタログの JSON のファイルを足したら、そのテストに読み込む関数を足す。
 
 ### 機能の移り変わり
 
@@ -360,7 +360,7 @@
 - 「末尾」は最後の枠。末尾の機能は `reading.ReadChord` の主な読みの機能なので、G7(♭9) はドミナント、C/E はトニックとして並べる。
 - セカンダリー・ドミナントの度数の順は、向かう先の度数の順（V/ii、V7/ii、V/iii、V7/iii、V7/IV、V/V、V7/V、V/vi、V7/vi）。借用和音は根音の度数の順（♭III、♭IIImaj7、iv、iv7、♭VI、♭VImaj7、♭VII、♭VII7）。
 - カタログがゼロ値（項目を持たない）のときは、好みを使わない。
-- 枠の長さが 1 拍未満（`progression.ErrLength`）、フレーズをまたぐ（`progression.ErrCrossesPhrase`）、イオニアンでない調（`relation.ErrNotMajor`）、重変化を超える候補（`material.ErrAlterOutOfRange`）はエラー。重変化を超える候補が 1 つでもある調（E♯ 長調など）は、問い合わせ全体がエラー。画面は 12 の長調に絞る（ADR-0006）。
+- 枠の長さが 1 拍未満（`progression.ErrLength`）、フレーズをまたぐ（`progression.ErrCrossesPhrase`）、イオニアンでない調（`relation.ErrNotMajor`）、重変化を超える候補（`material.ErrAlterOutOfRange`）はエラー。重変化を超える候補が 1 つでもある調（E♯ 長調など）は、問い合わせ全体がエラー。画面は 12 の長調に絞る。
 
 ### 枝
 
@@ -423,7 +423,7 @@
 
 ## 9. 演奏
 
-`backend/internal/performance`。進行を、画面が鳴らす音符の列にする（ADR-0008 の 7）。読み込めるのは `material`、`notation`、`progression` だけで（lint で強制）、読みは使わない。
+`backend/internal/performance`。進行を、画面が鳴らす音符の列にする。読み込めるのは `material`、`notation`、`progression` だけで（lint で強制）、読みは使わない。
 
 ### 音符の列
 

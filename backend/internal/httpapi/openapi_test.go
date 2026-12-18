@@ -11,8 +11,8 @@ import (
 // openAPIPath is where the API contract lives relative to this package.
 const openAPIPath = "../../../docs/api/openapi.yaml"
 
-// TestRoutesMatchOpenAPI keeps the server and the contract in step
-// (ADR-0008): every registered route is an operation of
+// TestRoutesMatchOpenAPI keeps the server and the contract in step:
+// every registered route is an operation of
 // docs/api/openapi.yaml, and every operation there is registered.
 func TestRoutesMatchOpenAPI(t *testing.T) {
 	documented := operationsFromOpenAPI(t)

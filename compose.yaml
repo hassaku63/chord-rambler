@@ -1,4 +1,4 @@
-# Runs the two images together (ADR-0010): the web container on
+# Runs the two images together: the web container on
 # http://localhost:${WEB_PORT:-8080} passes /api to the api container, which
 # is not published. Start it with `make up`, which passes the Go and Node
 # versions from .tool-versions; stop it with `make down`.

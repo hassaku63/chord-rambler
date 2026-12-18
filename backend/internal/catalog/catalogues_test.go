@@ -21,7 +21,7 @@ var loaders = map[string]func() error{
 }
 
 // TestEveryCatalogueLoads loads and checks every catalogue embedded in the
-// binary (ADR-0008, 6).
+// binary.
 func TestEveryCatalogueLoads(t *testing.T) {
 	entries, err := catalogueFiles.ReadDir(".")
 	if err != nil {

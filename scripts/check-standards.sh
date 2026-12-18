@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks the shape of the standards index (.claude/skills/standards/index.md).
 # Part of `make check`. It looks only at the file, never at the date or the
-# network, so the same commit always gives the same result (ADR-0015).
+# network, so the same commit always gives the same result.
 #
 # What it enforces:
 #   1. Every entry (a "###" heading) has all seven fields, none of them empty.
