@@ -1,3 +1,13 @@
+/* The signs ♭ ♮ ♯ only, from a face that draws them proportional. Georgia has
+   none, and the fallback for a page in Japanese is a Japanese face whose ♭ is a
+   full em wide (E ♭). Kept to these signs, so that no other character (the
+   full-width brackets) comes from a symbol face. */
+@font-face {
+  font-family: 'Accidentals';
+  src: local('Apple Symbols'), local('Segoe UI Symbol'), local('DejaVu Sans');
+  unicode-range: U+266D-266F;
+}
+
 /* The colours of the screen, after the owner's sketch: cream paper
    and deep green. Text pairs keep 4.5:1, lines that mark a control or a state 3:1. */
 :root {
@@ -13,7 +23,7 @@
   --color-chosen: #dfebd7;
   --color-focus: #a35f00;
   --color-shadow: #bbc9bb;
-  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-serif: Georgia, 'Accidentals', 'Times New Roman', serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -24,6 +34,7 @@ body {
   font:
     15px/1.5 system-ui,
     sans-serif;
+  accent-color: var(--color-accent);
 }
 
 .app-header {
