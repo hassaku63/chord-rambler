@@ -16,6 +16,7 @@ function candidate(
   return {
     chord: { basis: 'definition', name },
     roman: { basis: 'computation', numeral },
+    members: { basis: 'definition', notes: [] },
     reading: { basis: 'school', kind, function: fn, modes: [], fromParallelMinor: false },
   };
 }

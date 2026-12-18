@@ -77,11 +77,27 @@ const alone: Pick<Schemas['ChordSlotReading'], 'resolution' | 'cadence' | 'tensi
   tensionCautions: { basis: 'school', cautions: [] },
 };
 
+/** The members of each chord the stand-in server knows, from the root, as the contract writes them. */
+const MEMBERS: Record<string, string[]> = {
+  C: ['C', 'E', 'G'],
+  Dm7: ['D', 'F', 'A', 'C'],
+  F: ['F', 'A', 'C'],
+  Fsus4: ['F', 'B♭', 'C'],
+  Fm: ['F', 'A♭', 'C'],
+  D7: ['D', 'F♯', 'A', 'C'],
+};
+
+/** The members label of a chord the stand-in server knows; no notes for any other. */
+function membersOf(name: string): Schemas['NotesLabel'] {
+  return { basis: 'definition', notes: MEMBERS[name] ?? [] };
+}
+
 /** The readings the stand-in server knows, as the contract writes them. */
 const known: Record<string, Schemas['ChordSlotReading']> = {
   C: {
     content: 'chord',
     chord: { basis: 'definition', name: 'C' },
+    members: membersOf('C'),
     roman: { basis: 'computation', numeral: 'I' },
     reading: { ...diatonic, function: 'tonic' },
     ...alone,
@@ -89,6 +105,7 @@ const known: Record<string, Schemas['ChordSlotReading']> = {
   Dm7: {
     content: 'chord',
     chord: { basis: 'definition', name: 'Dm7' },
+    members: membersOf('Dm7'),
     roman: { basis: 'computation', numeral: 'ii7' },
     reading: diatonic,
     ...alone,
@@ -96,6 +113,7 @@ const known: Record<string, Schemas['ChordSlotReading']> = {
   F: {
     content: 'chord',
     chord: { basis: 'definition', name: 'F' },
+    members: membersOf('F'),
     roman: { basis: 'computation', numeral: 'IV' },
     reading: diatonic,
     ...alone,
@@ -103,6 +121,7 @@ const known: Record<string, Schemas['ChordSlotReading']> = {
   Fsus4: {
     content: 'chord',
     chord: { basis: 'definition', name: 'Fsus4' },
+    members: membersOf('Fsus4'),
     roman: { basis: 'computation', numeral: 'IVsus4' },
     reading: {
       basis: 'school',
@@ -117,6 +136,7 @@ const known: Record<string, Schemas['ChordSlotReading']> = {
   Fm: {
     content: 'chord',
     chord: { basis: 'definition', name: 'Fm' },
+    members: membersOf('Fm'),
     roman: { basis: 'computation', numeral: 'iv' },
     reading: {
       basis: 'school',
@@ -151,6 +171,7 @@ function candidatesAfter(progression: Schemas['Progression']): Schemas['Candidat
   ): Schemas['Candidate'] => ({
     chord: { basis: 'definition', name },
     roman: { basis: 'computation', numeral },
+    members: membersOf(name),
     reading: { ...diatonic, kind, function: 'none' },
     ...(after && { resolution: { basis: 'school', resolution: 'none' } }),
     ...(branch && { branch }),
@@ -243,7 +264,7 @@ function variationsOf({ chord }: Schemas['VariationsRequest']): Schemas['Variati
           {
             chord: slot.chord,
             isInput: name === chord,
-            members: { basis: 'definition', notes: [] },
+            members: slot.members,
             reading: slot.reading,
             tensionCautions: slot.tensionCautions,
             outOfKey: slot.outOfKey ?? { basis: 'computation', notes: [] },

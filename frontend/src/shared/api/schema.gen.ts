@@ -185,6 +185,7 @@ export interface components {
       content: 'chord';
       chord: components['schemas']['ChordNameLabel'];
       roman?: components['schemas']['RomanLabel'];
+      members: components['schemas']['NotesLabel'];
       reading: components['schemas']['ChordReadingLabel'];
       resolution: components['schemas']['ResolutionLabel'];
       cadence: components['schemas']['CadenceLabel'];
@@ -311,6 +312,7 @@ export interface components {
     Candidate: {
       chord: components['schemas']['ChordNameLabel'];
       roman: components['schemas']['RomanLabel'];
+      members: components['schemas']['NotesLabel'];
       reading: components['schemas']['ChordReadingLabel'];
       rootMotion?: components['schemas']['RootMotionLabel'];
       commonTones?: components['schemas']['CommonTonesLabel'];
