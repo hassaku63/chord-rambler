@@ -24,8 +24,13 @@ function withChord(progression: Progression, chord: string): Progression {
 }
 
 async function candidatesAfter(progression: Progression, api: DiceApi): Promise<Candidate[]> {
-  const answer = await api.next(progression, CHORD_BEATS);
-  return answer.ok ? answer.groups.flatMap((g) => g.candidates) : [];
+  try {
+    const answer = await api.next(progression, CHORD_BEATS);
+    return answer.ok ? answer.groups.flatMap((g) => g.candidates) : [];
+  } catch {
+    // No answer (the server cannot be reached): nothing to draw from.
+    return [];
+  }
 }
 
 /**
@@ -59,8 +64,8 @@ export async function roll(key: string, api: DiceApi = DEFAULT_API): Promise<str
   );
   const ending = await Promise.all(
     triads.map(async (c) => {
-      const answer = await api.read(withChord(progression, c.chord.name));
-      const last = answer.ok ? answer.reading.slots.at(-1) : undefined;
+      const answer = await api.read(withChord(progression, c.chord.name)).catch(() => null);
+      const last = answer?.ok ? answer.reading.slots.at(-1) : undefined;
       return last?.content === 'chord' && last.cadence.cadence !== 'none' ? c : null;
     }),
   );

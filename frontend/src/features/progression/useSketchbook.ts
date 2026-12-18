@@ -125,12 +125,20 @@ export function useSketchbook(initial: () => Sketchbook = loadSketchbook): Sketc
     book,
     sketch,
     create: useCallback(
-      (key: string, chords: string[]) =>
-        act({ type: 'create', id: newId(), key, chords, at: Date.now() }),
+      (key: string, chords: string[]) => {
+        setRemoved(null);
+        act({ type: 'create', id: newId(), key, chords, at: Date.now() });
+      },
       [act],
     ),
     duplicate: useCallback(() => act({ type: 'duplicate', id: newId(), at: Date.now() }), [act]),
-    open: useCallback((id: string) => act({ type: 'open', id }), [act]),
+    open: useCallback(
+      (id: string) => {
+        setRemoved(null);
+        act({ type: 'open', id });
+      },
+      [act],
+    ),
     close: useCallback(() => act({ type: 'close' }), [act]),
     remove: useCallback(
       (id: string) => {

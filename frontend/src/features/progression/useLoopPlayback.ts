@@ -20,6 +20,10 @@ export type LoopPlayback = {
   /** Plays the sketch as soon as the notes of its next change come: for a sketch just made. */
   playSoon: () => void;
   stop: () => void;
+  /** Stops the sound and the rounds, but not a sketch about to start (playSoon): on a change of sketch. */
+  halt: () => void;
+  /** Gets the sound ready in a click, before a play that waits for the server. */
+  unlock: () => void;
   /** Plays the last chord and the chord after it, as if added. */
   tryAfter: (chord: string) => void;
   /** Plays the chord before, the chord in place of the one at index, and the chord after. */
@@ -60,8 +64,45 @@ type Latest = {
   soon: boolean;
 };
 
+/** Before any notes came: the latest, but its tempo. */
+const NOTHING_YET: Omit<Latest, 'tempo'> = {
+  notes: null,
+  slots: [],
+  loop: true,
+  looping: false,
+  soon: false,
+};
+
 /**
- * Plays the open sketch at its tempo. While the sketch plays over and over, a
+ * Asks for the notes of the sketch each time it changes, and hands them on
+ * (null for no sketch or no answer). An answer to a sketch since changed is
+ * thrown away.
+ */
+function useLatestNotes(
+  progression: Progression | null,
+  get: typeof getProgressionNotes,
+  onNotes: (notes: Note[] | null, slots: Slot[]) => void,
+) {
+  useEffect(() => {
+    if (progression === null) {
+      onNotes(null, []);
+      return;
+    }
+    const controller = new AbortController();
+    get(progression, controller.signal)
+      .then((answer) => {
+        if (!controller.signal.aborted) {
+          onNotes(answer.ok ? answer.notes : null, progression.slots);
+        }
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [progression, get, onNotes]);
+}
+
+/**
+ * Plays the open sketch at its tempo. The mark of the chord sounding follows
+ * only the chords of the round playing (played). While the sketch plays over and over, a
  * change to it does not stop the playing: the next round plays the new notes.
  */
 export function useLoopPlayback(
@@ -71,18 +112,12 @@ export function useLoopPlayback(
   get: typeof getProgressionNotes = getProgressionNotes,
 ): LoopPlayback {
   const player = usePlayer(create);
-  const { play: start, stop: silence } = player;
+  const { play: start, stop: silence, unlock } = player;
   const [loop, setLoopState] = useState(true);
   const [mode, setMode] = useState<'sketch' | 'passage'>('sketch');
   const [trying, setTrying] = useState<string | null>(null);
-  const latest = useRef<Latest>({
-    notes: null,
-    slots: [],
-    tempo,
-    loop: true,
-    looping: false,
-    soon: false,
-  });
+  const [played, setPlayed] = useState<Slot[] | null>(null);
+  const latest = useRef<Latest>({ ...NOTHING_YET, tempo });
   const pending = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -96,34 +131,28 @@ export function useLoopPlayback(
       return;
     }
     start(progressionPerformance(now.notes, now.slots, now.tempo));
+    setPlayed(now.slots);
     setMode('sketch');
     setTrying(null);
   }, [start]);
 
-  useEffect(() => {
-    if (progression === null) {
-      latest.current.notes = null;
-      latest.current.slots = [];
-      return;
-    }
-    const controller = new AbortController();
-    get(progression, controller.signal)
-      .then((answer) => {
-        if (controller.signal.aborted) {
-          return;
-        }
+  useLatestNotes(
+    progression,
+    get,
+    useCallback(
+      (notes: Note[] | null, slots: Slot[]) => {
         const now = latest.current;
-        now.notes = answer.ok ? answer.notes : null;
-        now.slots = progression.slots;
-        if (now.soon) {
+        now.notes = notes;
+        now.slots = slots;
+        if (now.soon && notes !== null) {
           now.soon = false;
           now.looping = now.loop;
           playSketch();
         }
-      })
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [progression, get, playSketch]);
+      },
+      [playSketch],
+    ),
+  );
 
   // At the end of a round, start the next one with the notes as they are now.
   useEffect(() => {
@@ -132,12 +161,16 @@ export function useLoopPlayback(
     }
   }, [player.playing, playSketch]);
 
-  const stop = useCallback(() => {
+  const halt = useCallback(() => {
     pending.current?.abort();
     latest.current.looping = false;
-    latest.current.soon = false;
     silence();
   }, [silence]);
+
+  const stop = useCallback(() => {
+    latest.current.soon = false;
+    halt();
+  }, [halt]);
 
   const closed = progression === null;
   useEffect(() => {
@@ -146,11 +179,15 @@ export function useLoopPlayback(
     }
   }, [closed, stop]);
 
-  /** Plays a passage of a progression whose notes are asked for first. */
+  /**
+   * Plays a passage of a progression whose notes are asked for first. While
+   * the sketch plays over and over, it starts again from the top after the
+   * passage, so that trying a chord does not end the rounds.
+   */
   const passage = useCallback<Passage>(
     (of, from, to, chord) => {
+      unlock();
       pending.current?.abort();
-      latest.current.looping = false;
       const controller = new AbortController();
       pending.current = controller;
       get(of, controller.signal)
@@ -163,7 +200,7 @@ export function useLoopPlayback(
         })
         .catch(() => undefined);
     },
-    [get, start],
+    [get, start, unlock],
   );
 
   const slots = progression?.slots ?? [];
@@ -172,7 +209,7 @@ export function useLoopPlayback(
 
   return {
     playing: player.playing ? mode : null,
-    sounding: sketchPlaying ? player.sounding : null,
+    sounding: sketchPlaying && played === slots ? player.sounding : null,
     trying: player.playing ? trying : null,
     loop,
     setLoop: (on) => {
@@ -186,9 +223,12 @@ export function useLoopPlayback(
       playSketch();
     },
     playSoon: () => {
+      unlock();
       latest.current.soon = true;
     },
     stop,
+    halt,
+    unlock,
     tryAfter: (chord) => trials({ key, slots }, passage).tryAfter(chord),
     tryIn: (index, chord) => trials({ key, slots }, passage).tryIn(index, chord),
     playChord: (index) => passage({ key, slots }, index, index + 1, null),

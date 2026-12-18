@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Candidate, SlotCandidate } from '@/shared/api/client';
+import { TERMS, wordFor } from './terms';
 import { KEY_TRIADS, OUTSIDE_KINDS } from './words';
 
 /** What a pad needs of a candidate, whether it is for the next chord or for one in place. */
@@ -33,6 +34,19 @@ export function arrange(groups: PaletteGroups): {
 export type PaletteMode =
   { kind: 'add'; at: number } | { kind: 'replace'; index: number; name: string };
 
+/** The engine's one word for the pad, with the mark of its basis (explanations.md, 枝の一言). */
+function Brief({ brief }: { brief: PadChord['explanation']['brief'] }) {
+  if (brief === undefined) {
+    return <span className="sk-pad-brief" />;
+  }
+  return (
+    <span className="sk-pad-brief">
+      {brief.text}
+      <span className="sk-basis">{wordFor(TERMS.basis, brief.basis) ?? brief.basis}</span>
+    </span>
+  );
+}
+
 type PadProps = {
   chord: PadChord;
   digit?: number | undefined;
@@ -59,7 +73,7 @@ function Pad({ chord, digit, take, trying, onTry, onTake }: PadProps) {
         )}
         <span className="sk-pad-name">{name}</span>
         <span className="sk-pad-roman">{chord.roman.numeral}</span>
-        <span className="sk-pad-brief">{chord.explanation.brief?.text ?? ''}</span>
+        <Brief brief={chord.explanation.brief} />
         <span className="sk-sr">を聴く</span>
       </button>
       <button type="button" className="sk-pad-take" onClick={() => onTake(chord)}>

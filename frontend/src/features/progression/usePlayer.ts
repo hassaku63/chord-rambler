@@ -19,6 +19,12 @@ export type Player = {
   sounding: number | null;
   play: (performance: Performance) => void;
   stop: () => void;
+  /**
+   * Makes or resumes the audio context now. Called in a click before a play
+   * that waits for the server, since some browsers (Safari) hold back sound
+   * started outside the click.
+   */
+  unlock: () => void;
 };
 
 type Output = { context: AudioContext; master: GainNode };
@@ -83,15 +89,21 @@ export function usePlayer(create: AudioContextFactory = newAudioContext): Player
     setSounding(null);
   }, []);
 
+  const unlock = useCallback(() => {
+    const current = live.current;
+    const audio = current.audio ?? withMaster(create());
+    current.audio = audio;
+    if (audio.context.state === 'suspended') {
+      void audio.context.resume();
+    }
+    return audio;
+  }, [create]);
+
   const play = useCallback(
     (performance: Performance) => {
       const current = live.current;
       silence(current);
-      const audio = current.audio ?? withMaster(create());
-      current.audio = audio;
-      if (audio.context.state === 'suspended') {
-        void audio.context.resume();
-      }
+      const audio = unlock();
       const at = audio.context.currentTime + LEAD_SECONDS;
       current.oscillators = performance.voices.map((voice) => startVoice(audio, at, voice));
       current.timers = [
@@ -103,7 +115,7 @@ export function usePlayer(create: AudioContextFactory = newAudioContext): Player
       setPlaying(true);
       setSounding(null);
     },
-    [create, stop],
+    [unlock, stop],
   );
 
   useEffect(() => {
@@ -115,5 +127,5 @@ export function usePlayer(create: AudioContextFactory = newAudioContext): Player
     };
   }, []);
 
-  return { playing, sounding, play, stop };
+  return { playing, sounding, play, stop, unlock };
 }
