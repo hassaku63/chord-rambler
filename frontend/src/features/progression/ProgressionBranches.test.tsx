@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeAudio } from '@/test/fakeAudioContext';
+import type { Schemas } from '@/test/standInServer';
 import { stubServer } from '@/test/standInServer';
 import { ProgressionScreen } from './ProgressionScreen';
 
@@ -225,5 +226,157 @@ describe('ProgressionScreen with branches in the explore tab', () => {
     expect(within(panel()).getByRole('heading', { level: 2 })).toHaveTextContent(
       'Dm7（1 番目の枠）',
     );
+  });
+});
+
+/** A candidate after a chord in C, with its function and, for a branch, its mark. */
+function after(
+  name: string,
+  numeral: string,
+  kind: Schemas['CandidateKind'],
+  fn: Schemas['ChordReadingLabel']['function'],
+  branch?: Pick<Schemas['BranchLabel'], 'index' | 'seat'>,
+): Schemas['Candidate'] {
+  return {
+    chord: { basis: 'definition', name },
+    roman: { basis: 'computation', numeral },
+    reading: { basis: 'school', kind, function: fn, modes: [], fromParallelMinor: false },
+    resolution: { basis: 'school', resolution: 'none' },
+    ...(branch && { branch: { basis: 'school', ...branch } }),
+  };
+}
+
+/** The next candidates after C, as the server marks its branches: Dm, Em, G, A, E♭. */
+const afterC: Schemas['CandidateGroups'] = {
+  groups: [
+    {
+      kind: 'diatonic',
+      candidates: [
+        after('Dm', 'ii', 'diatonic', 'subdominant', { index: 1, seat: 'subdominant' }),
+        after('Em', 'iii', 'diatonic', 'tonic', { index: 2, seat: 'tonic' }),
+        after('F', 'IV', 'diatonic', 'subdominant'),
+        after('G', 'V', 'diatonic', 'dominant', { index: 3, seat: 'dominant' }),
+        after('Am', 'vi', 'diatonic', 'tonic'),
+        after('Dm7', 'ii7', 'diatonic', 'subdominant'),
+      ],
+    },
+    {
+      kind: 'secondary-dominant',
+      candidates: [
+        after('A', 'V/ii', 'secondary-dominant', 'none', { index: 4, seat: 'secondary-dominant' }),
+        after('E', 'V/vi', 'secondary-dominant', 'none'),
+      ],
+    },
+    {
+      kind: 'borrowed',
+      candidates: [
+        after('E♭', '♭III', 'borrowed', 'none', { index: 5, seat: 'borrowed' }),
+        after('Fm', 'iv', 'borrowed', 'none'),
+      ],
+    },
+  ],
+};
+
+describe('ProgressionScreen with the other chords of a branch seat', () => {
+  beforeEach(() => stubServer({ '/progressions/next-candidates': () => afterC }));
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  const seat = (name: string) => within(panel()).getByRole('toolbar', { name });
+
+  it('shows the other chords of the S seat under Dm after C, and plays C and F on touching F', async () => {
+    const audio = fakeAudio();
+    render(<ProgressionScreen createAudioContext={audio.create} />);
+    addChord('C');
+    const dm = await branch('Dm');
+
+    fireEvent.click(dm);
+
+    const mates = seat('ほかのサブドミナントの和音');
+    expect(
+      within(panel()).getByRole('heading', { name: 'ほかのサブドミナントの和音' }),
+    ).toBeInTheDocument();
+    // The branch is not shown again, nor any other branch.
+    expect(within(mates).getAllByRole('button').map(text)).toEqual(['F IV', 'Dm7 ii7']);
+
+    const f = within(mates).getByRole('button', { name: 'F IV' });
+    fireEvent.click(f);
+
+    await waitFor(() => expect(f).toHaveAttribute('aria-current', 'true'));
+    expect(f).toHaveAttribute('aria-pressed', 'true');
+    expect(within(mates).getByText('試聴中')).toBeInTheDocument();
+    // C from the start, F 4 beats later at 90 BPM, as for a branch.
+    expect(audio.context.oscillators.map((o) => o.startedAt)).toEqual([
+      1.05,
+      expect.closeTo(3.717),
+    ]);
+    // The branch stays picked, and the panel on it.
+    expect(dm).toHaveAttribute('aria-pressed', 'true');
+    expect(within(panel()).getByRole('heading', { level: 2 })).toHaveTextContent(
+      'Dm（2 番目の枠の枝）',
+    );
+
+    fireEvent.click(within(panel()).getByRole('button', { name: 'F を確定する' }));
+
+    await waitFor(() =>
+      expect(
+        within(strip())
+          .getAllByRole('listitem')
+          .map((card) => within(card).getAllByText(/^(C|F)$/)[0]?.textContent),
+      ).toEqual(['C', 'F']),
+    );
+    // As for a branch put in: the branches of the step stay as the footprint,
+    // and the focus goes to the first new branch.
+    expect(within(footprint()).getAllByRole('button').map(text)).toEqual([
+      'Dm ii',
+      'Em iii',
+      'G V',
+      'A V/ii',
+      'E♭ ♭III',
+    ]);
+    await waitFor(() => expect(within(branches()).getAllByRole('button')[0]).toHaveFocus());
+  });
+
+  it('moves between the chords of the seat with the arrows and puts one in with Enter', async () => {
+    const audio = fakeAudio();
+    render(<ProgressionScreen createAudioContext={audio.create} />);
+    addChord('C');
+    fireEvent.click(await branch('A'));
+    const mates = seat('ほかのセカンダリー・ドミナント');
+    expect(within(mates).getAllByRole('button').map(text)).toEqual(['E V/vi']);
+    fireEvent.click(await branch('E♭'));
+    const borrowed = seat('ほかの借用和音');
+    const fm = within(borrowed).getByRole('button', { name: 'Fm iv' });
+    act(() => fm.focus());
+
+    fireEvent.keyDown(fm, { key: 'ArrowDown' });
+
+    // One chord: the arrow comes back to it and plays it.
+    expect(fm).toHaveFocus();
+    await waitFor(() => expect(fm).toHaveAttribute('aria-current', 'true'));
+
+    fireEvent.keyDown(fm, { key: 'Enter' });
+
+    await waitFor(() =>
+      expect(
+        within(strip())
+          .getAllByRole('listitem')
+          .map((card) => within(card).getAllByText(/^(C|Fm)$/)[0]?.textContent),
+      ).toEqual(['C', 'Fm']),
+    );
+  });
+
+  it('shows no chords of a seat for a branch of the footprint', async () => {
+    render(<ProgressionScreen />);
+    addChord('C');
+    fireEvent.keyDown(await branch('Dm'), { key: 'Enter' });
+    await waitFor(() => expect(within(branches()).getAllByRole('button')[0]).toHaveFocus());
+
+    fireEvent.click(within(footprint()).getByRole('button', { name: 'Em iii' }));
+
+    expect(within(panel()).getByRole('region', { name: 'Em（iii） の札' })).toBeInTheDocument();
+    expect(within(panel()).queryByRole('toolbar')).not.toBeInTheDocument();
   });
 });

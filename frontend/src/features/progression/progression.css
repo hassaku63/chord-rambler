@@ -321,6 +321,19 @@
   font-size: 1rem;
 }
 
+/* The other chords of a seat, in the context panel: the branches' buttons, without the twigs. */
+.seatmates .branches {
+  margin: 0.5rem 0;
+}
+
+.seatmates h4 {
+  margin: 1rem 0 0;
+}
+
+.seatmates .branch-name {
+  font-size: 1.1rem;
+}
+
 /* The strip: a slot as wide as its beats, the bars and phrases marked in it. */
 .strip {
   padding: 0.75rem 1.25rem 0.5rem;

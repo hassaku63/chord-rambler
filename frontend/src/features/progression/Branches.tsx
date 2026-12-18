@@ -6,7 +6,11 @@ type Props = {
   group: BranchGroup;
   /** The name of the group, which the footprint also shows in words. */
   label: string;
-  footprint?: boolean;
+  /**
+   * Where the group is: the branches from the last node, the footprint under
+   * a node, or the other chords of a seat in the context panel.
+   */
+  look?: 'tail' | 'footprint' | 'seat';
   /** While the branches of the latest progression are awaited, those shown do nothing. */
   busy?: boolean;
   toolbarRef?: RefObject<HTMLDivElement | null>;
@@ -18,13 +22,14 @@ type Props = {
  * The one picked is pressed; the one on trial says so in words and by a
  * dashed line, not by motion or colour alone.
  */
-export function Branches({ group, label, footprint = false, busy = false, toolbarRef }: Props) {
+export function Branches({ group, label, look = 'tail', busy = false, toolbarRef }: Props) {
   const id = useId();
+  const footprint = look === 'footprint';
   const { candidates, picked, auditioning, on } = group;
   // The Tab stop: the branch picked, or the first.
   const stop = candidates.some((c) => c.chord.name === picked) ? picked : candidates[0]?.chord.name;
   return (
-    <div className={footprint ? 'branches footprint' : 'branches tail'}>
+    <div className={`branches ${look}`}>
       {footprint && (
         <span id={id} className="footprint-caption">
           {label}

@@ -1,6 +1,13 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { components } from '@/shared/api/schema.gen';
-import { ROLE_GROUPS, TERMS, rootMotionWord, shortenedNotice, wordFor } from './terms';
+import {
+  ROLE_GROUPS,
+  TERMS,
+  rootMotionWord,
+  seatmatesWord,
+  shortenedNotice,
+  wordFor,
+} from './terms';
 
 type Schemas = components['schemas'];
 type ChordReading = Schemas['ChordReadingLabel'];
@@ -169,5 +176,16 @@ describe('shortenedNotice', () => {
     },
   ])('tells in one sentence which slots were shortened: $name', ({ slots, want }) => {
     expect(shortenedNotice(slots)).toBe(want);
+  });
+});
+
+describe('seatmatesWord', () => {
+  it('names the other chords of a seat by its function or its kind', () => {
+    expect(seatmatesWord('tonic')).toBe('ほかのトニックの和音');
+    expect(seatmatesWord('subdominant')).toBe('ほかのサブドミナントの和音');
+    expect(seatmatesWord('dominant')).toBe('ほかのドミナントの和音');
+    expect(seatmatesWord('secondary-dominant')).toBe('ほかのセカンダリー・ドミナント');
+    expect(seatmatesWord('borrowed')).toBe('ほかの借用和音');
+    expect(seatmatesWord('modal')).toBe('ほかのmodal');
   });
 });
