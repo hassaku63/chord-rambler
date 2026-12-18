@@ -146,6 +146,13 @@ func TestNextCandidatesBranchMarks(t *testing.T) {
 				{1, "tonic", "C"}, {2, "subdominant", "Dm"}, {3, "dominant", "Bdim"},
 				{4, "secondary-dominant", "A"}, {5, "borrowed", "E♭"},
 			}},
+		// C♭dim has no list of variations (its dim7 cannot be spelt), so
+		// nothing is excluded; the candidates are still answered.
+		{"after C♭dim", `{"progression": {"key": "C", "slots": [{"chord": "C♭dim", "beats": 4}]}, "beats": 4}`,
+			[]branchMarkWant{
+				{1, "tonic", "C"}, {2, "subdominant", "Dm"}, {3, "dominant", "G"},
+				{4, "secondary-dominant", "A"}, {5, "borrowed", "E♭"},
+			}},
 		{"empty", `{"progression": {"key": "C", "slots": []}, "beats": 4}`,
 			[]branchMarkWant{
 				{1, "tonic", "C"}, {2, "subdominant", "Dm"}, {3, "dominant", "G"},

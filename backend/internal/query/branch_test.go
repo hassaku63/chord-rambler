@@ -91,3 +91,13 @@ func TestBranchesAfterSusExcludeNothing(t *testing.T) {
 		t.Errorf("branches after Gsus4 = %q; want %q", names, "C Dm G A E♭")
 	}
 }
+
+// C♭dim has no list of variations either: its dim7 would need a triple flat
+// (Variations fails with material.ErrAlterOutOfRange), so nothing is excluded
+// and the branches match those of an empty progression.
+func TestBranchesAfterUnspellableVariationExcludeNothing(t *testing.T) {
+	got := branchesAfter(t, 4, "C♭dim")
+	if names := branchNames(t, got); names != "C Dm G A E♭" {
+		t.Errorf("branches after C♭dim = %q; want %q", names, "C Dm G A E♭")
+	}
+}
