@@ -156,7 +156,7 @@ describe('ProgressionScreen', () => {
     expect(stop).toBeDisabled();
   });
 
-  it('shows the candidates by group, only the diatonic group open, with their labels', async () => {
+  it('shows the candidates by group, only the diatonic group open, with their labels and sentences', async () => {
     render(<ProgressionScreen />);
     addChord('Dm7');
 
@@ -186,6 +186,12 @@ describe('ProgressionScreen', () => {
     expect(definitions.at(-1)).toBe(
       'サブドミナント → サブドミナント、クラシックでは、より少ない 〔慣習〕',
     );
+    // The detail (詳しい札) holds the sentences of its mechanism, as the server writes them.
+    const sentence = within(f).getByText(
+      'ダイアトニックの和音で、サブドミナントとして働き、動き出す。',
+    );
+    expect(sentence).toHaveTextContent(/ 〔流儀〕$/);
+    expect(within(f).getByRole('group', { hidden: true })).toContainElement(sentence);
     expect(fetch).toHaveBeenCalledWith(
       '/api/v1/progressions/next-candidates',
       expect.objectContaining({
