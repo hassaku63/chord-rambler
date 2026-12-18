@@ -53,6 +53,16 @@ function lastRead(): unknown {
   return JSON.parse(reads.at(-1)?.[1]?.body as string);
 }
 
+/** The button that chooses the slot of a card: the only one that is pressed or not. */
+function chooseButton(card: HTMLElement | undefined) {
+  const buttons = within(card ?? document.body).getAllByRole('button');
+  const choose = buttons.find((button) => button.hasAttribute('aria-pressed'));
+  if (choose === undefined) {
+    throw new Error('the card has no button to choose its slot');
+  }
+  return choose;
+}
+
 function roleOf(card: HTMLElement | undefined) {
   return within(card ?? document.body).getByRole('combobox', { name: '役割' });
 }
@@ -92,7 +102,26 @@ describe('ProgressionScreen roles', () => {
       within(role)
         .getAllByRole('group')
         .map((g) => g.getAttribute('label')),
-    ).toEqual(['構造的な役割', '色合いの役割']);
+    ).toEqual(['構造的な役割', '色合いの役割（合うかの判定と候補の並びに、まだ効きません）']);
+  });
+
+  it('says in the context panel that a colour role changes nothing yet, and only for one', () => {
+    render(<ProgressionScreen />);
+    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいない枠を足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいない枠を足す' }));
+    const [first, second] = cards();
+    fireEvent.change(roleOf(first), { target: { value: 'float' } });
+    fireEvent.change(roleOf(second), { target: { value: 'prepare' } });
+    const panel = () => screen.getByRole('complementary');
+    const notice = '色合いの役割は、合うかの判定と候補の並びに、まだ効きません。';
+
+    fireEvent.click(chooseButton(first));
+
+    expect(within(panel()).getByText(notice)).toBeVisible();
+
+    fireEvent.click(chooseButton(second));
+
+    expect(within(panel()).queryByText(notice)).not.toBeInTheDocument();
   });
 
   it('puts a role on a slot, sends it and shows whether the slot fits it', async () => {

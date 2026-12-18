@@ -21,7 +21,7 @@ import { PlaybackControls } from './PlaybackControls';
 import { Canvas } from './Canvas';
 import { SlotCard, slotName } from './SlotCard';
 import { SlotDetail } from './SlotDetail';
-import { shortenedNotice } from './terms';
+import { COLOUR_ROLE_NOTICE, isColourRole, shortenedNotice } from './terms';
 import './progression.css';
 
 function ReadingAlert({ reading }: { reading: ReadingState }) {
@@ -202,7 +202,10 @@ export function ProgressionScreen({ createAudioContext }: Props) {
   );
 }
 
-/** The labels and the variations of the chosen slot, if any. */
+/**
+ * What a colour role of the chosen slot does not change yet, and the labels
+ * and the variations of the chosen slot, if any.
+ */
 function ChosenSlot({ state, readings }: { state: ProgressionState; readings: SlotReading[] }) {
   const { progression, selected } = state;
   const chosen = selected === null ? undefined : progression.slots[selected];
@@ -213,6 +216,10 @@ function ChosenSlot({ state, readings }: { state: ProgressionState; readings: Sl
 
   return (
     <>
+      {chosen?.role !== undefined && isColourRole(chosen.role) && (
+        <p>色合いの役割は、{COLOUR_ROLE_NOTICE}。</p>
+      )}
+
       {chosen && selected !== null && <SlotDetail slot={chosen} reading={readings[selected]} />}
 
       {chord !== undefined &&

@@ -102,11 +102,27 @@ export const TERMS = {
 /** A role, as the contract names it. */
 export type Role = Schemas['Role'];
 
-/** The roles by kind, in the order the choice lists them (docs/glossary.md). */
-export const ROLE_GROUPS: readonly { kind: string; roles: readonly Role[] }[] = [
+/**
+ * What a colour role does not change yet: the server judges no fit for it and
+ * orders the candidates to fill its slot as if it had no role (#255).
+ */
+export const COLOUR_ROLE_NOTICE = '合うかの判定と候補の並びに、まだ効きません';
+
+const COLOUR_ROLES: readonly Role[] = ['spread', 'float', 'wistful', 'linger'];
+
+/**
+ * The roles by kind, in the order the choice lists them (docs/glossary.md),
+ * with what the choice says of a kind, if anything.
+ */
+export const ROLE_GROUPS: readonly { kind: string; roles: readonly Role[]; notice?: string }[] = [
   { kind: '構造的な役割', roles: ['stable', 'link', 'prepare', 'rise', 'resolve', 'close'] },
-  { kind: '色合いの役割', roles: ['spread', 'float', 'wistful', 'linger'] },
+  { kind: '色合いの役割', roles: COLOUR_ROLES, notice: COLOUR_ROLE_NOTICE },
 ];
+
+/** Whether a role is one of the colour roles. */
+export function isColourRole(role: Role): boolean {
+  return COLOUR_ROLES.includes(role);
+}
 
 /** Whether a value is one of the roles of the contract. */
 export function isRole(value: unknown): value is Role {
