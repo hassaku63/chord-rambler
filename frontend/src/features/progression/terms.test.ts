@@ -95,7 +95,11 @@ describe('TERMS', () => {
   it('offers every role of the contract once, in its kind', () => {
     expect(ROLE_GROUPS).toEqual([
       { kind: '構造的な役割', roles: ['stable', 'link', 'prepare', 'rise', 'resolve', 'close'] },
-      { kind: '色合いの役割', roles: ['spread', 'float', 'wistful', 'linger'] },
+      {
+        kind: '色合いの役割',
+        roles: ['spread', 'float', 'wistful', 'linger'],
+        notice: '合うかの判定と候補の並びに、まだ効きません',
+      },
     ]);
     expect(ROLE_GROUPS.flatMap((group) => group.roles).toSorted()).toEqual([...role].toSorted());
   });

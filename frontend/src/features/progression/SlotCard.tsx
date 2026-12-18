@@ -129,7 +129,10 @@ export function SlotCard({
         <select value={slot.role ?? ''} onChange={(e) => onRole(e.target.value)}>
           <option value="">なし</option>
           {ROLE_GROUPS.map((group) => (
-            <optgroup key={group.kind} label={group.kind}>
+            <optgroup
+              key={group.kind}
+              label={group.notice === undefined ? group.kind : `${group.kind}（${group.notice}）`}
+            >
               {group.roles.map((role) => (
                 <option key={role} value={role}>
                   {TERMS.role[role]}
