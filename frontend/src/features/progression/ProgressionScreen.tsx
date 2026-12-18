@@ -342,6 +342,8 @@ function ContextPanel({
       {picked !== null && (
         <BranchDetail
           picked={picked}
+          seat={branches.seat}
+          busy={busy}
           onConfirm={() => branches.confirm(picked.place, picked.candidate.chord.name)}
         />
       )}

@@ -95,7 +95,7 @@ export function Canvas({ slots, readings, selected, sounding, onSelect, branches
                     )}
                   </button>
                   {branches?.footprint?.at === i && (
-                    <Branches group={branches.footprint} label="探索の足跡" footprint />
+                    <Branches group={branches.footprint} label="探索の足跡" look="footprint" />
                   )}
                 </span>
               </li>

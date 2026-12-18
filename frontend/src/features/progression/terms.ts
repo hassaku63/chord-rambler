@@ -99,6 +99,17 @@ export const TERMS = {
   } satisfies Record<Schemas['RoleCondition'], string>,
 } as const;
 
+/**
+ * What the context panel calls the other chords of a branch's seat
+ * (theory-conventions.md, 8): by the function of a diatonic seat
+ * (ほかのサブドミナントの和音), or by the kind (ほかの借用和音). A seat it does
+ * not know (a newer server) is named as it is.
+ */
+export function seatmatesWord(seat: string): string {
+  const fn = Object.hasOwn(TERMS.function, seat) ? wordFor(TERMS.function, seat) : null;
+  return fn === null ? `ほかの${wordFor(TERMS.kind, seat) ?? seat}` : `ほかの${fn}の和音`;
+}
+
 /** A role, as the contract names it. */
 export type Role = Schemas['Role'];
 
