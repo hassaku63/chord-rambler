@@ -10,7 +10,7 @@ import (
 const variationsPath = "/api/v1/variations"
 
 // The variations of Dm in C follow the list of a minor triad
-// (docs/architecture/domain-model.md, 和音の変形); Dm itself is marked, and
+// (#115); Dm itself is marked, and
 // its notes are all in the key.
 func TestVariationsOfDmInC(t *testing.T) {
 	rec := post(t, variationsPath, `{"key": "C", "chord": "Dm"}`)

@@ -51,7 +51,7 @@
 | 一次情報 | https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/pitch/ 、`step` は https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/step/ 、`alter` は https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/alter/ 。どれも登録なしで読める。編集中の版は https://w3c.github.io/musicxml/ |
 | 状態 | 現行。確かめた版は 4.0（Final Community Group Report、2021-06-01） |
 | 当たるべき場面 | 音名の綴りの持ち方を決める・変えるとき。楽譜の形式を読み書きするとき。表記のまとまりで、和音の根音やバスの綴りを書くとき |
-| chord-rambler との接点 | `backend/internal/material` の音名（`NoteName`）が、幹音と変化の組で綴りを持つ（`docs/architecture/domain-model.md`）。食い違い: MusicXML の `alter` は小数（微分音）を許すが、音名の変化は −2〜+2 の整数に限る。音名はオクターブを持たない |
+| chord-rambler との接点 | `backend/internal/material` の音名（`NoteName`）が、幹音と変化の組で綴りを持つ。食い違い: MusicXML の `alter` は小数（微分音）を許すが、音名の変化は −2〜+2 の整数に限る。音名はオクターブを持たない |
 | 確認 | 2026-11-15 / 間隔 365 日 |
 
 ### MusicXML の和音の種類（`harmony` の `kind`）
@@ -63,7 +63,7 @@
 | 一次情報 | `kind` の値は https://www.w3.org/2021/06/musicxml40/musicxml-reference/data-types/kind-value/ 、要素は https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/harmony/ 、`kind` は https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/kind/ 、`degree` は https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/degree/ 、`bass` は https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/bass/ 。どれも登録なしで読める |
 | 状態 | 現行。確かめた版は 4.0（Final Community Group Report、2021-06-01）。`function` の要素は 4.0 で非推奨 |
 | 当たるべき場面 | 和音名の読み書きを作る・変えるとき（表記のまとまり）。和音の種類の語彙や、テンションと変化の書き方を決めるとき。楽譜の形式と和音を交換するとき |
-| chord-rambler との接点 | `backend/internal/material` の和音（`Chord`）は、種類の名前を持たず、根音からの音程の集合で持つ（`docs/architecture/domain-model.md`）。種類は見方として導く。和音名の 6 と m6 は `major-sixth`・`minor-sixth`（三和音に足した 6 度）に当たる。食い違い: MusicXML のバスは音名（`bass-step` と `bass-alter`）で、和音のバスは根音からの音程。add9 と m(add9) に当たる `kind` はなく、MusicXML では三和音の `kind` に `degree` で 9 度を足して表す |
+| chord-rambler との接点 | `backend/internal/material` の和音（`Chord`）は、種類の名前を持たず、根音からの音程の集合で持つ。種類は見方として導く。和音名の 6 と m6 は `major-sixth`・`minor-sixth`（三和音に足した 6 度）に当たる。食い違い: MusicXML のバスは音名（`bass-step` と `bass-alter`）で、和音のバスは根音からの音程。add9 と m(add9) に当たる `kind` はなく、MusicXML では三和音の `kind` に `degree` で 9 度を足して表す |
 | 確認 | 2026-11-16 / 間隔 365 日 |
 
 ### Harte の和音の記法（Harte、Sandler、Abdallah、Gómez、ISMIR 2005）
@@ -101,7 +101,7 @@
 | 一次情報 | メッセージの一覧は https://midi.org/summary-of-midi-1-0-messages （登録なしで読める。ページ自身が、正式の仕様に当たるよう勧めている）。正式の仕様は MIDI 1.0 Detailed Specification（版 4.2.1、1996 年の改訂）で、https://midi.org/midi-1-0-detailed-specification/ から Google Drive の PDF を開く（登録なしで読める）。ノート番号は 10 ページの「NOTE NUMBER」、強さは同じページの「VELOCITY」 |
 | 状態 | 現行。開いたのは版 4.2.1（1996 年の改訂）。MIDI 2.0（Universal MIDI Packet）の仕様が別にある（確かめていない） |
 | 当たるべき場面 | 音の高さを数で表す・受け渡すとき（演奏のまとまりの音符、画面での周波数への換算、標準 MIDI ファイルの書き出し）。オクターブの番号の付け方を決めるとき。強さの値を決めるとき |
-| chord-rambler との接点 | `backend/internal/performance` の音符（`Note`）が、ノート番号と強さを持つ（`docs/architecture/domain-model.md` の 9）。仕様は、中央の C（88 鍵のピアノの中央の C）を 60 と定める。中央の C を「C4」と呼ぶのは、このプロジェクトの規約（仕様はオクターブの番号の付け方を定めない）。強さの定数（`performance.Velocity` = 64）は、仕様が「メゾフォルテに当たり、強さを感じない機器も使う値」とする 64 に合う |
+| chord-rambler との接点 | `backend/internal/performance` の音符（`Note`）が、ノート番号と強さを持つ。仕様は、中央の C（88 鍵のピアノの中央の C）を 60 と定める。中央の C を「C4」と呼ぶのは、このプロジェクトの規約（仕様はオクターブの番号の付け方を定めない）。強さの定数（`performance.Velocity` = 64）は、仕様が「メゾフォルテに当たり、強さを感じない機器も使う値」とする 64 に合う |
 | 確認 | 2026-11-19 / 間隔 365 日 |
 
 ## Web と API

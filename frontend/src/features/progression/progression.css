@@ -76,7 +76,7 @@
 /* A control that cannot be used now (元に戻す with nothing to undo, 止める when
    nothing sounds): still a box, so that it reads as a control, but unfilled,
    with a faint line and faint text. Not dashed: the dashed line marks what
-   sounds and what is on trial (docs/architecture/screen.md). A control that
+   sounds and what is on trial. A control that
    cannot be used needs no contrast (WCAG 1.4.3, 1.4.11). */
 .workbench :is(button, select, input):disabled {
   border-color: var(--color-dot);

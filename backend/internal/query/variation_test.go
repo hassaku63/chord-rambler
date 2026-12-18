@@ -149,8 +149,8 @@ func checkVariations(t *testing.T, c material.Chord, key material.Scale, want []
 	}
 }
 
-// The readings are worked out by the rules of docs/architecture/domain-model.md
-// (4, 和音 1 つの読み) from the modes on C:
+// The readings are worked out by the rules of
+// docs/architecture/theory-conventions.md (1 and 3) from the modes on C:
 //
 //	Ionian     C D E F G A B
 //	Dorian     C D E♭ F G A B♭
