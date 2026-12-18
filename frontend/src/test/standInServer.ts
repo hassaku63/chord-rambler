@@ -159,6 +159,35 @@ const UP_TO_F: Record<string, string> = {
   Fm: 'P1',
 };
 
+/**
+ * The explanation of each candidate the stand-in server answers, as the server
+ * makes it of the kind of the candidate's reading: the brief and the sentence
+ * of the kind. The sentences of the labels after a chord are left out.
+ */
+const EXPLANATIONS: Record<string, Schemas['CandidateExplanation']> = {
+  F: {
+    brief: { basis: 'school', text: '動き出す（サブドミナント）' },
+    mechanism: [
+      { basis: 'school', text: 'ダイアトニックの和音で、サブドミナントとして働き、動き出す。' },
+    ],
+  },
+  D7: {
+    brief: { basis: 'school', text: 'G へ向かうドミナント' },
+    mechanism: [
+      { basis: 'school', text: 'G（V）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。' },
+    ],
+  },
+  Fm: {
+    brief: { basis: 'school', text: '同主短調から借りた和音' },
+    mechanism: [{ basis: 'school', text: '同主短調から借りた和音で、借用和音と呼ぶ。' }],
+  },
+};
+
+/** The explanation of a candidate the stand-in server knows; no sentences for any other. */
+function explanationOf(name: string): Schemas['CandidateExplanation'] {
+  return EXPLANATIONS[name] ?? { mechanism: [] };
+}
+
 /** The candidates after the last slot: one in each group, F with its labels after a chord. */
 function candidatesAfter(progression: Schemas['Progression']): Schemas['CandidateGroups'] {
   const last = progression.slots.at(-1)?.chord;
@@ -173,6 +202,7 @@ function candidatesAfter(progression: Schemas['Progression']): Schemas['Candidat
     roman: { basis: 'computation', numeral },
     members: membersOf(name),
     reading: { ...diatonic, kind, function: 'none' },
+    explanation: explanationOf(name),
     ...(after && { resolution: { basis: 'school', resolution: 'none' } }),
     ...(branch && { branch }),
   });

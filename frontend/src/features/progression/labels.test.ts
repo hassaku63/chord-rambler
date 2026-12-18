@@ -89,6 +89,7 @@ describe('candidateRows', () => {
       roman: { basis: 'computation', numeral: 'I' },
       members: { basis: 'definition', notes: ['C', 'E', 'G'] },
       reading: { ...fm7.reading, kind: 'diatonic', function: 'tonic', modes: [] },
+      explanation: { mechanism: [] },
     };
 
     expect(candidateRows(c)[0]).toEqual({ term: '構成音', word: 'C E G', basis: '定義' });
@@ -103,6 +104,7 @@ describe('footprintRows', () => {
       roman: { basis: 'computation', numeral: 'V7' },
       members: { basis: 'definition', notes: ['G', 'B', 'D', 'F'] },
       reading: { ...fm7.reading, kind: 'diatonic', function: 'dominant', modes: [] },
+      explanation: { mechanism: [] },
       resolution: { basis: 'school', resolution: 'expected' },
     };
     const term = (rows: { term: string }[]) => rows.map((row) => row.term).at(-1);

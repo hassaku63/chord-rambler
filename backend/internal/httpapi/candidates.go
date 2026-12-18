@@ -9,6 +9,7 @@ import (
 	"github.com/hassaku63/chord-rambler/backend/internal/progression"
 	"github.com/hassaku63/chord-rambler/backend/internal/query"
 	"github.com/hassaku63/chord-rambler/backend/internal/reading"
+	"github.com/hassaku63/chord-rambler/backend/internal/text"
 )
 
 // The bodies of the contract's candidate operations.
@@ -46,6 +47,17 @@ type (
 		Cadence     *cadenceLabel      `json:"cadence,omitempty"`
 		Preference  *preferenceLabel   `json:"preference,omitempty"`
 		Branch      *branchLabel       `json:"branch,omitempty"`
+		Explanation explanation        `json:"explanation"`
+	}
+	// explanation is the contract's CandidateExplanation: the sentences text
+	// makes from the labels of a candidate.
+	explanation struct {
+		Brief     *sentence  `json:"brief,omitempty"`
+		Mechanism []sentence `json:"mechanism"`
+	}
+	sentence struct {
+		Basis string `json:"basis"`
+		Text  string `json:"text"`
 	}
 	branchLabel struct {
 		Basis string `json:"basis"`
@@ -220,8 +232,9 @@ func branchMarksOf(p progression.Progression, groups []query.CandidateGroup) (ma
 	return out, nil
 }
 
-// labelsOf writes the labels of a candidate. The numeral is written from the
-// candidate's position. mark is the branch mark when the candidate is a branch.
+// labelsOf writes the labels of a candidate and the explanation text makes of
+// them. The numeral is written from the candidate's position. mark is the
+// branch mark when the candidate is a branch.
 func labelsOf(c query.Candidate, mark *branchLabel) (candidateLabels, error) {
 	name, err := chordNameOf(c.Chord)
 	if err != nil {
@@ -232,13 +245,14 @@ func labelsOf(c query.Candidate, mark *branchLabel) (candidateLabels, error) {
 		return candidateLabels{}, err
 	}
 	out := candidateLabels{
-		Chord:      name,
-		Roman:      roman,
-		Members:    notesOf(c.Members.Basis(), c.Members.Notes),
-		Reading:    chordReadingOf(c.Reading.Basis(), c.Reading.Main),
-		Resolution: resolutionOf(c.Resolution),
-		Cadence:    cadenceOf(c.Cadence),
-		Branch:     mark,
+		Chord:       name,
+		Roman:       roman,
+		Members:     notesOf(c.Members.Basis(), c.Members.Notes),
+		Reading:     chordReadingOf(c.Reading.Basis(), c.Reading.Main),
+		Resolution:  resolutionOf(c.Resolution),
+		Cadence:     cadenceOf(c.Cadence),
+		Branch:      mark,
+		Explanation: explanationOf(c),
 	}
 	if l := c.RootMotion; l != nil {
 		out.RootMotion = &rootMotionLabel{Basis: basisID(l.Basis()), Interval: l.Interval.String()}
@@ -289,4 +303,24 @@ func cadenceOf(l *query.CadenceLabel) *cadenceLabel {
 		return nil
 	}
 	return &cadenceLabel{Basis: basisID(l.Basis()), Cadence: cadenceID(l.Cadence)}
+}
+
+// explanationOf writes the brief and the mechanism of a candidate, as text
+// makes them from its labels. The mechanism is an empty list, not null, when
+// no label gives a sentence.
+func explanationOf(c query.Candidate) explanation {
+	ss := text.Mechanism(c)
+	out := explanation{Mechanism: make([]sentence, 0, len(ss))}
+	for _, s := range ss {
+		out.Mechanism = append(out.Mechanism, sentenceOf(s))
+	}
+	if s, ok := text.Brief(c); ok {
+		b := sentenceOf(s)
+		out.Brief = &b
+	}
+	return out
+}
+
+func sentenceOf(s text.Sentence) sentence {
+	return sentence{Basis: basisID(s.Basis), Text: s.Text}
 }
