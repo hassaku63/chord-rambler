@@ -24,6 +24,7 @@ function answerOf(name: string): SlotCandidatesAnswer {
   const candidate = {
     chord: { basis: 'definition', name },
     roman: { basis: 'computation', numeral: 'IV' },
+    members: { basis: 'definition', notes: [] },
     reading: {
       basis: 'school',
       kind: 'diatonic',

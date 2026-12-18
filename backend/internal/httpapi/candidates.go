@@ -38,6 +38,7 @@ type (
 	candidateLabels struct {
 		Chord       *chordNameLabel    `json:"chord"`
 		Roman       *romanLabel        `json:"roman"`
+		Members     notesLabel         `json:"members"`
 		Reading     *chordReadingLabel `json:"reading"`
 		RootMotion  *rootMotionLabel   `json:"rootMotion,omitempty"`
 		CommonTones *commonTonesLabel  `json:"commonTones,omitempty"`
@@ -233,6 +234,7 @@ func labelsOf(c query.Candidate, mark *branchLabel) (candidateLabels, error) {
 	out := candidateLabels{
 		Chord:      name,
 		Roman:      roman,
+		Members:    notesOf(c.Members.Basis(), c.Members.Notes),
 		Reading:    chordReadingOf(c.Reading.Basis(), c.Reading.Main),
 		Resolution: resolutionOf(c.Resolution),
 		Cadence:    cadenceOf(c.Cadence),

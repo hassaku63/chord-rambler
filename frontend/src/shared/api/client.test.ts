@@ -33,6 +33,7 @@ describe('parseProgressionReading', () => {
   const bare = {
     content: 'chord',
     chord: { basis: 'definition', name: 'D7' },
+    members: { basis: 'definition', notes: ['D', 'F♯', 'A', 'C'] },
     reading: {
       basis: 'school',
       kind: 'secondary-dominant',
@@ -76,7 +77,7 @@ describe('parseProgressionReading', () => {
     expect(parseProgressionReading(body)).toEqual(body);
   });
 
-  it.each(['chord', 'reading', 'resolution', 'cadence', 'tensionCautions'])(
+  it.each(['chord', 'members', 'reading', 'resolution', 'cadence', 'tensionCautions'])(
     'rejects a slot with a chord without %s',
     (name) => {
       const slot = Object.fromEntries(Object.entries(d7).filter(([field]) => field !== name));
@@ -109,6 +110,10 @@ describe('parseProgressionReading', () => {
     {
       name: 'out-of-key notes that are not strings',
       body: { slots: [{ ...d7, outOfKey: { basis: 'computation', notes: [1] } }] },
+    },
+    {
+      name: 'members that are not strings',
+      body: { slots: [{ ...d7, members: { basis: 'definition', notes: [2] } }] },
     },
     {
       name: 'a role fit that is not a label',
@@ -184,6 +189,7 @@ describe('parseCandidateGroups', () => {
   const bare = {
     chord: { basis: 'definition', name: 'F' },
     roman: { basis: 'computation', numeral: 'IV' },
+    members: { basis: 'definition', notes: ['F', 'A', 'C'] },
     reading: {
       basis: 'school',
       kind: 'diatonic',
@@ -223,6 +229,7 @@ describe('parseCandidateGroups', () => {
     { name: 'no groups', body: {} },
     { name: 'a group without kind', body: { groups: [{ candidates: [] }] } },
     { name: 'a candidate without roman', body: bodyOf({ ...bare, roman: undefined }) },
+    { name: 'a candidate without members', body: bodyOf({ ...bare, members: undefined }) },
     {
       name: 'a count that is not an integer',
       body: bodyOf({ ...bare, commonTones: { basis: 'x', count: '1' } }),
@@ -281,6 +288,7 @@ describe('parseSlotCandidateGroups', () => {
   const bare = {
     chord: { basis: 'definition', name: 'Dm7' },
     roman: { basis: 'computation', numeral: 'ii7' },
+    members: { basis: 'definition', notes: ['D', 'F', 'A', 'C'] },
     reading: {
       basis: 'school',
       kind: 'diatonic',

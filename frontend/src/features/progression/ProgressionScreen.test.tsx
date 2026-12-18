@@ -46,7 +46,7 @@ describe('ProgressionScreen', () => {
     ]);
   });
 
-  it('shows the labels of the chosen slot with the kind of knowledge each rests on', async () => {
+  it('shows the labels of the chosen slot, its members first, with the kind of knowledge each rests on', async () => {
     render(<ProgressionScreen />);
     addChord('Fm');
     await within(screen.getByRole('list', { name: '進行' })).findByText('iv');
@@ -55,8 +55,14 @@ describe('ProgressionScreen', () => {
 
     const detail = screen.getByRole('region', { name: 'Fm（iv） の札' });
     const text = (el: HTMLElement) => el.textContent;
-    expect(within(detail).getAllByRole('term').map(text)).toEqual(['種別', '借り先', '調の外の音']);
+    expect(within(detail).getAllByRole('term').map(text)).toEqual([
+      '構成音',
+      '種別',
+      '借り先',
+      '調の外の音',
+    ]);
     expect(within(detail).getAllByRole('definition').map(text)).toEqual([
+      'F A♭ C 〔定義〕',
       '借用和音 〔流儀〕',
       '同主短調 〔流儀〕',
       'A♭ 〔計算〕',
@@ -157,13 +163,16 @@ describe('ProgressionScreen', () => {
     }
     const text = (el: HTMLElement) => el.textContent;
     expect(within(f).getAllByRole('term').map(text)).toEqual([
+      '構成音',
       '種別',
       '機能',
       '根音の動き',
       '共通音',
       '好み',
     ]);
-    expect(within(f).getAllByRole('definition').map(text).at(-1)).toBe(
+    const definitions = within(f).getAllByRole('definition').map(text);
+    expect(definitions[0]).toBe('F A C 〔定義〕');
+    expect(definitions.at(-1)).toBe(
       'サブドミナント → サブドミナント、クラシックでは、より少ない 〔慣習〕',
     );
     expect(fetch).toHaveBeenCalledWith(

@@ -30,6 +30,11 @@ function chordRows(reading: ChordReading): LabelRow[] {
   ];
 }
 
+/** The members of a chord from the root, joined by spaces (構成音 C E G); none for a chord with no notes. */
+function membersRows(members: Candidate['members']): LabelRow[] {
+  return row('構成音', members.notes.length === 0 ? null : members.notes.join(' '), members.basis);
+}
+
 /** What the notes outside the key are called, in the detailed view and in the variations' marks. */
 const OUT_OF_KEY = '調の外の音';
 
@@ -45,11 +50,12 @@ export function labelRows(slot: SlotReading): LabelRow[] {
   if (slot.content !== 'chord') {
     return fit;
   }
-  const { reading, resolution, cadence, tensionCautions, outOfKey } = slot;
+  const { members, reading, resolution, cadence, tensionCautions, outOfKey } = slot;
   const cautions = tensionCautions.cautions
     .map((c) => `${c.tension}（${c.chordTone} の半音上）`)
     .join('、');
   return [
+    ...membersRows(members),
     ...chordRows(reading),
     ...row('解決', wordFor(TERMS.resolution, resolution.resolution), resolution.basis),
     ...row('終止', wordFor(TERMS.cadence, cadence.cadence), cadence.basis),
@@ -155,9 +161,10 @@ export function candidateMarks(candidate: Candidate): string[] {
  * resolution of the chord before it under the term given.
  */
 function rowsOf(candidate: Candidate, resolutionTerm: string): LabelRow[] {
-  const { rootMotion, commonTones, resolution, cadence, preference } = candidate;
+  const { members, rootMotion, commonTones, resolution, cadence, preference } = candidate;
   const grade = preference && preferenceWord(preference);
   return [
+    ...membersRows(members),
     ...chordRows(candidate.reading),
     ...(rootMotion ? row('根音の動き', rootMotionWord(rootMotion.interval), rootMotion.basis) : []),
     ...(commonTones ? row('共通音', `${commonTones.count}`, commonTones.basis) : []),

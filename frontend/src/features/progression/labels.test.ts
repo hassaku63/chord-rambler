@@ -5,6 +5,7 @@ import { candidateRows, edgeWords, footprintRows, labelRows, variationMarks } fr
 const fm7: Extract<SlotReading, { content: 'chord' }> = {
   content: 'chord',
   chord: { basis: 'definition', name: 'Fm7' },
+  members: { basis: 'definition', notes: ['F', 'A♭', 'C', 'E♭'] },
   reading: {
     basis: 'school',
     kind: 'borrowed',
@@ -30,6 +31,10 @@ describe('labelRows', () => {
 
   it('shows no row for the notes outside the key when the reading has none', () => {
     expect(labelRows(fm7).map((row) => row.term)).not.toContain('調の外の音');
+  });
+
+  it('names the members first, from the root, in the order the server gives them', () => {
+    expect(labelRows(fm7)[0]).toEqual({ term: '構成音', word: 'F A♭ C E♭', basis: '定義' });
   });
 });
 
@@ -71,11 +76,26 @@ describe('edgeWords', () => {
   });
 });
 
+describe('candidateRows', () => {
+  it('names the members of the candidate first', () => {
+    const c: Candidate = {
+      chord: { basis: 'definition', name: 'C' },
+      roman: { basis: 'computation', numeral: 'I' },
+      members: { basis: 'definition', notes: ['C', 'E', 'G'] },
+      reading: { ...fm7.reading, kind: 'diatonic', function: 'tonic', modes: [] },
+    };
+
+    expect(candidateRows(c)[0]).toEqual({ term: '構成音', word: 'C E G', basis: '定義' });
+    expect(footprintRows(c)[0]).toEqual({ term: '構成音', word: 'C E G', basis: '定義' });
+  });
+});
+
 describe('footprintRows', () => {
   it('names the resolution as that of the slot before, where the candidate rows name the last', () => {
     const g7: Candidate = {
       chord: { basis: 'definition', name: 'G7' },
       roman: { basis: 'computation', numeral: 'V7' },
+      members: { basis: 'definition', notes: ['G', 'B', 'D', 'F'] },
       reading: { ...fm7.reading, kind: 'diatonic', function: 'dominant', modes: [] },
       resolution: { basis: 'school', resolution: 'expected' },
     };

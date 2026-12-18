@@ -14,6 +14,7 @@ function readingOf(name: string): ProgressionReading {
         content: 'chord',
         chord: { basis: 'definition', name },
         roman: { basis: 'computation', numeral: 'I' },
+        members: { basis: 'definition', notes: [] },
         reading: {
           basis: 'school',
           kind: 'diatonic',

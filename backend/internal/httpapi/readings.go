@@ -276,6 +276,7 @@ type (
 		Content         string                `json:"content"`
 		Chord           *chordNameLabel       `json:"chord,omitempty"`
 		Roman           *romanLabel           `json:"roman,omitempty"`
+		Members         *notesLabel           `json:"members,omitempty"`
 		Reading         *chordReadingLabel    `json:"reading,omitempty"`
 		Resolution      *resolutionLabel      `json:"resolution,omitempty"`
 		Cadence         *cadenceLabel         `json:"cadence,omitempty"`
@@ -391,9 +392,12 @@ func chordLabels(c material.Chord, key material.Scale, r reading.SlotReading) (s
 		return slotReading{}, err
 	}
 	school := query.School
+	members := query.MembersLabel{Notes: c.Notes()}
+	memberNotes := notesOf(members.Basis(), members.Notes)
 	return slotReading{
 		Chord:           name,
 		Roman:           roman,
+		Members:         &memberNotes,
 		Reading:         chordReadingOf(school, r.Chord.Main),
 		Resolution:      &resolutionLabel{Basis: basisID(school), Resolution: resolutionID(r.Resolution)},
 		Cadence:         &cadenceLabel{Basis: basisID(school), Cadence: cadenceID(r.Cadence)},

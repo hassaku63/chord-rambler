@@ -59,16 +59,16 @@ func TestReadingsOfFourBarsInC(t *testing.T) {
 				{"chord": "C", "beats": 4, "role": "resolve"},
 				{"chord": "C", "beats": 4, "role": "close"}]}`,
 			want: `{"slots": [
-				{"content": "chord", "chord": {"basis": "definition", "name": "Dm7"}, "roman": {"basis": "computation", "numeral": "ii7"},
+				{"content": "chord", "chord": {"basis": "definition", "name": "Dm7"}, "roman": {"basis": "computation", "numeral": "ii7"}, "members": {"basis": "definition", "notes": ["D", "F", "A", "C"]},
 				 "reading": {"basis": "school", "kind": "diatonic", "function": "subdominant", "modes": [], "fromParallelMinor": false},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []}, "roleFit": {"basis": "school", "fit": "fits"}},
-				{"content": "chord", "chord": {"basis": "definition", "name": "G7"}, "roman": {"basis": "computation", "numeral": "V7"},
+				{"content": "chord", "chord": {"basis": "definition", "name": "G7"}, "roman": {"basis": "computation", "numeral": "V7"}, "members": {"basis": "definition", "notes": ["G", "B", "D", "F"]},
 				 "reading": {"basis": "school", "kind": "diatonic", "function": "dominant", "modes": [], "fromParallelMinor": false},
 				 "resolution": {"basis": "school", "resolution": "expected"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []}, "roleFit": {"basis": "school", "fit": "fits"}},
-				{"content": "chord", "chord": {"basis": "definition", "name": "C"}, "roman": {"basis": "computation", "numeral": "I"},
+				{"content": "chord", "chord": {"basis": "definition", "name": "C"}, "roman": {"basis": "computation", "numeral": "I"}, "members": {"basis": "definition", "notes": ["C", "E", "G"]},
 				 "reading": {"basis": "school", "kind": "diatonic", "function": "tonic", "modes": [], "fromParallelMinor": false},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []}, "roleFit": {"basis": "school", "fit": "fits"}},
-				{"content": "chord", "chord": {"basis": "definition", "name": "C"}, "roman": {"basis": "computation", "numeral": "I"},
+				{"content": "chord", "chord": {"basis": "definition", "name": "C"}, "roman": {"basis": "computation", "numeral": "I"}, "members": {"basis": "definition", "notes": ["C", "E", "G"]},
 				 "reading": {"basis": "school", "kind": "diatonic", "function": "tonic", "modes": [], "fromParallelMinor": false},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []}, "roleFit": {"basis": "school", "fit": "misfits"}}]}`,
 		},
@@ -84,18 +84,18 @@ func TestReadingsOfFourBarsInC(t *testing.T) {
 				{"chord": "Fm", "beats": 4},
 				{"chord": "G/B", "beats": 4}]}`,
 			want: `{"slots": [
-				{"content": "chord", "chord": {"basis": "definition", "name": "C"}, "roman": {"basis": "computation", "numeral": "I"},
+				{"content": "chord", "chord": {"basis": "definition", "name": "C"}, "roman": {"basis": "computation", "numeral": "I"}, "members": {"basis": "definition", "notes": ["C", "E", "G"]},
 				 "reading": {"basis": "school", "kind": "diatonic", "function": "tonic", "modes": [], "fromParallelMinor": false},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []}},
-				{"content": "chord", "chord": {"basis": "definition", "name": "D7"}, "roman": {"basis": "school", "numeral": "V7/V"},
+				{"content": "chord", "chord": {"basis": "definition", "name": "D7"}, "roman": {"basis": "school", "numeral": "V7/V"}, "members": {"basis": "definition", "notes": ["D", "F♯", "A", "C"]},
 				 "reading": {"basis": "school", "kind": "secondary-dominant", "function": "none", "modes": [], "fromParallelMinor": false, "target": 5},
 				 "resolution": {"basis": "school", "resolution": "irregular"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []},
 				 "outOfKey": {"basis": "computation", "notes": ["F♯"]}},
-				{"content": "chord", "chord": {"basis": "definition", "name": "Fm"}, "roman": {"basis": "computation", "numeral": "iv"},
+				{"content": "chord", "chord": {"basis": "definition", "name": "Fm"}, "roman": {"basis": "computation", "numeral": "iv"}, "members": {"basis": "definition", "notes": ["F", "A♭", "C"]},
 				 "reading": {"basis": "school", "kind": "borrowed", "function": "none", "modes": ["phrygian", "aeolian", "locrian"], "fromParallelMinor": true},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []},
 				 "outOfKey": {"basis": "computation", "notes": ["A♭"]}},
-				{"content": "chord", "chord": {"basis": "definition", "name": "G/B"}, "roman": {"basis": "computation", "numeral": "V"},
+				{"content": "chord", "chord": {"basis": "definition", "name": "G/B"}, "roman": {"basis": "computation", "numeral": "V"}, "members": {"basis": "definition", "notes": ["G", "B", "D"]},
 				 "reading": {"basis": "school", "kind": "diatonic", "function": "dominant", "modes": [], "fromParallelMinor": false},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "half"}, "tensionCautions": {"basis": "school", "cautions": []}}]}`,
 		},
@@ -110,12 +110,12 @@ func TestReadingsOfFourBarsInC(t *testing.T) {
 				{"content": "unchosen", "beats": 4, "role": "resolve"},
 				{"chord": "G7(11)", "beats": 4, "role": "float"}]}`,
 			want: `{"slots": [
-				{"content": "chord", "chord": {"basis": "definition", "name": "C"}, "roman": {"basis": "computation", "numeral": "I"},
+				{"content": "chord", "chord": {"basis": "definition", "name": "C"}, "roman": {"basis": "computation", "numeral": "I"}, "members": {"basis": "definition", "notes": ["C", "E", "G"]},
 				 "reading": {"basis": "school", "kind": "diatonic", "function": "tonic", "modes": [], "fromParallelMinor": false},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []}, "roleFit": {"basis": "school", "fit": "fits"}},
 				{"content": "none"},
 				{"content": "unchosen", "roleFit": {"basis": "school", "fit": "undecided"}},
-				{"content": "chord", "chord": {"basis": "definition", "name": "G7(11)"}, "roman": {"basis": "computation", "numeral": "V7(11)"},
+				{"content": "chord", "chord": {"basis": "definition", "name": "G7(11)"}, "roman": {"basis": "computation", "numeral": "V7(11)"}, "members": {"basis": "definition", "notes": ["G", "B", "D", "F", "C"]},
 				 "reading": {"basis": "school", "kind": "diatonic", "function": "dominant", "modes": [], "fromParallelMinor": false},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "half"}, "tensionCautions": {"basis": "school", "cautions": [{"tension": "P11", "chordTone": "M3"}]}}]}`,
 		},
@@ -227,7 +227,7 @@ func TestReadingsHaveTheShapeOfTheirContent(t *testing.T) {
 	body := decode[struct {
 		Slots []map[string]json.RawMessage `json:"slots"`
 	}](t, rec)
-	chord := []string{"content", "chord", "reading", "resolution", "cadence", "tensionCautions"}
+	chord := []string{"content", "chord", "members", "reading", "resolution", "cadence", "tensionCautions"}
 	want := []struct {
 		content  string
 		required []string

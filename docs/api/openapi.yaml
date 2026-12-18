@@ -285,7 +285,7 @@ components:
     ChordSlotReading:
       type: object
       description: "The labels of a slot with a chord. The chord's labels are always there; the Roman numeral, the notes outside the key (outOfKey: the members, tensions included and the bass not, whose spelling is not in the scale of the key, as for a variation) and the role fit only when they apply."
-      required: [content, chord, reading, resolution, cadence, tensionCautions]
+      required: [content, chord, members, reading, resolution, cadence, tensionCautions]
       properties:
         content:
           type: string
@@ -294,6 +294,8 @@ components:
           $ref: "#/components/schemas/ChordNameLabel"
         roman:
           $ref: "#/components/schemas/RomanLabel"
+        members:
+          $ref: "#/components/schemas/NotesLabel"
         reading:
           $ref: "#/components/schemas/ChordReadingLabel"
         resolution:
@@ -510,12 +512,14 @@ components:
     Candidate:
       type: object
       description: "A chord that may go in the slot, with the labels of the progression with it placed. A label that does not apply is absent. The slot before is the last slot for the next candidates."
-      required: [chord, roman, reading]
+      required: [chord, roman, members, reading]
       properties:
         chord:
           $ref: "#/components/schemas/ChordNameLabel"
         roman:
           $ref: "#/components/schemas/RomanLabel"
+        members:
+          $ref: "#/components/schemas/NotesLabel"
         reading:
           $ref: "#/components/schemas/ChordReadingLabel"
         rootMotion:

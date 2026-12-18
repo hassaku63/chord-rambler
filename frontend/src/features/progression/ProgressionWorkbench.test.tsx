@@ -10,6 +10,7 @@ function readingOf(chord: string): Schemas['SlotReading'] {
     content: 'chord',
     chord: { basis: 'definition', name: chord },
     roman: { basis: 'computation', numeral: { Dm7: 'ii7', G7: 'V7' }[chord] ?? 'I' },
+    members: { basis: 'definition', notes: [] },
     reading: {
       basis: 'school',
       kind: 'diatonic',
