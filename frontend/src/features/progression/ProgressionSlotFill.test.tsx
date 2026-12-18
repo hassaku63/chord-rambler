@@ -211,6 +211,35 @@ describe('ProgressionScreen slot fill', () => {
     );
   });
 
+  it('names the slot and its role first, and puts the candidates before the variations', async () => {
+    render(<ProgressionScreen />);
+    plan();
+    // F, the chord the stand-in server has variations for, as a fifth slot of 解決.
+    fireEvent.change(screen.getByRole('textbox', { name: '和音名' }), { target: { value: 'F' } });
+    fireEvent.click(screen.getByRole('button', { name: '枠を足す' }));
+    fireEvent.change(within(card(4)).getByRole('combobox', { name: '役割' }), {
+      target: { value: 'resolve' },
+    });
+
+    fireEvent.click(within(card(4)).getByRole('button', { name: 'F' }));
+
+    const panel = screen.getByRole('complementary');
+    // Which slot and its role first, the chord on a line of its own (#252, D2).
+    expect(within(panel).getByRole('heading', { level: 2 })).toHaveTextContent(
+      '5 番目の枠・解決 F',
+    );
+    // Filling is the work of the plan tab, so its candidates come before the variations (D1).
+    const fill = await within(panel).findByRole('region', { name: /^選んだ枠を埋める候補/ });
+    const variations = await within(panel).findByRole('list', { name: /変形/ });
+    expect(
+      fill.compareDocumentPosition(variations) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    // The explore tab keeps the chord first.
+    fireEvent.click(screen.getByRole('tab', { name: '探索' }));
+    expect(within(panel).getByRole('heading', { level: 2 })).toHaveTextContent('F（5 番目の枠）');
+  });
+
   it('shows no candidates for a slot with no chord', async () => {
     render(<ProgressionScreen />);
     fireEvent.click(screen.getByRole('tab', { name: '計画' }));
@@ -310,13 +339,14 @@ describe('ProgressionScreen slot fill', () => {
     fireEvent.click(addUnchosen);
     fireEvent.click(addUnchosen);
     const chosen = () => cards().map((c) => within(c).getAllByRole('button')[0]?.ariaPressed);
-    const heading = () => screen.getByRole('heading', { level: 2, name: /番目の枠）$/ });
+    const heading = () =>
+      within(screen.getByRole('complementary')).getByRole('heading', { level: 2 });
     fireEvent.click(within(card(1)).getByRole('button', { name: 'まだ選んでいない' }));
 
     fireEvent.click(await screen.findByRole('button', { name: 'Dm7 をこの枠に入れる' }));
 
     expect(chosen()).toEqual(['false', 'false', 'true']);
-    expect(heading()).toHaveTextContent('まだ選んでいない（3 番目の枠）');
+    expect(heading()).toHaveTextContent('3 番目の枠 まだ選んでいない');
     // The candidates it was on go until the new slot's come; the focus stays on the panel.
     expect(heading()).toHaveFocus();
 
@@ -327,7 +357,7 @@ describe('ProgressionScreen slot fill', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Em をこの枠に入れる' }));
 
     expect(chosen()).toEqual(['true', 'false', 'false']);
-    expect(heading()).toHaveTextContent('Em（1 番目の枠）');
+    expect(heading()).toHaveTextContent('1 番目の枠 Em');
     expect(cards().map((c) => within(c).getAllByRole('button')[0]?.textContent)).toEqual([
       'Em',
       'Dm7',

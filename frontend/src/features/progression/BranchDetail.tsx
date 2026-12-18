@@ -24,7 +24,12 @@ export function BranchDetail({
       </h3>
       <Marks as="p" marks={candidateMarks(candidate)} />
       <LabelList rows={place === 'tail' ? candidateRows(candidate) : footprintRows(candidate)} />
-      <button type="button" aria-label={`${name} を確定する`} onClick={onConfirm}>
+      <button
+        type="button"
+        className="primary-action"
+        aria-label={`${name} を確定する`}
+        onClick={onConfirm}
+      >
         確定する
       </button>
     </section>
