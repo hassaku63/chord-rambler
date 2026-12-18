@@ -1,8 +1,9 @@
 import type { Slot, SlotReading } from '@/shared/api/client';
-import { Fragment } from 'react';
+import { Fragment, useRef } from 'react';
 import { edgeWords, numeralOf } from './labels';
 import { slotName } from './SlotCard';
 import { Branches } from './Branches';
+import { useKeepInView } from './keepInView';
 import { TERMS } from './terms';
 import type { BranchesState } from './useBranches';
 
@@ -29,8 +30,16 @@ type Props = {
  * the plan tab, a node shows the role of its slot.
  */
 export function Canvas({ slots, readings, selected, sounding, onSelect, branches, roles }: Props) {
+  const view = useRef<HTMLElement>(null);
+  // The branches from the last node stay in view as the main line grows or
+  // shrinks; other redraws leave the canvas where the user scrolled it.
+  useKeepInView(
+    view,
+    branches?.tailRef,
+    branches ? { slots: slots.length, readings, busy: branches.busy } : null,
+  );
   return (
-    <section className="canvas" aria-labelledby="canvas-heading">
+    <section ref={view} className="canvas" aria-labelledby="canvas-heading">
       <h2 id="canvas-heading" className="area-heading">
         流れ
       </h2>

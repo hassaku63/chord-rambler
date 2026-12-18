@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeAudio } from '@/test/fakeAudioContext';
 import { stubServer, world } from '@/test/standInServer';
+import { marksLine } from '@/test/marks';
 import { ProgressionScreen } from './ProgressionScreen';
 
 function addChord(name: string) {
@@ -25,7 +26,7 @@ describe('ProgressionScreen', () => {
     const card = within(strip).getByRole('listitem');
     expect(await within(card).findByText('ii7')).toBeInTheDocument();
     expect(within(card).getByText('Dm7')).toBeInTheDocument();
-    expect(within(card).getByText('ダイアトニック S')).toBeInTheDocument();
+    expect(within(card).getByText(marksLine('ダイアトニック S'))).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
