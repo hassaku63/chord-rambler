@@ -4,3 +4,4 @@ nodejs 22.23.4
 golangci-lint 2.15.0
 actionlint 1.7.12
 hadolint 2.15.1
+terraform 1.17.3

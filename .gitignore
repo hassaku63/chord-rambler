@@ -8,3 +8,6 @@ frontend/test-results/
 frontend/playwright-report/
 frontend/ui-review-out/
 frontend/*.tsbuildinfo
+deploy/terraform/.terraform/
+*.tfstate
+*.tfstate.*
