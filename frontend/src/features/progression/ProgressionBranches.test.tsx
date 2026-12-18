@@ -71,7 +71,7 @@ describe('ProgressionScreen with branches in the explore tab', () => {
       'F（2 番目の枠の枝）',
     );
     const labels = within(panel()).getByRole('region', { name: 'F（IV） の札' });
-    expect(labels).toHaveTextContent('S 根音の動き m3 共通音 2 クラシックでは、より少ない');
+    expect(labels).toHaveTextContent('S 根音の動き 短 3 度上 共通音 2 クラシックでは、より少ない');
     expect(within(labels).getAllByRole('term').map(text)).toEqual([
       '種別',
       '機能',

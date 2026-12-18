@@ -79,6 +79,13 @@ const alone: Pick<Schemas['ChordSlotReading'], 'resolution' | 'cadence' | 'tensi
 
 /** The readings the stand-in server knows, as the contract writes them. */
 const known: Record<string, Schemas['ChordSlotReading']> = {
+  C: {
+    content: 'chord',
+    chord: { basis: 'definition', name: 'C' },
+    roman: { basis: 'computation', numeral: 'I' },
+    reading: { ...diatonic, function: 'tonic' },
+    ...alone,
+  },
   Dm7: {
     content: 'chord',
     chord: { basis: 'definition', name: 'Dm7' },
@@ -123,9 +130,19 @@ const known: Record<string, Schemas['ChordSlotReading']> = {
   },
 };
 
+/** The interval up from the root of each chord it knows to F, as the contract writes it. */
+const UP_TO_F: Record<string, string> = {
+  C: 'P4',
+  Dm7: 'm3',
+  F: 'P1',
+  Fsus4: 'P1',
+  Fm: 'P1',
+};
+
 /** The candidates after the last slot: one in each group, F with its labels after a chord. */
 function candidatesAfter(progression: Schemas['Progression']): Schemas['CandidateGroups'] {
-  const after = progression.slots.at(-1)?.chord !== undefined;
+  const last = progression.slots.at(-1)?.chord;
+  const after = last !== undefined;
   const candidate = (
     name: string,
     numeral: string,
@@ -143,7 +160,10 @@ function candidatesAfter(progression: Schemas['Progression']): Schemas['Candidat
     reading: diatonic,
   };
   if (after) {
-    f.rootMotion = { basis: 'computation', interval: 'm3' };
+    const interval = UP_TO_F[last];
+    if (interval !== undefined) {
+      f.rootMotion = { basis: 'computation', interval };
+    }
     f.commonTones = { basis: 'computation', count: 2 };
     f.preference = {
       basis: 'convention',

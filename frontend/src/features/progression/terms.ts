@@ -129,6 +129,31 @@ export const TARGET_NUMERALS: Readonly<Record<number, string>> = {
 };
 
 /**
+ * The qualities of an interval (音程の種類 in docs/glossary.md), as the
+ * contract abbreviates them (TensionCaution: P, M, m, A, d).
+ */
+const INTERVAL_QUALITIES: Readonly<Record<string, string>> = {
+  P: '完全',
+  M: '長',
+  m: '短',
+  A: '増',
+  d: '減',
+};
+
+/**
+ * The root motion in words (完全 4 度上): the contract gives the interval up
+ * from root to root (P4). An interval it cannot read (a newer server) stays as
+ * it is.
+ */
+export function rootMotionWord(interval: string): string {
+  const match = /^([PMmAd])([1-9]\d*)$/.exec(interval);
+  const quality = match?.[1] === undefined ? undefined : INTERVAL_QUALITIES[match[1]];
+  return quality === undefined || match?.[2] === undefined
+    ? interval
+    : `${quality} ${match[2]} 度上`;
+}
+
+/**
  * The word for an identifier: the table's word, null for "nothing to name",
  * or the identifier itself when the table does not know it (a newer server).
  */
