@@ -85,9 +85,14 @@ describe('the keys of the editing area', () => {
       key,
       metaKey: false,
       ctrlKey: false,
+      shiftKey: false,
       altKey: false,
       target: { closest: () => (inField ? {} : null) },
     }) as unknown as KeyboardEvent;
+
+  it('reads Cmd+Z as undo', () => {
+    expect(commandOf({ ...press('z'), metaKey: true })).toEqual({ kind: 'undo' });
+  });
 
   it.each([
     { key: '1', want: { kind: 'pad', place: 0 } },

@@ -20,14 +20,18 @@ function fromField(event: KeyboardEvent): boolean {
 
 /** What a key pressed in the editing area asks for, or null for a key it does not use. */
 export type KeyCommand =
+  | { kind: 'undo' }
   | { kind: 'pad'; place: number }
   | { kind: 'release' }
   | { kind: 'step'; step: -1 | 1 }
   | { kind: 'remove' };
 
 export function commandOf(event: KeyboardEvent): KeyCommand | null {
-  if (fromField(event) || event.metaKey || event.ctrlKey || event.altKey) {
+  if (fromField(event) || event.altKey) {
     return null;
+  }
+  if (event.metaKey || event.ctrlKey) {
+    return event.key.toLowerCase() === 'z' && !event.shiftKey ? { kind: 'undo' } : null;
   }
   const digit = Number(event.key);
   if (Number.isInteger(digit) && digit >= 1 && digit <= 7) {
@@ -145,6 +149,10 @@ export function useSketchEditor(
 
   /** Does what the key asks; true when it used the key. */
   const command = (c: KeyCommand): boolean => {
+    if (c.kind === 'undo') {
+      book.undo();
+      return true;
+    }
     if (c.kind === 'pad') {
       const pad = arrange(groups ?? []).inKey[c.place];
       if (pad) {
