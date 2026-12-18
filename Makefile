@@ -20,7 +20,7 @@ COMPOSE := GO_VERSION=$(GO_VERSION) NODE_VERSION=$(NODE_VERSION) VERSION=$(VERSI
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
-# Every gate. CI calls this same target; each check is listed in docs/dev/harness.md.
+# Every gate. CI calls this same target.
 check: fmt-check lint test build bundle-budget e2e docs-check practices-check standards-check hci-check ## Run every gate
 
 setup: ## Install the dependencies (Go modules, npm packages)
@@ -86,7 +86,7 @@ frontend-build: ## Type check and build the screen to frontend/dist
 frontend-deps-check: ## Production npm dependencies have no high vulnerabilities (needs the network; CI runs it)
 	cd $(FRONTEND) && npm audit --omit=dev --audit-level=high
 
-# Needs Chromium: `cd frontend && npx playwright install chromium`, or PW_CHROMIUM_PATH (docs/dev/harness.md).
+# Needs Chromium: `cd frontend && npx playwright install chromium`, or PW_CHROMIUM_PATH.
 e2e: chromium-check backend-build ## The screen end to end in Chromium: the scenario, axe-core and the layout
 	cd $(FRONTEND) && npx playwright test
 
@@ -95,7 +95,7 @@ chromium-check:
 	@cd $(FRONTEND) && if [ -z "$$PW_CHROMIUM_PATH" ] && ! [ -x "$$(node -p "require('@playwright/test').chromium.executablePath()")" ]; then \
 		echo "e2e: no Chromium for Playwright. Get one with 'cd frontend && npx playwright install chromium'" >&2; \
 		echo "     (on Linux without the OS libraries: 'npx playwright install --with-deps chromium')," >&2; \
-		echo "     or point PW_CHROMIUM_PATH at a Chromium on this machine (docs/dev/harness.md)." >&2; \
+		echo "     or point PW_CHROMIUM_PATH at a Chromium on this machine." >&2; \
 		exit 1; \
 	fi
 
@@ -135,7 +135,7 @@ bundle-budget: ## gzip size of what index.html loads up front is within the budg
 
 # --- documents and scripts ---------------------------------------------------
 
-docs-check: ## Verify links, paths and the index in Markdown (scripts/check-docs.sh)
+docs-check: ## Verify links and paths in Markdown, and the length of AGENTS.md and CLAUDE.md (scripts/check-docs.sh)
 	bash scripts/check-docs.sh
 
 practices-check: ## Verify the shape of the practice index (scripts/check-practices.sh)

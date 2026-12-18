@@ -61,7 +61,7 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends fonts-ipafont-gothic
       - run: make doctor
       - run: make check
-      # Needs the network, so it is not part of `make check` (docs/dev/harness.md).
+      # Needs the network, so it is not part of `make check`.
       - name: go.mod / go.sum are tidy
         run: make backend-deps-check
       - name: production npm dependencies have no high vulnerabilities

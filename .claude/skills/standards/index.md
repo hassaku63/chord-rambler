@@ -13,7 +13,7 @@
 | 一次情報 | https://docs.docker.com/reference/dockerfile/ （正典。登録なしで読める）。版ごとの変更は https://github.com/moby/buildkit/releases の `dockerfile/` で始まるタグ。書き方の指針は https://docs.docker.com/build/building/best-practices/ |
 | 状態 | 現行。`syntax` の指令は、多くの利用者には `docker/dockerfile:1` を勧めている。確かめた時点の最新の安定版は `dockerfile/1.29.0`。`-labs` の系列は別にある |
 | 当たるべき場面 | `Dockerfile` を書く・変えるとき。BuildKit の拡張を使う前に、要る最小の版を確かめるとき。ベースイメージの固定（タグか digest か）を決めるとき |
-| chord-rambler との接点 | `Dockerfile`（`# syntax=docker/dockerfile:1`、多段のビルド、`RUN --mount=type=cache`、`--target` の `api` と `web`、実行用のベースはタグと digest で固定）。hadolint で検査する（`docs/dev/harness.md`） |
+| chord-rambler との接点 | `Dockerfile`（`# syntax=docker/dockerfile:1`、多段のビルド、`RUN --mount=type=cache`、`--target` の `api` と `web`、実行用のベースはタグと digest で固定）。hadolint で検査する（`make dockerfile-lint`） |
 | 確認 | 2026-11-15 / 間隔 90 日 |
 
 ### Build checks（BuildKit の組み込みの検査）
@@ -25,7 +25,7 @@
 | 一次情報 | 規則の一覧は https://docs.docker.com/reference/build-checks/ 。使い方は https://docs.docker.com/build/checks/ 。どちらも登録なしで読める |
 | 状態 | 現行。Dockerfile 1.8 と Buildx 0.15.0 から。規則は増えていく（experimental の印が付くものがある） |
 | 当たるべき場面 | Dockerfile の検査を足す・変えるとき。hadolint と役割が重なるか確かめるとき。検査の違反を失敗にするかを決めるとき |
-| chord-rambler との接点 | CI の `image` のジョブが、`api` と `web` に `docker buildx build --check` を走らせる（`docs/dev/harness.md`）。`check=error=true` の指令は置いていない |
+| chord-rambler との接点 | CI の `image` のジョブが、`api` と `web` に `docker buildx build --check` を走らせる（`.github/workflows/ci.yml`）。`check=error=true` の指令は置いていない |
 | 確認 | 2026-11-15 / 間隔 90 日 |
 
 ### Compose Specification
@@ -141,5 +141,5 @@
 | 一次情報 | https://www.w3.org/TR/WCAG22/ （最新の版。確かめた版は https://www.w3.org/TR/2024/REC-WCAG22-20241212/ ）。W3C の文書で、開くのに登録は要らない（この文書が無償かどうかを述べた箇所は、読んだ範囲になかった） |
 | 状態 | 現行。W3C Recommendation（2024-12-12）。2.0 と 2.1 を廃止せず、2.1 と後方互換 |
 | 当たるべき場面 | 画面の操作の的の大きさ、色の対比、キーボードでの操作、名前と役割、状態の伝え方を決める・変えるとき。アクセシビリティの検査（axe-core のタグ）を足す・変えるとき |
-| chord-rambler との接点 | `make e2e` の axe-core の検査（`frontend/e2e/accessibility.spec.ts`、`docs/dev/harness.md`）が、WCAG 2.0・2.1・2.2 の A と AA を、axe-core のタグ `wcag2a`、`wcag2aa`、`wcag21a`、`wcag21aa`、`wcag22aa` で見る。axe-core 4.14 に `wcag22a` のタグはなく、2.2 で足された A の基準（3.2.6、3.3.7）は機械では検査されない。機械で見えるのは基準の一部で、通っても適合の保証にはならない |
+| chord-rambler との接点 | `make e2e` の axe-core の検査（`frontend/e2e/accessibility.spec.ts`）が、WCAG 2.0・2.1・2.2 の A と AA を、axe-core のタグ `wcag2a`、`wcag2aa`、`wcag21a`、`wcag21aa`、`wcag22aa` で見る。axe-core 4.14 に `wcag22a` のタグはなく、2.2 で足された A の基準（3.2.6、3.3.7）は機械では検査されない。機械で見えるのは基準の一部で、通っても適合の保証にはならない |
 | 確認 | 2026-11-16 / 間隔 365 日 |
