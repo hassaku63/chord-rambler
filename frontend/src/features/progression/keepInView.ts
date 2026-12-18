@@ -46,8 +46,8 @@ export type KeepInViewWhen = {
 };
 
 /**
- * Brings the target into the view by scrolling the view only, not the page
- * (docs/architecture/screen.md, 枝), whenever the line or its answers change;
+ * Brings the target into the view by scrolling the view only, not the page,
+ * whenever the line or its answers change;
  * other redraws leave the view where the user scrolled it. Null does nothing.
  * Without motion: the scroll is set, not animated.
  */
