@@ -85,8 +85,7 @@ const testHygieneRules = {
       'error',
       {
         selector: 'CallExpression[callee.property.name=/^toMatch(Inline)?Snapshot$/]',
-        message:
-          'snapshot tests are banned (docs/dev/workflow.md); assert on roles, text and data instead',
+        message: 'snapshot tests are banned; assert on roles, text and data instead',
       },
     ],
   },

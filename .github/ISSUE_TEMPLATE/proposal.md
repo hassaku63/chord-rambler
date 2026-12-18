@@ -36,4 +36,4 @@ labels: proposal, needs-decision
 
 ## 文書への影響
 
-<!-- ADR が要るか（設計判断・依存・契約の変更）。影響する docs -->
+<!-- 影響する docs と、依存・API の契約を変えるか -->
