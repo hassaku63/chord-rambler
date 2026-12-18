@@ -10,13 +10,30 @@ import (
 	"github.com/hassaku63/chord-rambler/backend/internal/reading"
 )
 
-// Sentence is one sentence of an explanation and the basis of the label it is
-// made from. It ends in the way docs/architecture/explanations.md
-// ("根拠の種類ごとの言い方") allows for the basis.
+// Sentence is one sentence of an explanation, the basis of the label it is
+// made from and which label that is. It ends in the way
+// docs/architecture/explanations.md ("根拠の種類ごとの言い方") allows for the
+// basis.
 type Sentence struct {
 	Text  string
 	Basis query.Basis
+	Fact  Fact
 }
+
+// Fact names the label of a candidate a sentence states. A brief and the
+// mechanism of the same candidate that share a Fact state the same label.
+type Fact int
+
+// The labels of query.Candidate. The zero value names none.
+const (
+	ReadingFact Fact = iota + 1
+	ResolutionFact
+	CadenceFact
+	RootMotionFact
+	CommonTonesFact
+	PreferenceFact
+	MembersFact
+)
 
 // Mechanism returns the sentences of the mechanism (しくみ) of a candidate,
 // one for each of its labels that has one, in this order: the kind and the
@@ -64,7 +81,7 @@ func Reading(l query.ReadingLabel) (Sentence, bool) {
 	if !ok {
 		return Sentence{}, false
 	}
-	return Sentence{Text: text, Basis: l.Basis()}, true
+	return Sentence{Text: text, Basis: l.Basis(), Fact: ReadingFact}, true
 }
 
 func diatonic(f reading.Function) (string, bool) {
@@ -79,8 +96,19 @@ func diatonic(f reading.Function) (string, bool) {
 // secondaryDominant says the chord the target degree holds in the key, by its
 // name and its Roman numeral, both written by notation.
 func secondaryDominant(key material.Scale, target int) (string, bool) {
-	if target < 2 || target > 6 {
+	name, numeral, ok := targetOf(key, target)
+	if !ok {
 		return "", false
+	}
+	return name + "（" + numeral + "）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。", true
+}
+
+// targetOf returns the name and the Roman numeral of the triad the target
+// degree (2 to 6) of a secondary dominant holds in the key, both written by
+// notation. Another degree has none.
+func targetOf(key material.Scale, target int) (name, numeral string, ok bool) {
+	if target < 2 || target > 6 {
+		return "", "", false
 	}
 	triad := diatonicTriad(key, target)
 	name, err := notation.FormatChord(triad)
@@ -91,11 +119,11 @@ func secondaryDominant(key material.Scale, target int) (string, bool) {
 	if err != nil {
 		panic(err) // the degree is 2 to 6
 	}
-	numeral, err := notation.FormatRoman(pos)
+	numeral, err = notation.FormatRoman(pos)
 	if err != nil {
 		panic(err) // the shape is a triad without a bass
 	}
-	return name + "（" + numeral + "）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。", true
+	return name, numeral, true
 }
 
 // diatonicTriad returns the triad of the scale on the degree: the root, and
@@ -120,26 +148,35 @@ func diatonicTriad(key material.Scale, degree int) material.Chord {
 	return c
 }
 
-// borrowed says the modes the chord is borrowed from: the parallel minor when
-// they hold the natural minor (reading.Reading.FromParallelMinor), and
-// otherwise the modes by name, in the order of material.Mode.
+// borrowed says the modes the chord is borrowed from (borrowedFrom).
 func borrowed(r reading.Reading) (string, bool) {
-	from := "同主短調"
-	if !r.FromParallelMinor() {
-		names := make([]string, 0, len(r.Modes))
-		for _, m := range r.Modes {
-			w, ok := modeWord(m)
-			if !ok {
-				return "", false
-			}
-			names = append(names, w)
-		}
-		if len(names) == 0 {
-			return "", false
-		}
-		from = strings.Join(names, "、")
+	from, ok := borrowedFrom(r)
+	if !ok {
+		return "", false
 	}
 	return from + "から借りた和音で、借用和音と呼ぶ。", true
+}
+
+// borrowedFrom names the modes a borrowed chord is borrowed from: the parallel
+// minor when they hold the natural minor (reading.Reading.FromParallelMinor),
+// and otherwise the modes by name, in the order of material.Mode. No modes, or
+// a mode without a name, names none.
+func borrowedFrom(r reading.Reading) (string, bool) {
+	if r.FromParallelMinor() {
+		return "同主短調", true
+	}
+	names := make([]string, 0, len(r.Modes))
+	for _, m := range r.Modes {
+		w, ok := modeWord(m)
+		if !ok {
+			return "", false
+		}
+		names = append(names, w)
+	}
+	if len(names) == 0 {
+		return "", false
+	}
+	return strings.Join(names, "、"), true
 }
 
 // Resolution returns the sentence of how the chord before goes on to the
@@ -161,7 +198,7 @@ func Resolution(l *query.ResolutionLabel) (Sentence, bool) {
 	if text == "" {
 		return Sentence{}, false
 	}
-	return Sentence{Text: text, Basis: l.Basis()}, true
+	return Sentence{Text: text, Basis: l.Basis(), Fact: ResolutionFact}, true
 }
 
 // Cadence returns the sentence of the cadence the candidate ends its phrase
@@ -175,7 +212,7 @@ func Cadence(l *query.CadenceLabel) (Sentence, bool) {
 	if !ok {
 		return Sentence{}, false
 	}
-	return Sentence{Text: "フレーズの終わりのこの動きを、" + name + "と呼ぶ。", Basis: l.Basis()}, true
+	return Sentence{Text: "フレーズの終わりのこの動きを、" + name + "と呼ぶ。", Basis: l.Basis(), Fact: CadenceFact}, true
 }
 
 // RootMotion returns the sentence of the interval up from the root of the
@@ -188,7 +225,7 @@ func RootMotion(l *query.RootMotionLabel) (Sentence, bool) {
 	}
 	iv := l.Interval
 	if iv.Number() == 1 && iv.Quality() == material.Perfect {
-		return Sentence{Text: "根音は前の和音と同じ。", Basis: l.Basis()}, true
+		return Sentence{Text: "根音は前の和音と同じ。", Basis: l.Basis(), Fact: RootMotionFact}, true
 	}
 	q, ok := qualityWord(iv.Quality())
 	if !ok {
@@ -197,6 +234,7 @@ func RootMotion(l *query.RootMotionLabel) (Sentence, bool) {
 	return Sentence{
 		Text:  "前の和音から、根音が" + q + " " + strconv.Itoa(iv.Number()) + " 度上へ動く。",
 		Basis: l.Basis(),
+		Fact:  RootMotionFact,
 	}, true
 }
 
@@ -208,9 +246,9 @@ func CommonTones(l *query.CommonTonesLabel) (Sentence, bool) {
 	case l == nil || l.Count < 0:
 		return Sentence{}, false
 	case l.Count == 0:
-		return Sentence{Text: "前の和音との共通音はない。", Basis: l.Basis()}, true
+		return Sentence{Text: "前の和音との共通音はない。", Basis: l.Basis(), Fact: CommonTonesFact}, true
 	default:
-		return Sentence{Text: "前の和音との共通音が " + strconv.Itoa(l.Count) + " つある。", Basis: l.Basis()}, true
+		return Sentence{Text: "前の和音との共通音が " + strconv.Itoa(l.Count) + " つある。", Basis: l.Basis(), Fact: CommonTonesFact}, true
 	}
 }
 
@@ -234,5 +272,6 @@ func Preference(l *query.PreferenceLabel) (Sentence, bool) {
 	return Sentence{
 		Text:  style + "では、" + from + " から " + to + " への動きは" + how + "。",
 		Basis: l.Basis(),
+		Fact:  PreferenceFact,
 	}, true
 }

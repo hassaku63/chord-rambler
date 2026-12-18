@@ -1,8 +1,10 @@
 import { useId, useRef } from 'react';
 import type { Candidate } from '@/shared/api/client';
 import type { LabelRow } from './labels';
+import { mechanismLines } from './labels';
 import { LabelList } from './LabelList';
 import { Marks } from './Marks';
+import { Sentences } from './Sentences';
 import { TERMS, wordFor } from './terms';
 
 /** The words of a list of candidates, which tell one list from another on the screen. */
@@ -33,7 +35,8 @@ type ItemProps<C> = Shown<C> & {
 
 /**
  * One candidate: its chord, Roman numeral and short marks, adding and trying,
- * and its labels. The one on trial says so in words, not by colour alone.
+ * and, opened, the sentences of its mechanism and its labels. The one on
+ * trial says so in words, not by colour alone.
  */
 function CandidateItem<C extends Candidate>({
   candidate,
@@ -76,6 +79,7 @@ function CandidateItem<C extends Candidate>({
       </span>
       <details>
         <summary>詳しい札</summary>
+        <Sentences lines={mechanismLines(candidate)} />
         <LabelList rows={rowsOf(candidate)} />
       </details>
     </li>

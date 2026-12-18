@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeAudio } from '@/test/fakeAudioContext';
 import type { Schemas } from '@/test/standInServer';
-import { stubServer } from '@/test/standInServer';
+import { stubServer, world } from '@/test/standInServer';
 import { ProgressionScreen } from './ProgressionScreen';
 
 function addChord(name: string) {
@@ -34,24 +34,53 @@ describe('ProgressionScreen with branches in the explore tab', () => {
     localStorage.clear();
   });
 
-  it('grows the first candidates as branches from a start point, with chord and numeral', async () => {
+  it('grows the first candidates as branches from a start point, with chord, numeral and brief', async () => {
     render(<ProgressionScreen />);
 
     expect(
       await within(screen.getByRole('region', { name: '流れ' })).findByText('始まり'),
     ).toBeInTheDocument();
     await branch('F');
+    // Each named by its chord and numeral, then the brief with the mark of its basis, as it reads.
     expect(within(branches()).getAllByRole('button').map(text)).toEqual([
-      'F IV',
-      'D7 V7/V',
-      'Fm iv',
+      'F IV 動き出す（サブドミナント） 〔流儀〕',
+      'D7 V7/V G へ向かうドミナント 〔流儀〕',
+      'Fm iv 同主短調から借りた和音 〔流儀〕',
     ]);
+    expect(within(branches()).getAllByRole('button')[0]).toHaveAccessibleName(
+      'F IV 動き出す（サブドミナント） 〔流儀〕',
+    );
     // One Tab stop: the first branch until one is picked.
     expect(
       within(branches())
         .getAllByRole('button')
         .map((b) => b.tabIndex),
     ).toEqual([0, -1, -1]);
+  });
+
+  it('names a branch with no brief by its chord and numeral alone, and shows no sentences for it', async () => {
+    stubServer({
+      '/progressions/next-candidates': (request) => {
+        const answer = world['/progressions/next-candidates'](
+          request,
+        ) as Schemas['CandidateGroups'];
+        return {
+          groups: answer.groups.map((group) => ({
+            ...group,
+            candidates: group.candidates.map((c) => ({ ...c, explanation: { mechanism: [] } })),
+          })),
+        };
+      },
+    });
+    render(<ProgressionScreen />);
+    const f = await branch('F');
+
+    expect(f).toHaveAccessibleName('F IV');
+
+    fireEvent.click(f);
+
+    const labels = within(panel()).getByRole('region', { name: 'F（IV） の札' });
+    expect(labels).not.toHaveTextContent('。');
   });
 
   it('plays the last slot and a branch when the branch is pressed, and shows its labels', async () => {
@@ -84,6 +113,10 @@ describe('ProgressionScreen with branches in the explore tab', () => {
       '好み',
     ]);
     expect(within(labels).getAllByRole('definition')[0]).toHaveTextContent('F A C 〔定義〕');
+    // The sentence of its mechanism, as the server writes it, with the mark of its basis.
+    expect(
+      within(labels).getByText('ダイアトニックの和音で、サブドミナントとして働き、動き出す。'),
+    ).toHaveTextContent(/^ダイアトニックの和音で、サブドミナントとして働き、動き出す。 〔流儀〕$/);
     // The other candidates stay to be added from.
     expect(within(panel()).getByRole('region', { name: /^他の候補/ })).toBeInTheDocument();
   });
@@ -96,7 +129,7 @@ describe('ProgressionScreen with branches in the explore tab', () => {
 
     fireEvent.keyDown(f, { key: 'ArrowDown' });
 
-    const d7 = within(branches()).getByRole('button', { name: 'D7 V7/V' });
+    const d7 = within(branches()).getByRole('button', { name: /^D7 V7\/V / });
     expect(d7).toHaveFocus();
     expect(d7).toHaveAttribute('aria-pressed', 'true');
     expect(d7).toHaveAttribute('tabindex', '0');
@@ -107,7 +140,7 @@ describe('ProgressionScreen with branches in the explore tab', () => {
     fireEvent.keyDown(d7, { key: 'ArrowUp' });
     fireEvent.keyDown(f, { key: 'ArrowUp' });
 
-    expect(within(branches()).getByRole('button', { name: 'Fm iv' })).toHaveFocus();
+    expect(within(branches()).getByRole('button', { name: /^Fm iv / })).toHaveFocus();
   });
 
   it('puts a branch in with Enter, grows new branches, and focuses the first of them', async () => {
@@ -245,6 +278,7 @@ function after(
     chord: { basis: 'definition', name },
     roman: { basis: 'computation', numeral },
     members: { basis: 'definition', notes: [] },
+    explanation: { mechanism: [] },
     reading: { basis: 'school', kind, function: fn, modes: [], fromParallelMinor: false },
     resolution: { basis: 'school', resolution: 'none' },
     ...(branch && { branch: { basis: 'school', ...branch } }),

@@ -197,9 +197,18 @@ describe('parseCandidateGroups', () => {
       modes: [],
       fromParallelMinor: false,
     },
+    explanation: { mechanism: [] },
+  };
+  const explanation = {
+    brief: { basis: 'school', text: '動き出す（サブドミナント）' },
+    mechanism: [
+      { basis: 'school', text: 'ダイアトニックの和音で、サブドミナントとして働き、動き出す。' },
+      { basis: 'computation', text: '前の和音から、根音が完全 4 度上へ動く。' },
+    ],
   };
   const full = {
     ...bare,
+    explanation,
     rootMotion: { basis: 'computation', interval: 'P4' },
     commonTones: { basis: 'computation', count: 1 },
     resolution: { basis: 'school', resolution: 'none' },
@@ -230,6 +239,22 @@ describe('parseCandidateGroups', () => {
     { name: 'a group without kind', body: { groups: [{ candidates: [] }] } },
     { name: 'a candidate without roman', body: bodyOf({ ...bare, roman: undefined }) },
     { name: 'a candidate without members', body: bodyOf({ ...bare, members: undefined }) },
+    { name: 'a candidate without explanation', body: bodyOf({ ...bare, explanation: undefined }) },
+    { name: 'an explanation without mechanism', body: bodyOf({ ...bare, explanation: {} }) },
+    {
+      name: 'a sentence without basis',
+      body: bodyOf({
+        ...bare,
+        explanation: { mechanism: [{ text: '前の和音との共通音はない。' }] },
+      }),
+    },
+    {
+      name: 'a brief whose text is not a string',
+      body: bodyOf({
+        ...bare,
+        explanation: { ...explanation, brief: { basis: 'school', text: 1 } },
+      }),
+    },
     {
       name: 'a count that is not an integer',
       body: bodyOf({ ...bare, commonTones: { basis: 'x', count: '1' } }),
@@ -295,6 +320,12 @@ describe('parseSlotCandidateGroups', () => {
       function: 'subdominant',
       modes: [],
       fromParallelMinor: false,
+    },
+    explanation: {
+      brief: { basis: 'school', text: '動き出す（サブドミナント）' },
+      mechanism: [
+        { basis: 'school', text: 'ダイアトニックの和音で、サブドミナントとして働き、動き出す。' },
+      ],
     },
   };
   const full = {

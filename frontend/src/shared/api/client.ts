@@ -338,6 +338,7 @@ function parseCandidate(value: unknown, where: string): Candidate {
     roman: oneStringLabel(fields.roman, 'numeral', at('roman')),
     members: parseNotesLabel(fields.members, at('members')),
     reading: parseChordReadingLabel(fields.reading, at('reading')),
+    explanation: parseExplanation(fields.explanation, at('explanation')),
   };
   if ('rootMotion' in fields) {
     candidate.rootMotion = oneStringLabel(fields.rootMotion, 'interval', at('rootMotion'));
@@ -373,6 +374,24 @@ function parseCandidate(value: unknown, where: string): Candidate {
     };
   }
   return candidate;
+}
+
+/** A sentence of an explanation: its text and the basis of the label it is made from. */
+function parseSentence(value: unknown, where: string) {
+  const { fields, basis } = labelAt(value, where);
+  return { basis, text: stringAt(fields, 'text', where) };
+}
+
+/** The explanation of a candidate: the mechanism, and the brief when there is one. */
+function parseExplanation(value: unknown, where: string): Candidate['explanation'] {
+  const fields = fieldsAt(value, where);
+  const mechanism = arrayAt(fields, 'mechanism', where).map((sentence, i) =>
+    parseSentence(sentence, `${where}.mechanism[${i}]`),
+  );
+  if (!('brief' in fields)) {
+    return { mechanism };
+  }
+  return { brief: parseSentence(fields.brief, `${where}.brief`), mechanism };
 }
 
 function parseSlotCandidate(value: unknown, where: string): SlotCandidate {

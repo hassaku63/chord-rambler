@@ -119,9 +119,9 @@ while IFS=$'\t' read -r entry target; do
   have=$(version_of "$name")
   if [ -z "$have" ]; then
     add "$entry: 対象 $name is not a dependency of frontend/package.json, nor go or node"
-  elif [ "$name" = go ] && ! printf '%s' "$want" | grep -Eq '^[0-9]+\.[0-9]+$'; then
+  elif [ "$name" = go ] && ! grep -Eq '^[0-9]+\.[0-9]+$' <<<"$want"; then
     add "$entry: 対象 go must be major.minor (go@$go_version) -> $target"
-  elif [ "$name" != go ] && ! printf '%s' "$want" | grep -Eq '^[0-9]+$'; then
+  elif [ "$name" != go ] && ! grep -Eq '^[0-9]+$' <<<"$want"; then
     add "$entry: 対象 $name must be a major version ($name@$have) -> $target"
   elif [ "$want" != "$have" ]; then
     add "$entry: 対象 $target, but $name@$have is in use; open the source again and update the entry (docs/dev/knowledge-review.md)"

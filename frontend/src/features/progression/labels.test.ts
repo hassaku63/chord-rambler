@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Candidate, SlotReading, Variation } from '@/shared/api/client';
-import { candidateRows, edgeWords, footprintRows, labelRows, variationMarks } from './labels';
+import {
+  briefLine,
+  candidateRows,
+  edgeWords,
+  footprintRows,
+  labelRows,
+  mechanismLines,
+  variationMarks,
+} from './labels';
 
 const fm7: Extract<SlotReading, { content: 'chord' }> = {
   content: 'chord',
@@ -89,6 +97,7 @@ describe('candidateRows', () => {
       roman: { basis: 'computation', numeral: 'I' },
       members: { basis: 'definition', notes: ['C', 'E', 'G'] },
       reading: { ...fm7.reading, kind: 'diatonic', function: 'tonic', modes: [] },
+      explanation: { mechanism: [] },
     };
 
     expect(candidateRows(c)[0]).toEqual({ term: '構成音', word: 'C E G', basis: '定義' });
@@ -103,6 +112,7 @@ describe('footprintRows', () => {
       roman: { basis: 'computation', numeral: 'V7' },
       members: { basis: 'definition', notes: ['G', 'B', 'D', 'F'] },
       reading: { ...fm7.reading, kind: 'diatonic', function: 'dominant', modes: [] },
+      explanation: { mechanism: [] },
       resolution: { basis: 'school', resolution: 'expected' },
     };
     const term = (rows: { term: string }[]) => rows.map((row) => row.term).at(-1);
@@ -110,5 +120,44 @@ describe('footprintRows', () => {
     // The term says where the resolution goes from, so that it is not the word again (#252, D5).
     expect(term(candidateRows(g7))).toBe('末尾から');
     expect(term(footprintRows(g7))).toBe('前の枠から');
+  });
+});
+
+describe('briefLine and mechanismLines', () => {
+  const g: Candidate = {
+    chord: { basis: 'definition', name: 'G' },
+    roman: { basis: 'computation', numeral: 'V' },
+    members: { basis: 'definition', notes: ['G', 'B', 'D'] },
+    reading: { ...fm7.reading, kind: 'diatonic', function: 'dominant', modes: [] },
+    explanation: {
+      brief: { basis: 'school', text: 'トニックへ向かう緊張を作る' },
+      mechanism: [
+        {
+          basis: 'school',
+          text: 'ダイアトニックの和音で、ドミナントとして働き、トニックへ向かう緊張を作る。',
+        },
+        { basis: 'computation', text: '前の和音から、根音が完全 5 度上へ動く。' },
+        { basis: 'convention', text: 'クラシックでは、T から D への動きはより少ない。' },
+      ],
+    },
+  };
+
+  it('keeps the text the server writes, with the word of its basis', () => {
+    expect(briefLine(g)).toEqual({ text: 'トニックへ向かう緊張を作る', basis: '流儀' });
+    expect(mechanismLines(g)).toEqual([
+      {
+        text: 'ダイアトニックの和音で、ドミナントとして働き、トニックへ向かう緊張を作る。',
+        basis: '流儀',
+      },
+      { text: '前の和音から、根音が完全 5 度上へ動く。', basis: '計算' },
+      { text: 'クラシックでは、T から D への動きはより少ない。', basis: '慣習' },
+    ]);
+  });
+
+  it('gives no brief and no sentences when the server gives none', () => {
+    const bare = { ...g, explanation: { mechanism: [] } };
+
+    expect(briefLine(bare)).toBeUndefined();
+    expect(mechanismLines(bare)).toEqual([]);
   });
 });

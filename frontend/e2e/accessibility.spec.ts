@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 import {
   addByName,
-  branches,
+  branch,
   openScreen,
   pickBranch,
   planTab,
@@ -54,7 +54,7 @@ test('a chosen slot in the plan tab, with judgments on the lines, has no violati
 
 test('a picked branch and the footprint have no violations', async ({ page }) => {
   await openScreen(page);
-  await (await branches(page)).getByRole('button', { name: 'C I', exact: true }).press('Enter');
+  await (await branch(page, 'C I')).press('Enter');
   await pickBranch(page, 'Dm ii');
   await expect(page.getByRole('toolbar', { name: '探索の足跡' })).toBeVisible();
   expect(await violations(page)).toEqual([]);

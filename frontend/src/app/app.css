@@ -8,6 +8,16 @@
   unicode-range: U+266D-266F;
 }
 
+/* Chord names in the hand of a lead sheet (#252, D8): Petaluma Script by
+   Steinberg, unmodified, under the SIL Open Font License 1.1 (OFL.txt beside
+   it). It has the letters, figures and ♭ ♯ ♮ of chord names but no Japanese
+   and no °, which come from the faces after it. */
+@font-face {
+  font-family: 'Petaluma Script';
+  src: url('../assets/fonts/PetalumaScript.woff2') format('woff2');
+  font-display: swap;
+}
+
 /* The colours of the screen, after the owner's sketch: cream paper
    and deep green. Text pairs keep 4.5:1, lines that mark a control or a state 3:1. */
 :root {
@@ -23,7 +33,7 @@
   --color-chosen: #dfebd7;
   --color-focus: #a35f00;
   --color-shadow: #bbc9bb;
-  --font-serif: Georgia, 'Accidentals', 'Times New Roman', serif;
+  --font-chord: 'Petaluma Script', Georgia, 'Accidentals', 'Times New Roman', serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -47,7 +57,7 @@ body {
 
 .app-header h1 {
   margin: 0;
-  font: italic bold 1.4rem var(--font-serif);
+  font: 1.6rem var(--font-chord);
 }
 
 .app-header p {
