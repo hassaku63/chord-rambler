@@ -3,7 +3,8 @@ import { expect } from '@playwright/test';
 
 /** Opens the screen and waits until it has heard from the API server. */
 export async function openScreen(page: Page): Promise<void> {
-  await page.goto('/');
+  // The two-tab workbench stays at ?workbench while the sketch screen is the default (#291).
+  await page.goto('/?workbench');
   await expect(page.getByRole('heading', { name: 'chord-rambler' })).toBeVisible();
   // The line of the server says nothing once the server answers.
   await expect(page.locator('.app-header [role="status"]')).toBeEmpty();

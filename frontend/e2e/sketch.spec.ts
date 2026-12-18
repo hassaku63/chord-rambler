@@ -1,0 +1,92 @@
+import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+
+const WCAG_A_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+async function violations(page: Page) {
+  const results = await new AxeBuilder({ page }).withTags(WCAG_A_AA).analyze();
+  return results.violations.map((v) => ({
+    rule: v.id,
+    targets: v.nodes.map((node) => node.target.join(' ')),
+  }));
+}
+
+/** Opens the sketch screen with an empty sketchbook and waits for the server. */
+async function openSketches(page: Page) {
+  await page.goto('/');
+  await expect(page.locator('.app-header [role="status"]')).toBeEmpty();
+}
+
+/** The palette, once the answer for the latest sketch is in. */
+async function palette(page: Page) {
+  const region = page.getByRole('region', { name: /つぎのコード|を替える$/ });
+  await expect(region).toHaveAttribute('aria-busy', 'false');
+  return region;
+}
+
+const tiles = (page: Page) => page.getByRole('group', { name: 'コードの並び' }).getByRole('button');
+
+test('a sketch starts from a pattern, reads its chords and takes more from the palette', async ({
+  page,
+}) => {
+  await openSketches(page);
+  await expect(page.getByRole('heading', { name: '新しいスケッチ' })).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+
+  await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
+  await expect(tiles(page)).toHaveCount(4);
+  await expect(tiles(page).nth(1)).toContainText('V');
+  await expect(tiles(page).nth(1)).toContainText('緊張を作る');
+  await expect(page.getByLabel('進行の読み')).toContainText('T D T S');
+  await expect(page.getByRole('button', { name: '■ 止める' })).toBeVisible();
+  await page.getByRole('button', { name: '■ 止める' }).click();
+
+  // Trying a pad plays it and explains it, and changes nothing.
+  const pads = await palette(page);
+  await pads.getByRole('button', { name: /^G V .*を聴く$/ }).click();
+  await expect(page.getByRole('region', { name: 'しくみ' })).toContainText('ドミナント');
+  await expect(tiles(page)).toHaveCount(4);
+
+  // The digit 5 takes the fifth chord of the key while the focus is in the editing area.
+  await page.keyboard.press('5');
+  await expect(tiles(page)).toHaveCount(5);
+  await expect(tiles(page).nth(4)).toContainText('G');
+  expect(await violations(page)).toEqual([]);
+});
+
+test('a chosen chord is put in place, and the sketch copies and comes back after a reload', async ({
+  page,
+}) => {
+  await openSketches(page);
+  await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
+  await page.getByRole('button', { name: '■ 止める' }).click();
+  await tiles(page).nth(2).click();
+  const pads = await palette(page);
+  await expect(page.getByRole('heading', { name: '3 番目の Am を替える' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'しくみ' })).toContainText('構成音 A C E');
+  await pads.getByRole('button', { name: /^Em を ?替える$/ }).click();
+  await expect(tiles(page).nth(2)).toContainText('Em');
+  expect(await violations(page)).toEqual([]);
+
+  await page.getByRole('button', { name: '複製する' }).click();
+  const list = page.getByRole('navigation', { name: 'スケッチ' });
+  await expect(list.getByRole('listitem')).toHaveCount(2);
+  await page.reload();
+  await expect(list.getByRole('listitem')).toHaveCount(2);
+  await expect(tiles(page).nth(2)).toContainText('Em');
+});
+
+for (const width of [360, 768, 1280]) {
+  test(`at ${width} px the sketch screen does not scroll sideways`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openSketches(page);
+    await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
+    await palette(page);
+    const sideways = await page.evaluate(() => {
+      const root = document.documentElement;
+      return { scroll: root.scrollWidth, client: root.clientWidth };
+    });
+    expect(sideways.scroll).toBeLessThanOrEqual(sideways.client);
+  });
+}
