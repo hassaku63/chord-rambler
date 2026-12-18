@@ -51,7 +51,8 @@ export function labelRows(slot: SlotReading): LabelRow[] {
     .join('、');
   return [
     ...chordRows(reading),
-    ...row('解決', wordFor(TERMS.resolution, resolution.resolution), resolution.basis),
+    // Named by where it goes, so that the term is not the word again (解決 解決).
+    ...row('次の枠へ', wordFor(TERMS.resolution, resolution.resolution), resolution.basis),
     ...row('終止', wordFor(TERMS.cadence, cadence.cadence), cadence.basis),
     ...(cautions ? row('テンションの注意', cautions, tensionCautions.basis) : []),
     ...(outOfKey ? row(OUT_OF_KEY, outOfKeyWord(outOfKey), outOfKey.basis) : []),
@@ -173,7 +174,7 @@ function rowsOf(candidate: Candidate, resolutionTerm: string): LabelRow[] {
 
 /** The labels of a candidate for the slot after the last. */
 export function candidateRows(candidate: Candidate): LabelRow[] {
-  return rowsOf(candidate, '末尾の和音の解決');
+  return rowsOf(candidate, '末尾から');
 }
 
 /**
@@ -181,7 +182,7 @@ export function candidateRows(candidate: Candidate): LabelRow[] {
  * the one it is beside, which is no longer the last.
  */
 export function footprintRows(candidate: Candidate): LabelRow[] {
-  return rowsOf(candidate, '前の枠の和音の解決');
+  return rowsOf(candidate, '前の枠から');
 }
 
 /** A word with what it is about (次の枠へ 解決), or null when there is no word. */
@@ -210,13 +211,9 @@ export function slotCandidateRows(candidate: SlotCandidate): LabelRow[] {
   const { nextResolution, nextCadence, roleFit } = candidate;
   const unmet = roleFit?.unmet.map((id) => wordFor(TERMS.unmet, id) ?? id).join('、');
   return [
-    ...rowsOf(candidate, '前の枠の和音の解決'),
+    ...rowsOf(candidate, '前の枠から'),
     ...(nextResolution
-      ? row(
-          '次の枠への解決',
-          wordFor(TERMS.resolution, nextResolution.resolution),
-          nextResolution.basis,
-        )
+      ? row('次の枠へ', wordFor(TERMS.resolution, nextResolution.resolution), nextResolution.basis)
       : []),
     ...(nextCadence
       ? row('次の枠の終止', wordFor(TERMS.cadence, nextCadence.cadence), nextCadence.basis)

@@ -17,6 +17,17 @@ describe('ProgressionScreen', () => {
     localStorage.clear();
   });
 
+  it('starts from 始まり: the panel says so and the strip says it has no slots yet', () => {
+    render(<ProgressionScreen />);
+
+    expect(
+      within(screen.getByRole('complementary')).getByRole('heading', { level: 2 }),
+    ).toHaveTextContent('始まり');
+    expect(screen.getByText('枠はまだありません。')).toBeInTheDocument();
+    addChord('C');
+    expect(screen.queryByText('枠はまだありません。')).not.toBeInTheDocument();
+  });
+
   it('shows the chord name and the Roman numeral on the card of an added chord', async () => {
     render(<ProgressionScreen />);
 

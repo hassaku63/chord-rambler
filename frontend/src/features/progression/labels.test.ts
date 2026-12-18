@@ -28,6 +28,12 @@ describe('labelRows', () => {
     });
   });
 
+  it('names the resolution of the slot by where it goes, not by the word again', () => {
+    const g7 = { ...fm7, resolution: { basis: 'school', resolution: 'expected' } } as const;
+
+    expect(labelRows(g7).find((row) => row.word === '解決')?.term).toBe('次の枠へ');
+  });
+
   it('shows no row for the notes outside the key when the reading has none', () => {
     expect(labelRows(fm7).map((row) => row.term)).not.toContain('調の外の音');
   });
@@ -81,7 +87,8 @@ describe('footprintRows', () => {
     };
     const term = (rows: { term: string }[]) => rows.map((row) => row.term).at(-1);
 
-    expect(term(candidateRows(g7))).toBe('末尾の和音の解決');
-    expect(term(footprintRows(g7))).toBe('前の枠の和音の解決');
+    // The term says where the resolution goes from, so that it is not the word again (#252, D5).
+    expect(term(candidateRows(g7))).toBe('末尾から');
+    expect(term(footprintRows(g7))).toBe('前の枠から');
   });
 });

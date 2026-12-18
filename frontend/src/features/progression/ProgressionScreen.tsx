@@ -167,6 +167,7 @@ export function ProgressionScreen({ createAudioContext }: Props) {
               時間と再生
             </h2>
             <ReadingAlert reading={reading} />
+            {progression.slots.length === 0 && <p className="strip-empty">枠はまだありません。</p>}
             <ol className="slot-strip" role="list" aria-label="進行">
               {progression.slots.map((slot, i) => (
                 <SlotCard
@@ -273,7 +274,9 @@ function ContextPanel({
         {chosen !== undefined && selected !== null
           ? `${slotName(chosen, readings[selected])}（${String(selected + 1)} 番目の枠）`
           : picked === null
-            ? '枠を選んでいません'
+            ? progression.slots.length === 0
+              ? '始まり'
+              : '枠を選んでいません'
             : `${picked.candidate.chord.name}（${String(picked.at + 1)} 番目の枠の枝）`}
       </h2>
 
