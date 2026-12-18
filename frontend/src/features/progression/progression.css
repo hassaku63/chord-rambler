@@ -222,10 +222,11 @@
 }
 
 .node-name {
-  font: 2rem var(--font-serif);
+  font: 2.1rem var(--font-chord);
 }
 
 .node.empty .node-name {
+  font-family: inherit;
   font-size: 1rem;
 }
 
@@ -307,7 +308,7 @@
 }
 
 .branch-name {
-  font: 1.4rem var(--font-serif);
+  font: 1.5rem var(--font-chord);
 }
 
 .branch-auditioning {
@@ -429,7 +430,7 @@
 }
 
 .slot-name {
-  font: 1.25rem var(--font-serif);
+  font: 1.3rem var(--font-chord);
 }
 
 /* A slot without a chord says what it is in words, smaller than a chord's name,
