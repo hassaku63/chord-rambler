@@ -7,7 +7,7 @@
 # Usage: bash scripts/check-pr-size.sh <base> [head]
 #   Compares head (default HEAD) with its merge base with <base>.
 #   In CI on a pull request, HEAD is the merge commit and <base> is HEAD^1.
-# Not part of `make check`: it needs a base to compare with (docs/dev/harness.md).
+# Not part of `make check`: it needs a base to compare with.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 

@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 # Deterministic documentation checks. Part of `make check` and CI.
 #
-# What it enforces (see docs/dev/docs-hygiene.md for the why):
+# What it enforces:
 #   1. Every relative Markdown link resolves to an existing file.
 #   2. Every repository path mentioned in backticks exists.
-#   3. Every file under docs/ is listed in docs/README.md (ADRs via their index).
-#   4. Agent instruction files stay within their line budget.
-#   5. No merge conflict markers are left in any Markdown file.
+#   3. Agent instruction files stay within their line budget.
+#   4. No merge conflict markers are left in any Markdown file.
 #
 # No dependencies beyond bash, git, grep, sed, find. Must stay portable (macOS/Linux).
 set -uo pipefail
@@ -62,17 +61,7 @@ if [ -n "$tops" ]; then
   done < <(md_files)
 fi
 
-# --- 3. docs index covers every doc ------------------------------------------
-index=docs/README.md
-while IFS= read -r doc; do
-  rel="${doc#./docs/}"
-  case "$rel" in
-    README.md) continue ;;
-  esac
-  grep -qF "($rel)" "$index" || problem "$index: document not indexed -> docs/$rel"
-done < <(find ./docs -type f -name '*.md' | sort)
-
-# --- 4. instruction files stay short ---------------------------------------
+# --- 3. instruction files stay short ---------------------------------------
 budget=150
 for f in AGENTS.md CLAUDE.md; do
   lines=$(wc -l < "$f" | tr -d ' ')
@@ -81,7 +70,7 @@ for f in AGENTS.md CLAUDE.md; do
   fi
 done
 
-# --- 5. no leftover merge conflict markers ------------------------------------
+# --- 4. no leftover merge conflict markers ------------------------------------
 while IFS= read -r file; do
   # A conflict always has both ends; a lone "=======" is a setext heading.
   if grep -qE '^<<<<<<< ' "$file" && grep -qE '^>>>>>>> ' "$file"; then

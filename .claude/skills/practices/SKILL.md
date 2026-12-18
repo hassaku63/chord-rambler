@@ -11,7 +11,7 @@ description: 開発のプラクティスの索引。設計・実装・レビュ�
 
 | 段 | 置き場所 | 中身 |
 | --- | --- | --- |
-| 機械の検査 | `make check`（`docs/dev/harness.md`） | lint・型・テストで強制できること |
+| 機械の検査 | `make check`（`Makefile`） | lint・型・テストで強制できること |
 | 規約 | `AGENTS.md`、`docs/` の文書 | このプロジェクトが決めたこと |
 | 索引 | `index.md` | 決める前に当たる知見 |
 
