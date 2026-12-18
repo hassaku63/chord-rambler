@@ -28,11 +28,21 @@ export async function branches(page: Page): Promise<Locator> {
   return toolbar;
 }
 
+/**
+ * The branch after the last slot named by its chord and numeral (Dm ii), once
+ * the answer to the latest progression is in. Its brief follows them in its
+ * name, so the name is matched from the start.
+ */
+export async function branch(page: Page, name: string): Promise<Locator> {
+  const start = name.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+  return (await branches(page)).getByRole('button', { name: new RegExp(`^${start}(?: |$)`) });
+}
+
 /** Picks the branch of the chord by pressing it, which plays it and shows its labels. */
 export async function pickBranch(page: Page, name: string): Promise<void> {
-  const branch = (await branches(page)).getByRole('button', { name, exact: true });
-  await branch.click();
-  await expect(branch).toHaveAttribute('aria-pressed', 'true');
+  const picked = await branch(page, name);
+  await picked.click();
+  await expect(picked).toHaveAttribute('aria-pressed', 'true');
 }
 
 /** Adds a slot by typing its chord name. */

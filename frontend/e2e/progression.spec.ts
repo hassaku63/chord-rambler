@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { branches, openScreen, pickBranch, strip } from './screen';
+import { branch, branches, openScreen, pickBranch, strip } from './screen';
 
 // No stand-in for the AudioContext: headless Chromium makes one without a
 // sound device, so the screen plays as it does for a user. The first test
@@ -25,7 +25,7 @@ test('a progression built from branches plays slot by slot', async ({ page }) =>
 
   // From the start point: focus alone picks nothing; Enter puts the branch in, and the focus
   // goes to the new first branch.
-  const c = (await branches(page)).getByRole('button', { name: 'C I', exact: true });
+  const c = await branch(page, 'C I');
   await c.focus();
   await expect(c).toHaveAttribute('aria-pressed', 'false');
   await c.press('Enter');
@@ -33,11 +33,20 @@ test('a progression built from branches plays slot by slot', async ({ page }) =>
   await expect(slots.nth(0)).toContainText('C');
   await expect((await branches(page)).getByRole('button').first()).toBeFocused();
 
-  // Pressing a branch picks it; the context panel puts it in.
+  // Pressing a branch picks it; the context panel puts it in. The branch shows its brief, and
+  // the panel the sentences of its mechanism, each with the mark of its basis.
   await pickBranch(page, 'Dm ii');
   await expect(page.getByRole('complementary').getByRole('heading', { level: 2 })).toHaveText(
     'Dm（2 番目の枠の枝）',
   );
+  const dm = await branch(page, 'Dm ii');
+  await expect(dm).toHaveAccessibleName('Dm ii 動き出す（サブドミナント） 〔流儀〕');
+  await expect(dm.getByText('動き出す（サブドミナント）')).toBeVisible();
+  const reasons = page.getByRole('region', { name: 'Dm（ii） の札', exact: true });
+  await expect(
+    reasons.getByText('ダイアトニックの和音で、サブドミナントとして働き、動き出す。'),
+  ).toHaveText('ダイアトニックの和音で、サブドミナントとして働き、動き出す。 〔流儀〕');
+  await expect(reasons.getByText('前の和音から、根音が長 2 度上へ動く。')).toBeVisible();
   await page.getByRole('button', { name: 'Dm を確定する', exact: true }).click();
   await expect(slots).toHaveCount(2);
   await expect(slots.nth(1)).toContainText('ii');

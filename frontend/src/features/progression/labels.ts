@@ -4,8 +4,33 @@ import { PARALLEL_MINOR, TARGET_NUMERALS, TERMS, rootMotionWord, wordFor } from 
 /** One label of the detailed view: what it is about, its word, and its basis. */
 export type LabelRow = { term: string; word: string; basis: string };
 
+/** The word of a basis, which the screen shows in its mark (〔流儀〕). */
+export function basisWord(basis: string): string {
+  return wordFor(TERMS.basis, basis) ?? basis;
+}
+
 function row(term: string, word: string | null, basis: string): LabelRow[] {
-  return word === null ? [] : [{ term, word, basis: wordFor(TERMS.basis, basis) ?? basis }];
+  return word === null ? [] : [{ term, word, basis: basisWord(basis) }];
+}
+
+/** A sentence of an explanation as the screen shows it: its text as the server gives it, and the word of its basis. */
+export type SentenceLine = { text: string; basis: string };
+
+type Sentence = Candidate['explanation']['mechanism'][number];
+
+function sentenceLine(sentence: Sentence): SentenceLine {
+  return { text: sentence.text, basis: basisWord(sentence.basis) };
+}
+
+/** The brief of a candidate, for its branch; none when the server gives none. */
+export function briefLine(candidate: Candidate): SentenceLine | undefined {
+  const { brief } = candidate.explanation;
+  return brief && sentenceLine(brief);
+}
+
+/** The sentences of the mechanism of a candidate, in the order the server gives them. */
+export function mechanismLines(candidate: Candidate): SentenceLine[] {
+  return candidate.explanation.mechanism.map(sentenceLine);
 }
 
 /** The main reading of a chord, as a slot with a chord, a candidate and a variation carry it. */

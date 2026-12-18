@@ -1,8 +1,9 @@
 import { useId } from 'react';
 import { Branches } from './Branches';
-import { candidateMarks, candidateRows, footprintRows } from './labels';
+import { candidateMarks, candidateRows, footprintRows, mechanismLines } from './labels';
 import { LabelList } from './LabelList';
 import { Marks } from './Marks';
+import { Sentences } from './Sentences';
 import { seatmatesWord } from './terms';
 import type { BranchGroup, PickedBranch } from './useBranches';
 
@@ -16,10 +17,10 @@ type Props = {
 };
 
 /**
- * The branch picked, in the context panel: its short marks and labels, in
- * place of the words of #204 until they are decided
- * (docs/product/screen-promise.md, 5), and putting it in. Under them, the
- * other chords of its seat (#261), which play and go in as the branches do.
+ * The branch picked, in the context panel: its short marks, the sentences of
+ * its mechanism as the server writes them, its labels, and putting it in.
+ * Under them, the other chords of its seat (#261), which play and go in as
+ * the branches do.
  */
 export function BranchDetail({ picked, seat, busy, onConfirm }: Props) {
   const { candidate, place } = picked;
@@ -33,6 +34,7 @@ export function BranchDetail({ picked, seat, busy, onConfirm }: Props) {
         {name}（{candidate.roman.numeral}） の札
       </h3>
       <Marks as="p" marks={candidateMarks(candidate)} />
+      <Sentences lines={mechanismLines(candidate)} />
       <LabelList rows={place === 'tail' ? candidateRows(candidate) : footprintRows(candidate)} />
       <button
         type="button"

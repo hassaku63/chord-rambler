@@ -290,8 +290,9 @@
 
 .workbench .branch {
   display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
   min-width: 7rem;
   border: 2px solid var(--color-line);
   border-radius: 8px;
@@ -307,8 +308,22 @@
   border-style: dashed;
 }
 
+.branch-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
 .branch-name {
   font: 1.5rem var(--font-chord);
+}
+
+/* The brief under the chord and numeral: one line for the briefs the server
+   writes now, wrapping well inside 40 full-width characters if one is longer. */
+.branch-brief {
+  max-width: 20em;
+  font-size: 0.8rem;
+  text-align: left;
 }
 
 .branch-auditioning {
@@ -448,6 +463,17 @@
 
 .basis {
   font-size: 0.85em;
+}
+
+/* The sentences of a mechanism: as wide as 40 full-width characters at most,
+   with room between the lines (WCAG 1.4.8). */
+.sentences {
+  max-width: 40em;
+  line-height: 1.6;
+}
+
+.sentences p {
+  margin: 0.25rem 0;
 }
 
 .label-row {
