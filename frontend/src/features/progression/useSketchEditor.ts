@@ -1,0 +1,197 @@
+import type { KeyboardEvent } from 'react';
+import { useState } from 'react';
+import type { Progression } from '@/shared/api/client';
+import type { DetailSubject } from './ChordDetail';
+import { labelRows } from './labels';
+import type { PadChord, PaletteGroups, PaletteMode } from './Palette';
+import { arrange } from './Palette';
+import type { LoopPlayback } from './useLoopPlayback';
+import { useNextCandidates } from './useNextCandidates';
+import type { ReadingState } from './useProgressionReading';
+import type { SketchbookState } from './useSketchbook';
+import type { SlotCandidatesState } from './useSlotCandidates';
+import { useSlotCandidates } from './useSlotCandidates';
+
+/** Whether a key press comes from a field where letters and digits are typed. */
+function fromField(event: KeyboardEvent): boolean {
+  const target = event.target as HTMLElement;
+  return target.closest('input, select, textarea') !== null;
+}
+
+/** What a key pressed in the editing area asks for, or null for a key it does not use. */
+export type KeyCommand =
+  | { kind: 'pad'; place: number }
+  | { kind: 'release' }
+  | { kind: 'step'; step: -1 | 1 }
+  | { kind: 'remove' };
+
+export function commandOf(event: KeyboardEvent): KeyCommand | null {
+  if (fromField(event) || event.metaKey || event.ctrlKey || event.altKey) {
+    return null;
+  }
+  const digit = Number(event.key);
+  if (Number.isInteger(digit) && digit >= 1 && digit <= 7) {
+    return { kind: 'pad', place: digit - 1 };
+  }
+  switch (event.key) {
+    case 'Escape':
+      return { kind: 'release' };
+    case 'ArrowLeft':
+      return { kind: 'step', step: -1 };
+    case 'ArrowRight':
+      return { kind: 'step', step: 1 };
+    case 'Delete':
+    case 'Backspace':
+      return { kind: 'remove' };
+    default:
+      return null;
+  }
+}
+
+/** The chord chosen after an arrow key: from none, the first or the last. */
+export function stepped(index: number | null, count: number, step: -1 | 1): number {
+  const from = index ?? (step > 0 ? -1 : count);
+  return Math.min(count - 1, Math.max(0, from + step));
+}
+
+/** What the panel explains: the chord last heard on the palette, else the chord chosen. */
+export function detailOf(
+  heard: PadChord | null,
+  index: number | null,
+  progression: Progression,
+  reading: ReadingState,
+  inPlace: SlotCandidatesState,
+): DetailSubject | null {
+  const where =
+    index === null ? `${progression.slots.length + 1} 番目に足すなら` : `${index + 1} 番目`;
+  if (heard !== null) {
+    return {
+      title: `${heard.chord.name}（${where}）`,
+      members: heard.members.notes,
+      sentences: heard.explanation.mechanism,
+      rows: [],
+    };
+  }
+  if (index === null) {
+    return null;
+  }
+  const slot = reading.state === 'read' ? reading.reading.slots[index] : undefined;
+  const name = progression.slots[index]?.chord ?? '';
+  // The sentences of the chord where it is: those of the same chord as a candidate for its place.
+  const same =
+    inPlace.state === 'given'
+      ? inPlace.groups.flatMap((g) => g.candidates).find((c) => c.chord.name === name)
+      : undefined;
+  return {
+    title: `${name}（${where}）`,
+    members: slot?.content === 'chord' ? slot.members.notes : [],
+    sentences: same?.explanation.mechanism ?? null,
+    rows: slot === undefined ? [] : labelRows(slot).filter((r) => r.term !== '構成音'),
+  };
+}
+
+/**
+ * The editing of the open sketch: the chord chosen (or none, to add after
+ * the last), the palette's candidates for it, what was heard last, and the
+ * keys of the editing area.
+ */
+export function useSketchEditor(
+  book: SketchbookState,
+  progression: Progression,
+  reading: ReadingState,
+  playback: LoopPlayback,
+) {
+  const [selected, setSelected] = useState<number | null>(null);
+  const [heard, setHeard] = useState<PadChord | null>(null);
+  const openId = book.sketch?.id ?? null;
+  const [shownId, setShownId] = useState(openId);
+  if (shownId !== openId) {
+    // Another sketch: nothing chosen, nothing heard.
+    setShownId(openId);
+    setSelected(null);
+    setHeard(null);
+  }
+  const { slots } = progression;
+  const index = selected !== null && selected < slots.length ? selected : null;
+  const next = useNextCandidates(progression);
+  const inPlace = useSlotCandidates(progression, index);
+  const chosen = index === null ? null : (slots[index]?.chord ?? null);
+
+  const mode: PaletteMode =
+    index === null
+      ? { kind: 'add', at: slots.length }
+      : { kind: 'replace', index, name: chosen ?? '' };
+  const given = index === null ? next.candidates : inPlace.candidates;
+  const groups: PaletteGroups | null = given.state === 'given' ? given.groups : null;
+
+  const tryChord = (name: string) =>
+    index === null ? playback.tryAfter(name) : playback.tryIn(index, name);
+  const take = (name: string) => {
+    tryChord(name);
+    setHeard(null);
+    if (index === null) {
+      book.add(name);
+    } else {
+      book.replace(index, name);
+    }
+  };
+  const select = (i: number | null) => {
+    setSelected(i);
+    setHeard(null);
+    if (i !== null) {
+      playback.playChord(i);
+    }
+  };
+
+  /** Does what the key asks; true when it used the key. */
+  const command = (c: KeyCommand): boolean => {
+    if (c.kind === 'pad') {
+      const pad = arrange(groups ?? []).inKey[c.place];
+      if (pad) {
+        take(pad.chord.name);
+      }
+      return pad !== null && pad !== undefined;
+    }
+    if (c.kind === 'release') {
+      select(null);
+      return false;
+    }
+    if (c.kind === 'step') {
+      if (slots.length > 0) {
+        select(stepped(index, slots.length, c.step));
+      }
+      return slots.length > 0;
+    }
+    if (index === null) {
+      return false;
+    }
+    book.removeChord(index);
+    setSelected(index > 0 ? index - 1 : null);
+    return true;
+  };
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    const c = commandOf(event);
+    if (c !== null && command(c)) {
+      event.preventDefault();
+    }
+  };
+
+  return {
+    index,
+    chosen,
+    mode,
+    groups,
+    busy: index === null ? next.busy : inPlace.busy,
+    subject: detailOf(heard, index, progression, reading, inPlace.candidates),
+    take,
+    select,
+    hear: (chord: PadChord) => {
+      tryChord(chord.chord.name);
+      setHeard(chord);
+    },
+    onKeyDown,
+  };
+}
+
+export type SketchEditor = ReturnType<typeof useSketchEditor>;
