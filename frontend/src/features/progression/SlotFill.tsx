@@ -41,6 +41,7 @@ export function SlotFill({ progression, selected, playback, onFill }: Props) {
         heading: `選んだ枠を埋める候補（${slot.beats} 拍）`,
         list: (kind) => `この枠の${kind}の候補`,
         add: 'この枠に入れる',
+        addIsPrimary: true,
         trial: (chord) => `${chord} をこの枠で試聴する`,
       }}
       groups={candidates.groups}

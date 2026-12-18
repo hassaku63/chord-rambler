@@ -51,6 +51,13 @@
   font-size: 1rem;
 }
 
+/* In the plan tab the heading names the slot and its role; its chord goes on a line below. */
+.context-chord {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: normal;
+}
+
 .workbench .area-heading,
 .context-where {
   margin: 0 0 0.5rem;
@@ -89,6 +96,15 @@
 .workbench :is([aria-pressed='true'], [aria-selected='true']) {
   background: var(--color-accent);
   color: var(--color-on-accent);
+  font-weight: bold;
+}
+
+/* The main action of a place (確定する, この枠に入れる): larger, bold and in a
+   thicker accent line, not filled, since a fill means pressed or chosen (#252, D3). */
+.workbench .primary-action {
+  padding: 0.3rem 0.9rem;
+  border: 2px solid var(--color-accent);
+  font-size: 1.05rem;
   font-weight: bold;
 }
 
@@ -477,7 +493,14 @@
 
 .candidate-actions {
   display: inline-flex;
-  gap: 0.5rem;
+  gap: 0.75rem;
+}
+
+/* Three rows: the chord, its marks, its buttons, so that the buttons stand at
+   the same place in every candidate, whatever the width (#252, D7). */
+.candidate > .marks,
+.candidate-actions {
+  flex-basis: 100%;
 }
 
 .candidate.auditioning {

@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { useState } from 'react';
 import type { SlotReading } from '@/shared/api/client';
 import type { AudioContextFactory } from './usePlayer';
@@ -21,7 +21,7 @@ import { PlaybackControls } from './PlaybackControls';
 import { Canvas } from './Canvas';
 import { SlotCard, slotName } from './SlotCard';
 import { SlotDetail } from './SlotDetail';
-import { COLOUR_ROLE_NOTICE, isColourRole, shortenedNotice } from './terms';
+import { COLOUR_ROLE_NOTICE, TERMS, isColourRole, shortenedNotice } from './terms';
 import './progression.css';
 
 function ReadingAlert({ reading }: { reading: ReadingState }) {
@@ -205,9 +205,19 @@ export function ProgressionScreen({ createAudioContext }: Props) {
 
 /**
  * What a colour role of the chosen slot does not change yet, and the labels
- * and the variations of the chosen slot, if any.
+ * and the variations of the chosen slot, if any, with what goes between them:
+ * in the plan tab the candidates to fill the slot, its main work, come before
+ * the variations (#252, D1).
  */
-function ChosenSlot({ state, readings }: { state: ProgressionState; readings: SlotReading[] }) {
+function ChosenSlot({
+  state,
+  readings,
+  children,
+}: {
+  state: ProgressionState;
+  readings: SlotReading[];
+  children?: ReactNode;
+}) {
   const { progression, selected } = state;
   const chosen = selected === null ? undefined : progression.slots[selected];
   const chord = chosen?.chord;
@@ -223,6 +233,8 @@ function ChosenSlot({ state, readings }: { state: ProgressionState; readings: Sl
 
       {chosen && selected !== null && <SlotDetail slot={chosen} reading={readings[selected]} />}
 
+      {children}
+
       {chord !== undefined &&
         selected !== null &&
         base !== null &&
@@ -236,6 +248,44 @@ function ChosenSlot({ state, readings }: { state: ProgressionState; readings: Sl
         )}
     </>
   );
+}
+
+/**
+ * The words of the panel's heading: in the plan tab which slot and its role
+ * first, since filling moves the choice on (#252, D2), the chord on a line of
+ * its own; otherwise the chord and which slot, or the branch picked.
+ */
+function PanelHeading({
+  tab,
+  state,
+  readings,
+  picked,
+}: {
+  tab: Tab;
+  state: ProgressionState;
+  readings: SlotReading[];
+  picked: BranchesState['picked'];
+}) {
+  const { progression, selected } = state;
+  const chosen = selected === null ? undefined : progression.slots[selected];
+  if (chosen !== undefined && selected !== null) {
+    const name = slotName(chosen, readings[selected]);
+    const at = `${String(selected + 1)} 番目の枠`;
+    if (tab === 'plan') {
+      return (
+        <>
+          {at}
+          {chosen.role !== undefined && `・${TERMS.role[chosen.role]}`}{' '}
+          <span className="context-chord">{name}</span>
+        </>
+      );
+    }
+    return `${name}（${at}）`;
+  }
+  if (picked !== null) {
+    return `${picked.candidate.chord.name}（${String(picked.at + 1)} 番目の枠の枝）`;
+  }
+  return progression.slots.length === 0 ? '始まり' : '枠を選んでいません';
 }
 
 type PanelProps = {
@@ -272,22 +322,22 @@ function ContextPanel({
   const picked = tab === 'explore' ? branches.picked : null;
   // The candidate groups opened or closed, kept here so that a new answer keeps them.
   const [opened, setOpened] = useState<Partial<Record<string, boolean>>>({});
-  const chosen = selected === null ? undefined : progression.slots[selected];
 
   return (
     <aside className="context-panel" aria-labelledby="context-heading">
       <p className="context-where">{TABS.find(({ id }) => id === tab)?.word}のタブ</p>
       <h2 id="context-heading" ref={headingRef} tabIndex={-1}>
-        {chosen !== undefined && selected !== null
-          ? `${slotName(chosen, readings[selected])}（${String(selected + 1)} 番目の枠）`
-          : picked === null
-            ? progression.slots.length === 0
-              ? '始まり'
-              : '枠を選んでいません'
-            : `${picked.candidate.chord.name}（${String(picked.at + 1)} 番目の枠の枝）`}
+        <PanelHeading tab={tab} state={state} readings={readings} picked={picked} />
       </h2>
 
-      <ChosenSlot state={state} readings={readings} />
+      <ChosenSlot state={state} readings={readings}>
+        <SlotFill
+          progression={progression}
+          selected={tab === 'plan' ? selected : null}
+          playback={playback}
+          onFill={onFill}
+        />
+      </ChosenSlot>
 
       {picked !== null && (
         <BranchDetail
@@ -295,13 +345,6 @@ function ContextPanel({
           onConfirm={() => branches.confirm(picked.place, picked.candidate.chord.name)}
         />
       )}
-
-      <SlotFill
-        progression={progression}
-        selected={tab === 'plan' ? selected : null}
-        playback={playback}
-        onFill={onFill}
-      />
 
       {tab === 'plan' && selected === null && <p>枠を選ぶと、その枠を埋める候補が出ます。</p>}
 
