@@ -66,11 +66,13 @@ export function detailOf(
   reading: ReadingState,
   inPlace: SlotCandidatesState,
 ): DetailSubject | null {
-  const where =
-    index === null ? `${progression.slots.length + 1} 番目に足すなら` : `${index + 1} 番目`;
   if (heard !== null) {
+    const would =
+      index === null
+        ? `${progression.slots.length + 1} 番目に足すなら`
+        : `${index + 1} 番目に替えるなら`;
     return {
-      title: `${heard.chord.name}（${where}）`,
+      title: `${heard.chord.name}（${would}）`,
       members: heard.members.notes,
       sentences: heard.explanation.mechanism,
       rows: [],
@@ -87,7 +89,7 @@ export function detailOf(
       ? inPlace.groups.flatMap((g) => g.candidates).find((c) => c.chord.name === name)
       : undefined;
   return {
-    title: `${name}（${where}）`,
+    title: `${name}（${index + 1} 番目）`,
     members: slot?.content === 'chord' ? slot.members.notes : [],
     sentences: same?.explanation.mechanism ?? null,
     rows: slot === undefined ? [] : labelRows(slot).filter((r) => r.term !== '構成音'),
@@ -106,15 +108,9 @@ export function useSketchEditor(
   playback: LoopPlayback,
 ) {
   const [selected, setSelected] = useState<number | null>(null);
-  const [heard, setHeard] = useState<PadChord | null>(null);
-  const openId = book.sketch?.id ?? null;
-  const [shownId, setShownId] = useState(openId);
-  if (shownId !== openId) {
-    // Another sketch: nothing chosen, nothing heard.
-    setShownId(openId);
-    setSelected(null);
-    setHeard(null);
-  }
+  // The pad last heard, with the progression it was heard in: its sentences hold only there.
+  const [heardIn, setHeard] = useState<{ chord: PadChord; in: Progression } | null>(null);
+  const heard = heardIn !== null && heardIn.in === progression ? heardIn.chord : null;
   const { slots } = progression;
   const index = selected !== null && selected < slots.length ? selected : null;
   const next = useNextCandidates(progression);
@@ -127,6 +123,8 @@ export function useSketchEditor(
       : { kind: 'replace', index, name: chosen ?? '' };
   const given = index === null ? next.candidates : inPlace.candidates;
   const groups: PaletteGroups | null = given.state === 'given' ? given.groups : null;
+  // While the answer for the latest change is on its way, the pads shown are the last ones.
+  const busy = index === null ? next.busy : inPlace.busy;
 
   const tryChord = (name: string) =>
     index === null ? playback.tryAfter(name) : playback.tryIn(index, name);
@@ -154,7 +152,7 @@ export function useSketchEditor(
       return true;
     }
     if (c.kind === 'pad') {
-      const pad = arrange(groups ?? []).inKey[c.place];
+      const pad = busy ? undefined : arrange(groups ?? []).inKey[c.place];
       if (pad) {
         take(pad.chord.name);
       }
@@ -190,13 +188,19 @@ export function useSketchEditor(
     chosen,
     mode,
     groups,
-    busy: index === null ? next.busy : inPlace.busy,
-    subject: detailOf(heard, index, progression, reading, inPlace.candidates),
+    busy,
+    subject: detailOf(
+      heard,
+      index,
+      progression,
+      reading,
+      inPlace.busy ? { state: 'waiting' } : inPlace.candidates,
+    ),
     take,
     select,
     hear: (chord: PadChord) => {
       tryChord(chord.chord.name);
-      setHeard(chord);
+      setHeard({ chord, in: progression });
     },
     onKeyDown,
   };

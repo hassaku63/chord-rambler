@@ -51,7 +51,7 @@ export function Summary({ reading }: { reading: ReadingState }) {
         <dd>{cadences.length === 0 ? 'なし' : cadences.join('、')}</dd>
       </div>
       <div>
-        <dt>キーの外のコード</dt>
+        <dt>ダイアトニックでないコード</dt>
         <dd>{outside}</dd>
       </div>
     </dl>
@@ -88,7 +88,7 @@ function wordsOf(reading: ChordSlot | null, followed: boolean) {
 
 function Tile({ slot, index, reading, selected, sounding, followed, onSelect }: TileProps) {
   const { fn, work, roman, kind, cadence, resolution } = wordsOf(reading, followed);
-  const name = slot.chord ?? '休み';
+  const name = slot.chord ?? (slot.content === 'none' ? '休み' : '空き');
   return (
     <li className="sk-cell">
       <button

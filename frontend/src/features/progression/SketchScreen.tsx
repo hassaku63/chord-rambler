@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { Progression } from '@/shared/api/client';
 import { Chain } from './Chain';
 import { ChordDetail } from './ChordDetail';
@@ -32,11 +33,14 @@ type EditorProps = {
 function SketchEditor({ sketch, book, playback, reading }: EditorProps) {
   const { progression } = sketch;
   const editor = useSketchEditor(book, progression, reading, playback);
+  const area = useRef<HTMLDivElement>(null);
+  // A sketch just opened takes the focus, so that the keys of the editing area work at once.
+  useEffect(() => area.current?.focus(), []);
   const variations = useVariations(progression.key, editor.chosen);
   const { index } = editor;
   return (
     // The editing area: the digits 1 to 7 and the arrows work while the focus is in it.
-    <div className="sk-edit" onKeyDown={editor.onKeyDown}>
+    <div className="sk-edit" ref={area} tabIndex={-1} onKeyDown={editor.onKeyDown}>
       {reading.state === 'refused' && (
         <p className="sk-notice" role="alert">
           読めないコードがあります: {reading.detail}
@@ -100,6 +104,10 @@ export function SketchScreen() {
   const { sketch } = book;
   const playback = useLoopPlayback(sketch?.progression ?? null, sketch?.tempo ?? 90);
   const reading = useProgressionReading(sketch?.progression ?? NOTHING);
+  const { halt } = playback;
+  const id = sketch?.id ?? null;
+  // Another sketch: what sounded for the one before stops.
+  useEffect(() => halt(), [id, halt]);
   return (
     <div className="sk-screen">
       <div className="sk-aside">
@@ -124,25 +132,29 @@ export function SketchScreen() {
           <Starter
             initialKey={book.book.sketches[0]?.progression.key ?? 'C'}
             onPreview={playback.preview}
+            playing={playback.playing !== null}
+            onStop={playback.stop}
             onStart={(key, chords) => {
               book.create(key, chords);
               if (chords.length > 0) {
                 playback.playSoon();
               }
             }}
-            onRoll={async (key) => {
-              const chords = await roll(key);
-              if (chords !== null) {
-                book.create(key, chords);
-                playback.playSoon();
-              }
-              return chords !== null;
+            onRoll={(key) => {
+              playback.unlock();
+              return roll(key);
             }}
           />
         ) : (
           <>
             <SketchBar sketch={sketch} book={book} playback={playback} reading={reading} />
-            <SketchEditor sketch={sketch} book={book} playback={playback} reading={reading} />
+            <SketchEditor
+              key={sketch.id}
+              sketch={sketch}
+              book={book}
+              playback={playback}
+              reading={reading}
+            />
           </>
         )}
       </div>

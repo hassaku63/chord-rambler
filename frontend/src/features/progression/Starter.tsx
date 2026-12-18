@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Progression } from '@/shared/api/client';
 import { PRESETS } from './presets';
 import { CHORD_BEATS } from './sketchbook';
@@ -9,17 +9,29 @@ type StarterProps = {
   initialKey: string;
   onStart: (key: string, chords: string[]) => void;
   onPreview: (progression: Progression) => void;
-  onRoll: (key: string) => Promise<boolean>;
+  /** Whether a pattern on trial is sounding, so that it can be stopped. */
+  playing: boolean;
+  onStop: () => void;
+  /** Draws chords from the engine; null when the server cannot be asked. */
+  onRoll: (key: string) => Promise<string[] | null>;
 };
 
 /**
  * How a sketch begins: from a pattern, from chords the engine draws, or from
  * nothing. A pattern shows its chords in the key chosen and no name or mood.
  */
-export function Starter({ initialKey, onStart, onPreview, onRoll }: StarterProps) {
+export function Starter({ initialKey, onStart, onPreview, playing, onStop, onRoll }: StarterProps) {
   const [key, setKey] = useState(initialKey);
   const [rolling, setRolling] = useState(false);
   const [failed, setFailed] = useState(false);
+  // A roll that comes back after the panel closed makes no sketch.
+  const shown = useRef(true);
+  useEffect(() => {
+    shown.current = true;
+    return () => {
+      shown.current = false;
+    };
+  }, []);
   const chords = useKeyChords(key);
   const patterns = PRESETS.map((numerals) => ({
     numerals,
@@ -40,6 +52,11 @@ export function Starter({ initialKey, onStart, onPreview, onRoll }: StarterProps
       </label>
 
       <h3>型から始める</h3>
+      {playing && (
+        <button type="button" className="sk-stop-preview" onClick={onStop}>
+          ■ 止める
+        </button>
+      )}
       <ul className="sk-patterns">
         {patterns.map(({ numerals, names }) => {
           const ready = names.every((n) => n !== null);
@@ -51,7 +68,7 @@ export function Starter({ initialKey, onStart, onPreview, onRoll }: StarterProps
               <div className="sk-pattern-actions">
                 <button
                   type="button"
-                  disabled={!ready}
+                  disabled={!ready || rolling}
                   onClick={() =>
                     onPreview({ key, slots: list.map((chord) => ({ chord, beats: CHORD_BEATS })) })
                   }
@@ -61,7 +78,7 @@ export function Starter({ initialKey, onStart, onPreview, onRoll }: StarterProps
                 <button
                   type="button"
                   className="sk-primary"
-                  disabled={!ready}
+                  disabled={!ready || rolling}
                   onClick={() => onStart(key, list)}
                 >
                   この型で始める<span className="sk-sr">（{list.join(' ')}）</span>
@@ -85,19 +102,27 @@ export function Starter({ initialKey, onStart, onPreview, onRoll }: StarterProps
             onClick={() => {
               setRolling(true);
               setFailed(false);
-              void onRoll(key).then((ok) => {
+              void onRoll(key).then((chords) => {
+                if (!shown.current) {
+                  return;
+                }
                 setRolling(false);
-                setFailed(!ok);
+                setFailed(chords === null);
+                if (chords !== null) {
+                  onStart(key, chords);
+                }
               });
             }}
           >
             {rolling ? '作っています…' : 'おまかせで作る'}
           </button>
-          {failed && <p role="status">作れませんでした。サーバーにつながるか確かめてください。</p>}
+          <p role="status" className="sk-note">
+            {failed ? '作れませんでした。サーバーにつながるか確かめてください。' : ''}
+          </p>
         </div>
         <div>
           <h3>まっさらから始める</h3>
-          <button type="button" onClick={() => onStart(key, [])}>
+          <button type="button" disabled={rolling} onClick={() => onStart(key, [])}>
             まっさらから始める
           </button>
         </div>
