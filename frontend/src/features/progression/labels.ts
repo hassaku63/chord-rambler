@@ -1,5 +1,5 @@
 import type { Candidate, SlotCandidate, SlotReading, Variation } from '@/shared/api/client';
-import { PARALLEL_MINOR, TARGET_NUMERALS, TERMS, wordFor } from './terms';
+import { PARALLEL_MINOR, TARGET_NUMERALS, TERMS, rootMotionWord, wordFor } from './terms';
 
 /** One label of the detailed view: what it is about, its word, and its basis. */
 export type LabelRow = { term: string; word: string; basis: string };
@@ -141,7 +141,7 @@ export function candidateMarks(candidate: Candidate): string[] {
   const { reading, rootMotion, commonTones, resolution, cadence, preference } = candidate;
   const marks = [
     wordFor(TERMS.functionMark, reading.function),
-    rootMotion && `根音の動き ${rootMotion.interval}`,
+    rootMotion && `根音の動き ${rootMotionWord(rootMotion.interval)}`,
     commonTones && `共通音 ${commonTones.count}`,
     resolution && wordFor(TERMS.resolution, resolution.resolution),
     cadence && wordFor(TERMS.cadence, cadence.cadence),
@@ -159,7 +159,7 @@ function rowsOf(candidate: Candidate, resolutionTerm: string): LabelRow[] {
   const grade = preference && preferenceWord(preference);
   return [
     ...chordRows(candidate.reading),
-    ...(rootMotion ? row('根音の動き', rootMotion.interval, rootMotion.basis) : []),
+    ...(rootMotion ? row('根音の動き', rootMotionWord(rootMotion.interval), rootMotion.basis) : []),
     ...(commonTones ? row('共通音', `${commonTones.count}`, commonTones.basis) : []),
     ...(resolution
       ? row(resolutionTerm, wordFor(TERMS.resolution, resolution.resolution), resolution.basis)

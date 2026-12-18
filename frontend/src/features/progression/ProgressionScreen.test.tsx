@@ -146,7 +146,7 @@ describe('ProgressionScreen', () => {
     const diatonic = await screen.findByRole('list', { name: 'ダイアトニックの候補' });
     const f = within(diatonic).getByRole('listitem');
     await waitFor(() =>
-      expect(f).toHaveTextContent('S 根音の動き m3 共通音 2 クラシックでは、より少ない'),
+      expect(f).toHaveTextContent('S 根音の動き 短 3 度上 共通音 2 クラシックでは、より少ない'),
     );
     expect(within(f).getByText('F')).toBeInTheDocument();
     expect(within(f).getByText('IV')).toBeInTheDocument();
@@ -175,6 +175,20 @@ describe('ProgressionScreen', () => {
         }),
       }),
     );
+  });
+
+  it('names the root motion of a candidate in words: F after C goes up a perfect fourth', async () => {
+    render(<ProgressionScreen />);
+    addChord('C');
+
+    const diatonic = await screen.findByRole('list', { name: 'ダイアトニックの候補' });
+    const f = within(diatonic).getByRole('listitem');
+    await waitFor(() => expect(f).toHaveTextContent('根音の動き 完全 4 度上'));
+    expect(f).not.toHaveTextContent('P4');
+    const terms = within(f).getAllByRole('term');
+    const definitions = within(f).getAllByRole('definition');
+    const motion = terms.findIndex((term) => term.textContent === '根音の動き');
+    expect(definitions[motion]).toHaveTextContent('完全 4 度上 〔計算〕');
   });
 
   it('adds a candidate after the last slot', async () => {

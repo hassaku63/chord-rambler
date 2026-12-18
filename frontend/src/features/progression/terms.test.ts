@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { components } from '@/shared/api/schema.gen';
-import { ROLE_GROUPS, TERMS, shortenedNotice, wordFor } from './terms';
+import { ROLE_GROUPS, TERMS, rootMotionWord, shortenedNotice, wordFor } from './terms';
 
 type Schemas = components['schemas'];
 type ChordReading = Schemas['ChordReadingLabel'];
@@ -109,6 +109,45 @@ describe('TERMS', () => {
     expect(wordFor(TERMS.cadence, 'none')).toBeNull();
     expect(wordFor(TERMS.cadence, 'picardy')).toBe('picardy');
   });
+});
+
+describe('rootMotionWord', () => {
+  // The contract writes the interval up from root to root as a quality (P, M,
+  // m, A, d: TensionCaution) and a simple number (1 to 7).
+  it.each([
+    { interval: 'P4', want: '完全 4 度上' },
+    { interval: 'P5', want: '完全 5 度上' },
+    { interval: 'P1', want: '完全 1 度上' },
+    { interval: 'M2', want: '長 2 度上' },
+    { interval: 'm3', want: '短 3 度上' },
+    { interval: 'M6', want: '長 6 度上' },
+    { interval: 'm7', want: '短 7 度上' },
+    { interval: 'A4', want: '増 4 度上' },
+    { interval: 'd5', want: '減 5 度上' },
+    { interval: 'A1', want: '増 1 度上' },
+    { interval: 'd7', want: '減 7 度上' },
+  ])('names $interval as $want', ({ interval, want }) => {
+    expect(rootMotionWord(interval)).toBe(want);
+  });
+
+  it('names every interval the server can give as a root motion', () => {
+    // The simple intervals (1 to 7): unisons, fourths and fifths take perfect,
+    // augmented and diminished; the others major, minor, augmented and diminished.
+    const intervals = [1, 2, 3, 4, 5, 6, 7].flatMap((n) =>
+      ([1, 4, 5].includes(n) ? ['P', 'A', 'd'] : ['M', 'm', 'A', 'd']).map((q) => `${q}${n}`),
+    );
+    const words = intervals.map(rootMotionWord);
+
+    expect(words.filter((word) => !/^(完全|長|短|増|減) [1-7] 度上$/.test(word))).toEqual([]);
+    expect(new Set(words).size).toBe(intervals.length);
+  });
+
+  it.each(['X4', 'P', '4', 'mm3', 'P0', ''])(
+    'gives an interval it cannot read as it is (a newer server): %j',
+    (interval) => {
+      expect(rootMotionWord(interval)).toBe(interval);
+    },
+  );
 });
 
 describe('shortenedNotice', () => {

@@ -433,7 +433,7 @@
   margin: 0;
 }
 
-/* A short mark (根音の動き M2, 役割に合うか 合う) is one unit: the marks wrap
+/* A short mark (根音の動き 長 2 度上, 役割に合うか 合う) is one unit: the marks wrap
    between them, never inside one. */
 .marks {
   display: flex;
