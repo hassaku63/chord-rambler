@@ -41,7 +41,7 @@ linters:
       min-complexity: 20
     gocyclo:
       min-complexity: 15
-    # Architecture boundaries (ADR-0005, ADR-0008). Rules, not conventions.
+    # Architecture boundaries. Rules, not conventions.
     # The engine packages, lowest first: material, notation, progression,
     # relation, reading, catalog, query, text. A package never imports one
     # above it. performance sits beside them and reads no readings.

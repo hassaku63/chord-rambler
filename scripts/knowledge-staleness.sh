@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lists the knowledge this repository keeps that may have gone stale (ADR-0007):
+# Lists the knowledge this repository keeps that may have gone stale:
 #   1. Entries of the practice index, the standards index and the HCI index
 #      past their review date (確認 or 確認日 date + 間隔). An HCI entry marked
 #      未確認 has no date and is not listed here.

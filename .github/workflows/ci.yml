@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 jobs:
-  # The one required check. It calls the same target as a local run (ADR-0004).
+  # The one required check. It calls the same target as a local run.
   check:
     name: required (make check)
     runs-on: ubuntu-latest
@@ -50,7 +50,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
         working-directory: frontend
-      # `make e2e` needs the Chromium of the Playwright in the lockfile (ADR-0017).
+      # `make e2e` needs the Chromium of the Playwright in the lockfile.
       # The runner already has the libraries Chromium needs; --with-deps would also
       # fetch nine font packages from apt, which once took five minutes (#57).
       - name: Chromium for the end-to-end checks
@@ -75,7 +75,7 @@ jobs:
         run: make pr-size PR_BASE=HEAD^1
 
   # Builds the two images and runs them together, as `make up` does, then
-  # smoke tests the stack (ADR-0010). Not a required check: it needs Docker
+  # smoke tests the stack. Not a required check: it needs Docker
   # and takes longer. The stack's logs are printed either way.
   image:
     name: image (build and smoke)

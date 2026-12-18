@@ -1,10 +1,10 @@
 # エンジンの構成
 
-決定論的に呼び出せるエンジンの、概念上のまとまりと責務。決定の理由は ADR-0005。読みの規則と出どころは `docs/architecture/theory-conventions.md`、説明の文が守る線と、まとまりごとの検査は `docs/architecture/explanations.md`、語の定義は `docs/glossary.md`。
+決定論的に呼び出せるエンジンの、概念上のまとまりと責務。読みの規則と出どころは `docs/architecture/theory-conventions.md`、説明の文が守る線と、まとまりごとの検査は `docs/architecture/explanations.md`、語の定義は `docs/glossary.md`。
 
 ## 土台: 進行のモデル
 
-すべてのまとまりが読み書きするデータ（ADR-0006）。
+すべてのまとまりが読み書きするデータ。
 
 - **調**: 主音と旋法。進行は調を 1 つ持つ。長調は C、G、D、A、E、B、F♯、D♭、A♭、E♭、B♭、F の 12 個。
 - **拍子**: 値として持ち、1 小節の拍の数を引ける。最初の範囲では 4/4 だけを作れる（#91 の所有者の判断）。

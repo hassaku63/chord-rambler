@@ -1,6 +1,6 @@
 # 説明の文の規則
 
-エンジンが返す事実、カタログのデータ、説明の文が守る線。何を誤りとし、何を教育上の単純化として許すか。決定の理由は ADR-0012。まとまりの責務は `docs/architecture/engine.md`、採っている流儀は `docs/architecture/theory-conventions.md`、語の定義は `docs/glossary.md`。
+エンジンが返す事実、カタログのデータ、説明の文が守る線。何を誤りとし、何を教育上の単純化として許すか。まとまりの責務は `docs/architecture/engine.md`、採っている流儀は `docs/architecture/theory-conventions.md`、語の定義は `docs/glossary.md`。
 
 ## 基準
 

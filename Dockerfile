@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Two images from one file, picked with --target (ADR-0010):
+# Two images from one file, picked with --target:
 #   api  the Go server on a minimal runtime, as a non-root user
 #   web  nginx serving the built screen and passing /api to the api container
 # Build them through `make image` or `make up`: the Go and Node versions come
@@ -30,8 +30,9 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
       -o /out/server ./cmd/server
 
 # --- web: nginx and the built screen -------------------------------------------
-# For development and local checks until a deployment target is chosen: it is
-# not distroless, as ADR-0016 asks of deployed images.
+# Deployed images are distroless: no shell, no package manager, only the built
+# artefact. This one is for development and local checks until a deployment
+# target is chosen, so it may stay on nginx.
 # At start the image renders /etc/nginx/templates into conf.d from PORT,
 # API_UPSTREAM (a URL such as http://api:8081) and RESOLVER (the DNS that
 # resolves it). The image runs nginx as a non-root user.

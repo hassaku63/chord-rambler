@@ -9,7 +9,7 @@ import prettier from 'eslint-config-prettier';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-// Architecture boundaries as lint rules (ADR-0008). Features are vertical
+// Architecture boundaries as lint rules. Features are vertical
 // slices that must not import each other; anything shared lives in
 // src/shared. Components (*.tsx) stay free of side effects: no direct API
 // calls, no browser globals; hooks own those.

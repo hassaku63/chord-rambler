@@ -5,7 +5,7 @@ FRONTEND := frontend
 # Override when the local toolchain lacks the coverage tools: make check GOTEST_FLAGS=-race
 GOTEST_FLAGS ?= -race -cover
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
-# The images take the Go and Node versions from .tool-versions (ADR-0010).
+# The images take the Go and Node versions from .tool-versions.
 GO_VERSION := $(shell awk '$$1 == "golang" { print $$2 }' .tool-versions)
 NODE_VERSION := $(shell awk '$$1 == "nodejs" { print $$2 }' .tool-versions)
 WEB_PORT ?= 8080
@@ -20,7 +20,7 @@ COMPOSE := GO_VERSION=$(GO_VERSION) NODE_VERSION=$(NODE_VERSION) VERSION=$(VERSI
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
-# Every gate. CI calls this same target (ADR-0004); each check is listed in docs/dev/harness.md.
+# Every gate. CI calls this same target; each check is listed in docs/dev/harness.md.
 check: fmt-check lint test build bundle-budget e2e docs-check practices-check standards-check hci-check ## Run every gate
 
 setup: ## Install the dependencies (Go modules, npm packages)
@@ -87,7 +87,7 @@ frontend-deps-check: ## Production npm dependencies have no high vulnerabilities
 	cd $(FRONTEND) && npm audit --omit=dev --audit-level=high
 
 # Needs Chromium: `cd frontend && npx playwright install chromium`, or PW_CHROMIUM_PATH (docs/dev/harness.md).
-e2e: chromium-check backend-build ## The screen end to end in Chromium: the scenario, axe-core and the layout (ADR-0017)
+e2e: chromium-check backend-build ## The screen end to end in Chromium: the scenario, axe-core and the layout
 	cd $(FRONTEND) && npx playwright test
 
 # Stops with the way to get Chromium when there is none. With PW_CHROMIUM_PATH set, Playwright uses that path as it is.

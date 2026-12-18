@@ -35,7 +35,7 @@ function ReadingAlert({ reading }: { reading: ReadingState }) {
   }
 }
 
-/** The two tabs on the same progression (ADR-0019): exploring from the last slot, and planning. */
+/** The two tabs on the same progression: exploring from the last slot, and planning. */
 type Tab = 'explore' | 'plan';
 
 const TABS: readonly { id: Tab; word: string }[] = [
@@ -82,7 +82,7 @@ type Props = {
 };
 
 /**
- * The workbench (ADR-0019, docs/product/screen-promise.md): the key, the
+ * The workbench (docs/product/screen-promise.md): the key, the
  * chord name and the two tabs on top; the canvas and the strip on the left;
  * the context panel, which follows the chosen slot, on the right.
  */

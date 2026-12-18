@@ -1,4 +1,4 @@
-# The web container (ADR-0010): serves the built screen and passes /api to
+# The web container: serves the built screen and passes /api to
 # the api container on the same origin. The nginx image renders this
 # template into conf.d at start, filling ${PORT}, ${API_UPSTREAM} (a URL
 # such as http://api:8081, the name the Vite dev server reads too) and

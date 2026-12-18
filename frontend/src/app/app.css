@@ -1,4 +1,4 @@
-/* The colours of the screen, after the owner's sketch (ADR-0019): cream paper
+/* The colours of the screen, after the owner's sketch: cream paper
    and deep green. Text pairs keep 4.5:1, lines that mark a control or a state 3:1. */
 :root {
   --color-paper: #f5f3e9;
@@ -46,7 +46,7 @@ body {
 }
 
 /* At PC width the screen fills the window, so that the canvas, the strip and
-   the context panel show together without scrolling (ADR-0019). */
+   the context panel show together without scrolling. */
 @media (min-width: 1000px) {
   main {
     display: flex;
