@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { Fragment } from 'react';
 import type { Slot, SlotReading } from '@/shared/api/client';
 import { cardMarks, numeralOf } from './labels';
+import { Marks } from './Marks';
 import { ROLE_GROUPS, TERMS } from './terms';
 import type { BarTick } from './useProgression';
 import { MIN_BEATS } from './useProgression';
@@ -58,8 +59,16 @@ export function SlotCard({
 }: Props) {
   const name = slotName(slot, reading);
   const marks = reading ? cardMarks(reading) : [];
-  const lines = [name, numeralOf(reading), marks.join(' '), unreadable && 'この枠を読めません'];
-  const shown = lines.filter((line) => typeof line === 'string' && line !== '');
+  const lines: { kind: 'name' | 'marks' | 'plain'; text: string | false | undefined }[] = [
+    { kind: 'name', text: name },
+    { kind: 'plain', text: numeralOf(reading) },
+    { kind: 'marks', text: marks.join(' ') },
+    { kind: 'plain', text: unreadable && 'この枠を読めません' },
+  ];
+  const shown = lines.filter(
+    (line): line is { kind: 'name' | 'marks' | 'plain'; text: string } =>
+      typeof line.text === 'string' && line.text !== '',
+  );
   return (
     <li
       className={['slot-card', selected && 'selected', sounding && 'sounding']
@@ -85,7 +94,7 @@ export function SlotCard({
         type="button"
         className="slot-select"
         aria-pressed={selected}
-        aria-label={shown.join(' ')}
+        aria-label={shown.map((line) => line.text).join(' ')}
         onClick={onSelect}
       >
         {/* The spaces between the lines keep the visible text inside the name
@@ -93,7 +102,15 @@ export function SlotCard({
         {shown.map((line, i) => (
           <Fragment key={i}>
             {i > 0 && ' '}
-            <span className={i === 0 ? 'slot-name' : undefined}>{line}</span>
+            {line.kind === 'name' ? (
+              <span className={slot.chord === undefined ? 'slot-name empty' : 'slot-name'}>
+                {line.text}
+              </span>
+            ) : line.kind === 'marks' ? (
+              <Marks marks={marks} />
+            ) : (
+              <span>{line.text}</span>
+            )}
           </Fragment>
         ))}
       </button>

@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Schemas } from '@/test/standInServer';
 import { stubServer } from '@/test/standInServer';
+import { marksLine } from '@/test/marks';
 import { ProgressionScreen } from './ProgressionScreen';
 
 /** The readings of Dm7, and of a slot with no chord, before the role fit. */
@@ -118,7 +119,9 @@ describe('ProgressionScreen roles', () => {
       ],
     });
     const card = first ?? document.body;
-    expect(await within(card).findByText('ダイアトニック S 役割に合うか 合わない')).toBeVisible();
+    expect(
+      await within(card).findByText(marksLine('ダイアトニック S 役割に合うか 合わない')),
+    ).toBeVisible();
     expect(within(second ?? document.body).getByText('役割に合うか 決められない')).toBeVisible();
     expect(within(third ?? document.body).queryByText(/役割に合うか/)).not.toBeInTheDocument();
 

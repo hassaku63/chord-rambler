@@ -1,5 +1,6 @@
 import { candidateMarks, candidateRows, footprintRows } from './labels';
 import { LabelList } from './LabelList';
+import { Marks } from './Marks';
 import type { PickedBranch } from './useBranches';
 
 /**
@@ -21,7 +22,7 @@ export function BranchDetail({
       <h3 id="branch-detail-heading">
         {name}（{candidate.roman.numeral}） の札
       </h3>
-      <p>{candidateMarks(candidate).join(' ')}</p>
+      <Marks as="p" marks={candidateMarks(candidate)} />
       <LabelList rows={place === 'tail' ? candidateRows(candidate) : footprintRows(candidate)} />
       <button type="button" aria-label={`${name} を確定する`} onClick={onConfirm}>
         確定する

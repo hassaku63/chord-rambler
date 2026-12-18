@@ -2,6 +2,7 @@ import { useId, useRef } from 'react';
 import type { Candidate } from '@/shared/api/client';
 import type { LabelRow } from './labels';
 import { LabelList } from './LabelList';
+import { Marks } from './Marks';
 import { TERMS, wordFor } from './terms';
 
 /** The words of a list of candidates, which tell one list from another on the screen. */
@@ -51,7 +52,7 @@ function CandidateItem<C extends Candidate>({
       {auditioning && <span className="candidate-auditioning">試聴中</span>}
       <span className="slot-name">{name}</span>
       <span>{candidate.roman.numeral}</span>
-      <span>{marksOf(candidate).join(' ')}</span>
+      <Marks marks={marksOf(candidate)} />
       <span className="candidate-actions">
         <button type="button" aria-label={`${name} を${words.add}`} disabled={busy} onClick={onAdd}>
           {words.add}

@@ -74,10 +74,12 @@
 }
 
 /* A control that cannot be used now (元に戻す with nothing to undo, 止める when
-   nothing sounds): a dashed border and muted text, so it reads as unusable by
-   shape as well as by colour. */
+   nothing sounds): no box and muted text, so it reads as unusable by shape as
+   well as by colour. Not dashed: the dashed line marks what sounds and what is
+   on trial (docs/architecture/screen.md). */
 .workbench :is(button, select, input):disabled {
-  border-style: dashed;
+  border-color: transparent;
+  background: transparent;
   color: var(--color-ink-muted);
   cursor: not-allowed;
 }
@@ -399,6 +401,13 @@
   font: 1.25rem var(--font-serif);
 }
 
+/* A slot without a chord says what it is in words, smaller than a chord's name,
+   as on the canvas. */
+.slot-name.empty {
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
 /* Targets at least 24 px high (WCAG 2.5.8): closed groups stack without a gap,
    and the controls sit close together; a target this high needs no spacing. */
 .workbench :is(button, select, input, summary) {
@@ -414,14 +423,33 @@
   gap: 0.75rem;
 }
 
+.label-row dt {
+  flex: none;
+  white-space: nowrap;
+}
+
 .label-row dd {
   margin: 0;
 }
 
+/* A short mark (根音の動き M2, 役割に合うか 合う) is one unit: the marks wrap
+   between them, never inside one. */
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.6rem;
+  margin: 0;
+}
+
+.marks > span {
+  white-space: nowrap;
+}
+
+/* Candidates apart from one another by a line and a wider space than inside
+   one, so that 詳しい札 and the buttons read as their own candidate's. */
 .candidate-list {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -430,8 +458,18 @@
 .candidate {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.35rem 0.5rem;
   align-items: baseline;
+  padding: 0.6rem 0;
+}
+
+.candidate + .candidate {
+  border-top: 1px solid var(--color-dot);
+}
+
+.candidate-actions {
+  display: inline-flex;
+  gap: 0.5rem;
 }
 
 .candidate.auditioning {
