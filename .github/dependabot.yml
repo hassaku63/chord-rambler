@@ -1,10 +1,19 @@
 version: 2
 updates:
   # Actions are pinned to commit SHAs; Dependabot moves the SHA and the version note together.
+  # A new version waits a week before it is proposed, so a release that is found
+  # to be hijacked or broken is usually pulled before it reaches the workflows.
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
+  # Terraform and the AWS provider are not listed on purpose. After the HashiCorp
+  # CI breach of 2026-12-05 (HCSEC-2026-64) they are raised by hand, one version
+  # at a time, with the steps in docs/dev/deploy.md. Add the terraform ecosystem
+  # back (deploy/terraform and deploy/bootstrap) when HashiCorp's release keys are
+  # known to be safe.
   - package-ecosystem: gomod
     directory: /backend
     schedule:
