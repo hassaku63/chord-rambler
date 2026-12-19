@@ -11,3 +11,8 @@ frontend/*.tsbuildinfo
 deploy/terraform/.terraform/
 *.tfstate
 *.tfstate.*
+
+# Terraform of deploy/bootstrap: its provider cache, and the backend that
+# scripts/bootstrap.sh writes (a copy of what the script holds, not committed).
+deploy/bootstrap/.terraform/
+deploy/bootstrap/backend_override.tf

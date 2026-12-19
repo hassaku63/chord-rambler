@@ -17,10 +17,17 @@ ap-northeast-1 の既定の VPC に、タスクを 1 つ置く。タスクの中
 
 リソースはすべて `chord-rambler-trial` という名前で、`Project=chord-rambler-trial` のタグが付く。費用は、ALB と Fargate を合わせて月 30 ドルほどかかる。
 
+Terraform の設定は 2 つに分かれている。
+
+| 場所 | 何をつくるか | 誰が実行するか |
+| --- | --- | --- |
+| `deploy/bootstrap/` | state の S3 バケット | 人が、アカウントごとに 1 回（`scripts/bootstrap.sh`） |
+| `deploy/terraform/` | ECR、ALB、ECS、Cognito など、アプリが動くもの | 人（`scripts/deploy.sh`） |
+
 ## 前提
 
 - AWS CLI、Docker、Terraform（版は `.tool-versions`）、jq がある。
-- AWS のプロファイルにログインしている。プロファイルは `AWS_PROFILE` で選び、既定は `isucon2026`。
+- AWS にサインインしている。使うアカウントは、AWS CLI がサインインしているもの。`AWS_PROFILE` で選ぶか、環境変数に認証情報を置く。スクリプトに既定のプロファイルはない。
 - Route 53 に、画面のアドレスにするホストゾーンがある。
 - 下の「はじめに 1 回だけすること」を済ませている。
 
@@ -54,7 +61,7 @@ Google Cloud Console で、次を設定する。
 `<...>` を自分の値に置き換えて実行する。シークレットはシェルの履歴に残らないように、`read -rs` で読んでから渡す。
 
 ```bash
-export AWS_PROFILE=isucon2026 AWS_REGION=ap-northeast-1
+export AWS_PROFILE=<プロファイル> AWS_REGION=ap-northeast-1
 aws ssm put-parameter --name /chord-rambler-trial/hosted-zone-id --type String --value '<ホストゾーンの ID>'
 aws ssm put-parameter --name /chord-rambler-trial/owner-email --type String --value '<Google のアドレス>'
 aws ssm put-parameter --name /chord-rambler-trial/google-client-id --type String --value '<クライアント ID>'
@@ -67,11 +74,14 @@ unset secret
 
 ## 手順
 
-state を置く S3 のバケットを、アカウントごとに 1 回だけ作る。
+state を置く S3 のバケットを、アカウントごとに 1 回だけ、Terraform（`deploy/bootstrap/`）でつくる。まず `make deploy-bootstrap-plan` で内容を見て、`make deploy-bootstrap` でつくる。つくる前に Terraform が確認を求める。
 
 ```bash
+make deploy-bootstrap-plan
 make deploy-bootstrap
 ```
+
+バケットの名前は `chord-rambler-tfstate-<アカウント ID>-<リージョン>`。バージョニングと暗号化を有効にし、公開を止め、TLS 以外の接続を拒む。`deploy/bootstrap/` 自身の state も、同じバケットの `bootstrap/terraform.tfstate` に置く。初回だけ手元の state で適用し、バケットができたら中へ移す。旧手順（AWS CLI）でつくったバケットがあれば、つくり直さず取り込む。
 
 コミットした HEAD をデプロイする。作業ツリーに変更があると止まる。イメージのタグは HEAD の短い SHA になる。
 
@@ -91,6 +101,23 @@ curl -s https://<ゾーンの名前>/api/v1/health
 
 何が変わるかを先に見るときは `make deploy-plan`、すべて消すときは `make deploy-destroy` を使う。`make deploy-destroy` は state のバケットと Parameter Store の値を消さない。
 
+## Terraform とプロバイダを上げる
+
+2026-12-05 に、HashiCorp の CI が侵害された（HCSEC-2026-64）。リリースの署名鍵などが漏れたという報告があり、署名があっても改ざんがないとは言い切れない。そのため、Terraform（`required_version` の上限）とプロバイダ（`aws` と `archive`）は、版に上限を置き、Dependabot にも任せない。上げるときは、次の順で手で行う。
+
+1. HashiCorp のアドバイザリ（HCSEC-2026-64）で、リリースの鍵が入れ替わり、安全が確認されたことを確かめる。
+2. 上げる先の版の公開日が、2026-12-05 より前か、鍵の入れ替わりのあとであることを、GitHub のリリースで確かめる。
+3. `releases.hashicorp.com` の `SHA256SUMS` の `Last-Modified` が、公開日から変わっていないことを確かめる。
+4. 版を 1 つだけ上げる。`.tool-versions`（Terraform）、`required_version`、プロバイダの制約を変え、`deploy/terraform` と `deploy/bootstrap` の両方で `terraform init -upgrade` を実行する。
+5. 両方のディレクトリで、4 つのプラットフォームのハッシュを入れ直す。
+
+   ```bash
+   terraform -chdir=deploy/terraform providers lock \
+     -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_arm64 -platform=darwin_amd64
+   ```
+
+6. 新しいロックファイルの `zh:` のハッシュが、公式の `SHA256SUMS` にすべてあることを確かめ、`make check` を通す。
+
 ## 通すアカウントを変える
 
 pre sign-up の Lambda が動くのは、そのアカウントがはじめてサインインしたときだけ。一度通ったアカウントはユーザープールに残り、そのあとは照合されない。通すアカウントを変えるときは、`/chord-rambler-trial/owner-email` を書き換えて `make deploy` を実行し、前のアカウントの利用者をユーザープールから消す。消す利用者は、次のようにユーザー名とアドレスを並べて一覧すれば見分けられる。
@@ -105,7 +132,7 @@ aws cognito-idp admin-delete-user --user-pool-id "$pool" --username '<消すユ�
 
 ## state とアカウント ID
 
-state は S3 に置き、ロックも S3 で取る（`use_lockfile`）。バケット名はアカウント ID を含むので、リポジトリには書かない。`scripts/deploy.sh` が `aws sts get-caller-identity` から名前を作り、`terraform init` に渡す。
+state は S3 に置き、ロックも S3 で取る（`use_lockfile`）。バケット名はアカウント ID を含むので、リポジトリには書かない。`scripts/deploy.sh` と `scripts/bootstrap.sh` が `aws sts get-caller-identity` から名前を作り、`terraform init` に渡す。
 
 ## 知っておくこと
 
