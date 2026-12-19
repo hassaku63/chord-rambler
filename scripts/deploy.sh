@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
 # Deploys the two images to ECS with deploy/terraform (docs/dev/deploy.md).
-# Usage: scripts/deploy.sh bootstrap|apply|plan|destroy
-#   bootstrap  create the S3 bucket for the Terraform state (once per account)
+# Usage: scripts/deploy.sh apply|plan|destroy
 #   apply      build and push the images of HEAD, then apply
 #   plan       show what apply would change for HEAD
 #   destroy    remove everything Terraform made; the state bucket stays
+# The state bucket comes first: scripts/bootstrap.sh (once per account).
 # AWS_PROFILE picks the account (default isucon2026); AWS_REGION the region.
+# GitHub Actions runs this too (.github/workflows/deploy.yml), with the role of
+# the job and no profile.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-export AWS_PROFILE="${AWS_PROFILE:-isucon2026}"
+# With credentials already in the environment (GitHub Actions) there is no
+# profile; naming one that does not exist would stop the AWS CLI.
+if [ -z "${AWS_ACCESS_KEY_ID:-}" ]; then
+  export AWS_PROFILE="${AWS_PROFILE:-isucon2026}"
+fi
 export AWS_REGION="${AWS_REGION:-ap-northeast-1}"
 TF_DIR=deploy/terraform
 
@@ -19,8 +25,10 @@ state_bucket() { echo "chord-rambler-tfstate-$(account)-$AWS_REGION"; }
 
 tf() { terraform -chdir="$TF_DIR" "$@"; }
 
+# -lockfile=readonly: a provider that is not in .terraform.lock.hcl, or whose
+# hash differs, stops the run instead of being trusted and recorded.
 tf_init() {
-  tf init -input=false -reconfigure \
+  tf init -input=false -reconfigure -lockfile=readonly \
     -backend-config="bucket=$(state_bucket)" \
     -backend-config="region=$AWS_REGION" >/dev/null
 }
@@ -32,23 +40,6 @@ image_tag() {
     exit 1
   fi
   git rev-parse --short HEAD
-}
-
-bootstrap() {
-  local bucket
-  bucket="$(state_bucket)"
-  if aws s3api head-bucket --bucket "$bucket" 2>/dev/null; then
-    echo "deploy: state bucket $bucket exists"
-    return
-  fi
-  aws s3api create-bucket --bucket "$bucket" \
-    --create-bucket-configuration "LocationConstraint=$AWS_REGION" >/dev/null
-  aws s3api put-public-access-block --bucket "$bucket" --public-access-block-configuration \
-    BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
-  aws s3api put-bucket-versioning --bucket "$bucket" --versioning-configuration Status=Enabled
-  aws s3api put-bucket-encryption --bucket "$bucket" --server-side-encryption-configuration \
-    '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
-  echo "deploy: created state bucket $bucket"
 }
 
 push_images() {
@@ -67,9 +58,6 @@ push_images() {
 }
 
 case "${1:-}" in
-  bootstrap)
-    bootstrap
-    ;;
   apply)
     tag="$(image_tag)"
     tf_init
@@ -90,7 +78,7 @@ case "${1:-}" in
     tf destroy -input=false -auto-approve -var "image_tag=unused"
     ;;
   *)
-    sed -n '3,8p' "$0" >&2
+    sed -n '3,6p' "$0" >&2
     exit 2
     ;;
 esac

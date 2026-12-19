@@ -13,7 +13,7 @@ COMPOSE := GO_VERSION=$(GO_VERSION) NODE_VERSION=$(NODE_VERSION) VERSION=$(VERSI
 
 .PHONY: help setup check doctor fmt fmt-check lint test build dev-backend dev-frontend \
         image up down logs smoke dockerfile-lint pr-size \
-        deploy deploy-plan deploy-bootstrap deploy-destroy terraform-fmt terraform-fmt-check terraform-validate \
+        deploy deploy-plan deploy-bootstrap deploy-bootstrap-plan deploy-destroy terraform-fmt terraform-fmt-check terraform-validate \
         docs-check practices-check standards-check hci-check bundle-budget shell-lint actions-lint \
         backend-fmt backend-fmt-check backend-lint backend-test backend-build backend-deps-check \
         frontend-fmt frontend-fmt-check frontend-typecheck frontend-lint frontend-test frontend-build frontend-deps-check e2e chromium-check
@@ -125,8 +125,11 @@ dockerfile-lint: ## hadolint the Dockerfile, with a local hadolint or the pinned
 
 # --- deployment to ECS (docs/dev/deploy.md; AWS_PROFILE, default isucon2026) ---
 
-deploy-bootstrap: ## Create the S3 bucket for the Terraform state, once per account
-	bash scripts/deploy.sh bootstrap
+deploy-bootstrap-plan: ## Show what make deploy-bootstrap would change
+	bash scripts/bootstrap.sh plan
+
+deploy-bootstrap: ## Create the state bucket and the roles of GitHub Actions with Terraform (asks first)
+	bash scripts/bootstrap.sh apply
 
 deploy: ## Build and push the images of HEAD to ECR, then terraform apply
 	bash scripts/deploy.sh apply
@@ -138,16 +141,19 @@ deploy-destroy: ## Remove everything Terraform made (the state bucket stays)
 	bash scripts/deploy.sh destroy
 
 terraform-fmt: ## terraform fmt in place
-	terraform fmt -recursive deploy/terraform
+	terraform fmt -recursive deploy
 
 terraform-fmt-check: ## Fail if any Terraform file is not terraform fmt-ed
-	terraform fmt -check -recursive deploy/terraform
+	terraform fmt -check -recursive deploy
 
 # Its own data directory, so the S3 backend that make deploy sets up (and its
-# AWS session) is not needed here.
-terraform-validate: ## terraform validate without a backend (fetches the provider the first time)
-	TF_DATA_DIR=.terraform/validate terraform -chdir=deploy/terraform init -backend=false -input=false >/dev/null
-	TF_DATA_DIR=.terraform/validate terraform -chdir=deploy/terraform validate
+# AWS session) is not needed here. -lockfile=readonly: the hashes in
+# .terraform.lock.hcl are what is checked, as in CI and in a deployment.
+terraform-validate: ## terraform validate of deploy/terraform and deploy/bootstrap without a backend (fetches the provider the first time)
+	@for dir in deploy/terraform deploy/bootstrap; do \
+	  TF_DATA_DIR=.terraform/validate terraform -chdir="$$dir" init -backend=false -input=false -lockfile=readonly >/dev/null && \
+	  TF_DATA_DIR=.terraform/validate terraform -chdir="$$dir" validate || exit 1; \
+	done
 
 # --- size of the change ------------------------------------------------------
 
