@@ -1,0 +1,143 @@
+name: Deploy
+
+# A push to main that changes what is deployed is planned, then waits for the
+# reviewers of the `production` environment, then runs the same
+# scripts/deploy.sh a person runs. There is no run for a pull request: the plan
+# reads the Google client secret from Parameter Store, and a pull request could
+# change this file and read it too.
+# What the roles may do, and who may assume them: deploy/bootstrap (docs/dev/deploy.md).
+on:
+  push:
+    branches: [main]
+    paths:
+      - backend/**
+      - frontend/**
+      - deploy/terraform/**
+      - deploy/nginx/**
+      - deploy/cognito/**
+      - Dockerfile
+      - .dockerignore
+      - .tool-versions
+      - scripts/deploy.sh
+      - .github/workflows/deploy.yml
+  workflow_dispatch:
+
+# No job gets a permission it does not name. Each job below names its own.
+permissions: {}
+
+# A deployment is never cancelled halfway: a newer one waits, and an older one
+# that is still waiting for approval is replaced by it.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash # -eo pipefail, so a failure before a pipe is not lost
+
+env:
+  AWS_REGION: ap-northeast-1
+
+jobs:
+  # Reads the account with a role that cannot write anything, and says what a
+  # deployment of this commit would change. It needs no approval, so it runs only
+  # from main, the one place a role that can read the secret is given.
+  plan:
+    name: plan
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # the token that AWS trades for the plan role's credentials
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no step after this one pushes
+      - name: Terraform version from .tool-versions
+        id: tv
+        run: echo "terraform=$(awk '$1 == "terraform" { print $2 }' .tool-versions)" >> "$GITHUB_OUTPUT"
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ steps.tv.outputs.terraform }}
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        id: creds
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-duration-seconds: 1800
+          # This repository is public, and so are its logs. The account ID is not
+          # written in the repository; the logs must not give it away either.
+          mask-aws-account-id: true
+      - name: terraform plan
+        env:
+          # The plan role cannot write the state, so it cannot take the lock either.
+          TF_CLI_ARGS_plan: -lock=false -no-color
+          ACCOUNT_ID: ${{ steps.creds.outputs.aws-account-id }}
+        # The output goes outside the workspace: deploy.sh stops on a tree with changes.
+        # The log is masked by the runner; the summary is not, so the account ID is cut out of it.
+        run: |
+          bash scripts/deploy.sh plan 2>&1 | tee "$RUNNER_TEMP/plan.txt"
+          {
+            echo '### terraform plan'
+            echo '```'
+            tail -n 200 "$RUNNER_TEMP/plan.txt" | sed "s/$ACCOUNT_ID/***/g"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Builds the two images, pushes them and applies, as `make deploy` does.
+  # It starts only after a reviewer of the environment approves it, and only from
+  # main: the environment allows no other branch, and neither does the role.
+  deploy:
+    name: deploy
+    needs: plan
+    if: github.ref == 'refs/heads/main'
+    # Arm, because the task runs on arm64: the images are built here, not emulated.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: ${{ steps.release.outputs.url }}
+    permissions:
+      contents: read
+      id-token: write # the token that AWS trades for the deploy role's credentials
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Terraform version from .tool-versions
+        id: tv
+        run: echo "terraform=$(awk '$1 == "terraform" { print $2 }' .tool-versions)" >> "$GITHUB_OUTPUT"
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ steps.tv.outputs.terraform }}
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-duration-seconds: 3600
+          mask-aws-account-id: true
+      - name: Build, push and apply
+        run: bash scripts/deploy.sh apply
+      - name: Address of the screen
+        id: release
+        run: echo "url=$(terraform -chdir=deploy/terraform output -raw url)" >> "$GITHUB_OUTPUT"
+      # Only /api/v1/health answers without signing in, so scripts/smoke.sh, which
+      # also fetches the screen, does not apply. The version tells the new task is serving.
+      - name: Version check
+        env:
+          URL: ${{ steps.release.outputs.url }}
+        run: |
+          want="$(git rev-parse --short HEAD)"
+          for _ in $(seq 1 30); do
+            got="$(curl -fsS -m 10 "${URL%/}/api/v1/health" | jq -r '.version' || true)"
+            if [ "$got" = "$want" ]; then
+              echo "serving $want"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "the screen serves '$got', not $want" >&2
+          exit 1
