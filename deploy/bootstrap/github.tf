@@ -10,6 +10,13 @@ locals {
   oidc_host = "token.actions.githubusercontent.com"
   repo_slug = "${var.github_owner}/${var.github_repository}"
 
+  # The sub claim of the token. This repository sends the immutable form, which has
+  # the IDs in it (GitHub: Settings of the repository > Actions > OIDC, or
+  # `gh api repos/<owner>/<repo>/actions/oidc/customization/sub`). A name in the
+  # old form, repo:<owner>/<repo>:..., never matches it, and a repository that
+  # takes the name of a deleted one does not match either.
+  sub_prefix = "repo:${var.github_owner}@${var.github_owner_id}/${var.github_repository}@${var.github_repository_id}"
+
   oidc_provider_arn = coalesce(var.existing_oidc_provider_arn, one(aws_iam_openid_connect_provider.github[*].arn))
 
   arn_prefix = "arn:aws"
@@ -78,7 +85,7 @@ data "aws_iam_policy_document" "plan_trust" {
     condition {
       test     = "StringEquals"
       variable = "${local.oidc_host}:sub"
-      values   = ["repo:${local.repo_slug}:ref:refs/heads/${var.deploy_branch}"]
+      values   = ["${local.sub_prefix}:ref:refs/heads/${var.deploy_branch}"]
     }
     condition {
       test     = "StringEquals"
@@ -117,7 +124,7 @@ data "aws_iam_policy_document" "deploy_trust" {
     condition {
       test     = "StringEquals"
       variable = "${local.oidc_host}:sub"
-      values   = ["repo:${local.repo_slug}:environment:${var.github_environment}"]
+      values   = ["${local.sub_prefix}:environment:${var.github_environment}"]
     }
     condition {
       test     = "StringEquals"
