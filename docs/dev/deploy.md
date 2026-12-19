@@ -158,7 +158,7 @@ PR では動かさない。plan が Google のクライアントシークレッ�
      -f approval_policy=all_external_contributors
    ```
 
-デプロイは、`main` に入ったコードがそのまま動く。Settings の Rules で、`main` への直接の push と強制 push を止め、`required (make check)` が緑の PR だけを入れる設定（ruleset）も入れる。
+デプロイは、`main` に入ったコードがそのまま動く。そのため `main` には ruleset（名前 `main`）を置いている。`main` の削除と強制 push を禁じ、PR を通さない直接の push を止め、`required (make check)` が通らない PR を入れさせない。承認者の数は 0 にしてある（所有者は自分の PR を承認できない）。バイパスできる人は置いていない。Settings の Rules で確かめられる。作り直すときは、同じ内容で作る。
 
 ## 権限と、サプライチェーン攻撃への備え
 
