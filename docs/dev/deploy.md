@@ -21,7 +21,7 @@ Terraform の設定は 2 つに分かれている。
 
 | 場所 | 何をつくるか | 誰が実行するか |
 | --- | --- | --- |
-| `deploy/bootstrap/` | state の S3 バケット | 人が、アカウントごとに 1 回（`scripts/bootstrap.sh`） |
+| `deploy/bootstrap/` | state の S3 バケット、GitHub の OIDC プロバイダ、IAM ロール 2 つ | 人が、アカウントごとに 1 回（`scripts/bootstrap.sh`） |
 | `deploy/terraform/` | ECR、ALB、ECS、Cognito など、アプリが動くもの | 人（`scripts/deploy.sh`） |
 
 ## 前提
@@ -74,7 +74,7 @@ unset secret
 
 ## 手順
 
-state を置く S3 のバケットを、アカウントごとに 1 回だけ、Terraform（`deploy/bootstrap/`）でつくる。まず `make deploy-bootstrap-plan` で内容を見て、`make deploy-bootstrap` でつくる。つくる前に Terraform が確認を求める。
+state を置く S3 のバケットと、GitHub Actions が使うロールを、アカウントごとに 1 回だけ、Terraform（`deploy/bootstrap/`）でつくる。上の「Parameter Store に値を入れる」を済ませてから実行する。ロールの権限に、ホストゾーンの ID（Parameter Store の値）を使うため。まず `make deploy-bootstrap-plan` で内容を見て、`make deploy-bootstrap` でつくる。つくる前に Terraform が確認を求める。
 
 ```bash
 make deploy-bootstrap-plan
@@ -82,6 +82,17 @@ make deploy-bootstrap
 ```
 
 バケットの名前は `chord-rambler-tfstate-<アカウント ID>-<リージョン>`。バージョニングと暗号化を有効にし、公開を止め、TLS 以外の接続を拒む。`deploy/bootstrap/` 自身の state も、同じバケットの `bootstrap/terraform.tfstate` に置く。初回だけ手元の state で適用し、バケットができたら中へ移す。旧手順（AWS CLI）でつくったバケットがあれば、つくり直さず取り込む。
+
+バケットのほかに、次をつくる。
+
+- GitHub の OIDC プロバイダ。アカウントにすでにある場合は、`TF_VAR_existing_oidc_provider_arn` にその ARN を渡すと、つくらずに使う。
+- plan 用のロール `chord-rambler-trial-gha-plan`（読み取りだけ）と、デプロイ用のロール `chord-rambler-trial-gha-deploy`。長期のアクセスキーはない。GitHub が出すトークンを、AWS が 1 時間のロールの認証情報に替える。
+
+ロールを引き受けられるのは、このリポジトリ（名前と、変わらない ID の両方）の `main` ブランチで、デプロイ用のワークフロー（`deploy.yml`）が動くときだけ。デプロイ用のロールは、そのうえ GitHub の Environment `production` を通ったジョブだけが引き受けられる。
+
+デプロイ用のロールは、タスクの実行ロールと pre sign-up の Lambda のロールを、つくる・消す・信頼先を変えることができない。そのため、そのアカウントではじめての `make deploy` は、手元の管理者のセッションで行う。
+
+最後に、GitHub に設定するコマンドが出る。設定の手順は、GitHub Actions の節で書く。
 
 コミットした HEAD をデプロイする。作業ツリーに変更があると止まる。イメージのタグは HEAD の短い SHA になる。
 
