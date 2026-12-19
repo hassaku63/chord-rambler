@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Builds with Terraform (deploy/bootstrap) what the remote state stands on: the
-# state bucket (docs/dev/deploy.md). Run by a person, not by CI.
+# Builds with Terraform (deploy/bootstrap) what the remote state and the GitHub
+# deploy stand on: the state bucket, the OIDC provider and the two roles
+# (docs/dev/deploy.md). Run by a person, not by CI.
 # Usage: scripts/bootstrap.sh plan|apply [terraform options]|output
 #   plan    show what apply would change
 #   apply   create or change it; asks first unless -auto-approve is given
-#   output  print what it made
+#   output  print the role ARNs and the bucket
 # The account is the one the AWS CLI is signed in to: set AWS_PROFILE, or have the
 # credentials in the environment. AWS_REGION picks the region.
 #
@@ -94,6 +95,10 @@ case "$cmd" in
     if [ "$mode" = local ]; then
       migrate_to_bucket
     fi
+    echo
+    echo "bootstrap: set these in GitHub (docs/dev/deploy.md):"
+    echo "  gh variable set AWS_PLAN_ROLE_ARN --body '$(tf output -raw plan_role_arn)'"
+    echo "  gh variable set AWS_DEPLOY_ROLE_ARN --env production --body '$(tf output -raw deploy_role_arn)'"
     ;;
   output)
     prepare
