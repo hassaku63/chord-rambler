@@ -1,6 +1,11 @@
 output "url" {
   description = "The address of the screen."
-  value       = "http://${aws_lb.app.dns_name}/"
+  value       = "https://${local.domain}/"
+}
+
+output "google_redirect_uri" {
+  description = "The redirect URI to register on the Google OAuth client."
+  value       = "https://${aws_cognito_user_pool_domain.app.domain}.auth.${var.region}.amazoncognito.com/oauth2/idpresponse"
 }
 
 output "repository_urls" {
