@@ -1,6 +1,7 @@
-# One Fargate task behind a public load balancer on HTTP, in the default VPC.
+# One Fargate task behind a public load balancer on HTTPS, in the default VPC.
 # The task runs both images: web (nginx, the screen) passes /api to api over
-# localhost. There is no authentication and nothing is stored.
+# localhost. Only the owner's Google account gets past the load balancer
+# (auth.tf), and nothing is stored.
 
 locals {
   images = toset(["web", "api"])
@@ -66,11 +67,20 @@ resource "aws_security_group" "alb" {
   vpc_id      = data.aws_vpc.default.id
 }
 
+# Only to redirect to HTTPS.
 resource "aws_vpc_security_group_ingress_rule" "alb_http" {
   security_group_id = aws_security_group.alb.id
   ip_protocol       = "tcp"
   from_port         = 80
   to_port           = 80
+  cidr_ipv4         = var.allowed_cidr
+}
+
+resource "aws_vpc_security_group_ingress_rule" "alb_https" {
+  security_group_id = aws_security_group.alb.id
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
   cidr_ipv4         = var.allowed_cidr
 }
 
@@ -80,6 +90,15 @@ resource "aws_vpc_security_group_egress_rule" "alb_to_task" {
   from_port                    = 8080
   to_port                      = 8080
   referenced_security_group_id = aws_security_group.task.id
+}
+
+# The load balancer exchanges the sign-in code at Cognito's token endpoint.
+resource "aws_vpc_security_group_egress_rule" "alb_https" {
+  security_group_id = aws_security_group.alb.id
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  cidr_ipv4         = "0.0.0.0/0"
 }
 
 resource "aws_security_group" "task" {
@@ -136,8 +155,57 @@ resource "aws_lb_listener" "http" {
   protocol          = "HTTP"
 
   default_action {
+    type = "redirect"
+
+    redirect {
+      protocol    = "HTTPS"
+      port        = "443"
+      status_code = "HTTP_301"
+    }
+  }
+}
+
+# Every request signs in with Cognito first, except the health check below.
+resource "aws_lb_listener" "https" {
+  load_balancer_arn = aws_lb.app.arn
+  port              = 443
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  certificate_arn   = aws_acm_certificate_validation.app.certificate_arn
+
+  default_action {
+    type  = "authenticate-cognito"
+    order = 1
+
+    authenticate_cognito {
+      user_pool_arn              = aws_cognito_user_pool.app.arn
+      user_pool_client_id        = aws_cognito_user_pool_client.alb.id
+      user_pool_domain           = aws_cognito_user_pool_domain.app.domain
+      on_unauthenticated_request = "authenticate"
+    }
+  }
+
+  default_action {
+    type             = "forward"
+    order            = 2
+    target_group_arn = aws_lb_target_group.web.arn
+  }
+}
+
+# The version check after a deploy comes from outside, without signing in.
+resource "aws_lb_listener_rule" "health" {
+  listener_arn = aws_lb_listener.https.arn
+  priority     = 1
+
+  action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.web.arn
+  }
+
+  condition {
+    path_pattern {
+      values = ["/api/v1/health"]
+    }
   }
 }
 
@@ -229,5 +297,5 @@ resource "aws_ecs_service" "app" {
     container_port   = 8080
   }
 
-  depends_on = [aws_lb_listener.http, aws_iam_role_policy_attachment.execution]
+  depends_on = [aws_lb_listener.https, aws_iam_role_policy_attachment.execution]
 }

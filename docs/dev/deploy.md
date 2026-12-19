@@ -1,10 +1,19 @@
 # デプロイ
 
-ECS（Fargate）へ、web と api の 2 つのイメージをデプロイする手順。構成は `deploy/terraform/` にあり、手順の本体は `scripts/deploy.sh` にある。決めた経緯は #282。
+ECS（Fargate）へ、web と api の 2 つのイメージをデプロイする手順。構成は `deploy/terraform/` にあり、手順の本体は `scripts/deploy.sh` にある。決めた経緯は #282、サインインを足した経緯は #305。
 
 ## 構成
 
-ap-northeast-1 の既定の VPC に、タスクを 1 つ置く。タスクの中で web（nginx）が画面を返し、`/api` を同じタスクの api に渡す。公開するのは ALB の HTTP の 80 番だけで、どこからでも入れる。認証はなく、サーバーは何も保存しない。
+ap-northeast-1 の既定の VPC に、タスクを 1 つ置く。タスクの中で web（nginx）が画面を返し、`/api` を同じタスクの api に渡す。サーバーは何も保存しない。
+
+画面のアドレスは、所有者の Route 53 のホストゾーンの頂点（ゾーンの名前そのもの）になる。証明書は ACM で作り、DNS で検証する。
+
+- ALB の HTTPS の 443 番が、Cognito でサインインさせてからタスクに渡す。HTTP の 80 番は HTTPS へリダイレクトするだけになる。
+- Cognito は Google を IdP にする。ユーザープールに、自分で登録する道はない。
+- 通すのは所有者の Google アカウントだけ。はじめてのサインインで、Cognito の pre sign-up の Lambda（`deploy/cognito/pre_sign_up.py`）が Google のアドレスを許可するアドレスと照合する。大文字と小文字は区別しない。
+- `/api/v1/health` だけは、サインインなしで通る。デプロイのあとに、外から版を確かめるため。
+
+ゾーンの ID、許可するアドレス、Google の OAuth クライアントの ID とシークレットは、リポジトリに書かない。所有者が Parameter Store に手で入れ、Terraform がそこから読む。`terraform plan` では、許可するアドレスと、OAuth クライアントの ID とシークレットは `(sensitive value)` と表示される。
 
 リソースはすべて `chord-rambler-trial` という名前で、`Project=chord-rambler-trial` のタグが付く。費用は、ALB と Fargate を合わせて月 30 ドルほどかかる。
 
@@ -12,6 +21,49 @@ ap-northeast-1 の既定の VPC に、タスクを 1 つ置く。タスクの中
 
 - AWS CLI、Docker、Terraform（版は `.tool-versions`）、jq がある。
 - AWS のプロファイルにログインしている。プロファイルは `AWS_PROFILE` で選び、既定は `isucon2026`。
+- Route 53 に、画面のアドレスにするホストゾーンがある。
+- 下の「はじめに 1 回だけすること」を済ませている。
+
+## はじめに 1 回だけすること
+
+### Google の OAuth クライアントを作る
+
+Google Cloud Console で、次を設定する。
+
+1. OAuth 同意画面を「外部」で作る。公開ステータスは「テスト中」のままでよい。ログインだけの範囲（openid と email）はテストユーザー以外も通るので、同意画面ではアカウントを絞れない。絞るのは pre sign-up の Lambda。
+2. 「認証情報」で、種類を「ウェブ アプリケーション」にして OAuth クライアント ID を作る。
+3. 「承認済みのリダイレクト URI」に、次の URI を入れる。`<プレフィックス>` は、ゾーンの名前のドットをハイフンに置き換えたもの（`app.example.com` なら `app-example-com`）。デプロイのあとは、`terraform -chdir=deploy/terraform output -raw google_redirect_uri` でも同じ URI を確かめられる。
+
+   ```text
+   https://<プレフィックス>.auth.ap-northeast-1.amazoncognito.com/oauth2/idpresponse
+   ```
+
+4. 出てきたクライアント ID とクライアント シークレットを、次の手順で Parameter Store に入れる。
+
+### Parameter Store に値を入れる
+
+4 つの値を、`/chord-rambler-trial/` の下に入れる。
+
+| 名前 | 種類 | 値 |
+| --- | --- | --- |
+| `/chord-rambler-trial/hosted-zone-id` | String | ホストゾーンの ID |
+| `/chord-rambler-trial/owner-email` | String | 通す Google アカウントのアドレス |
+| `/chord-rambler-trial/google-client-id` | String | OAuth クライアント ID |
+| `/chord-rambler-trial/google-client-secret` | SecureString | OAuth クライアント シークレット |
+
+`<...>` を自分の値に置き換えて実行する。シークレットはシェルの履歴に残らないように、`read -rs` で読んでから渡す。
+
+```bash
+export AWS_PROFILE=isucon2026 AWS_REGION=ap-northeast-1
+aws ssm put-parameter --name /chord-rambler-trial/hosted-zone-id --type String --value '<ホストゾーンの ID>'
+aws ssm put-parameter --name /chord-rambler-trial/owner-email --type String --value '<Google のアドレス>'
+aws ssm put-parameter --name /chord-rambler-trial/google-client-id --type String --value '<クライアント ID>'
+read -rs secret
+aws ssm put-parameter --name /chord-rambler-trial/google-client-secret --type SecureString --value "$secret"
+unset secret
+```
+
+値を書き換えるときは `--overwrite` を付ける。書き換えた値は、次の `make deploy` で反映される。
 
 ## 手順
 
@@ -27,13 +79,29 @@ make deploy-bootstrap
 make deploy
 ```
 
-最後に画面の URL が出る。動いているかは、その URL と SHA を渡して `scripts/smoke.sh` で確かめる。
+最後に画面の URL（`https://<ゾーンの名前>/`）が出る。ブラウザで開くと、Google のサインインに進む。
+
+外から確かめられるのは `/api/v1/health` だけになる。返る `version` が HEAD の短い SHA と同じかを見る。
 
 ```bash
-bash scripts/smoke.sh http://<ALB の DNS 名> "$(git rev-parse --short HEAD)"
+curl -s https://<ゾーンの名前>/api/v1/health
 ```
 
-何が変わるかを先に見るときは `make deploy-plan`、すべて消すときは `make deploy-destroy` を使う。`make deploy-destroy` は state のバケットを消さない。
+`scripts/smoke.sh` は、画面と API にサインインなしで要求を送るので、デプロイした先には使えない。`make up` で立てた手元のスタックと CI で使う。
+
+何が変わるかを先に見るときは `make deploy-plan`、すべて消すときは `make deploy-destroy` を使う。`make deploy-destroy` は state のバケットと Parameter Store の値を消さない。
+
+## 通すアカウントを変える
+
+pre sign-up の Lambda が動くのは、そのアカウントがはじめてサインインしたときだけ。一度通ったアカウントはユーザープールに残り、そのあとは照合されない。通すアカウントを変えるときは、`/chord-rambler-trial/owner-email` を書き換えて `make deploy` を実行し、前のアカウントの利用者をユーザープールから消す。消す利用者は、次のようにユーザー名とアドレスを並べて一覧すれば見分けられる。
+
+```bash
+pool="$(aws cognito-idp list-user-pools --max-results 60 \
+  --query "UserPools[?Name=='chord-rambler-trial'].Id" --output text)"
+aws cognito-idp list-users --user-pool-id "$pool" \
+  --query 'Users[].[Username, Attributes[?Name==`email`].Value | [0]]' --output text
+aws cognito-idp admin-delete-user --user-pool-id "$pool" --username '<消すユーザー名>'
+```
 
 ## state とアカウント ID
 
@@ -41,5 +109,5 @@ state は S3 に置き、ロックも S3 で取る（`use_lockfile`）。バケ�
 
 ## 知っておくこと
 
-- 認証も流量の制限もない。重いリクエスト（256 スロットの `slot-candidates` は 1 回で 130 MB ほど割り当てる）を集中して送られると、タスクがメモリ不足で落ちて再起動する。その間は画面が使えない。
+- 流量の制限はない。重いリクエスト（256 スロットの `slot-candidates` は 1 回で 130 MB ほど割り当てる）を集中して送られると、タスクがメモリ不足で落ちて再起動する。その間は画面が使えない。ただし、重いリクエストを送れるのは、サインインした所有者だけになった。
 - ECS をはじめて使うアカウントでは、ECS が自分のロール（`AWSServiceRoleForECS`）を作ってすぐに、サービスの作成が `Unable to assume the service linked role` で失敗することがある。もう一度 `make deploy` を実行すれば通る。

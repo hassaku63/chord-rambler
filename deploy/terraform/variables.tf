@@ -16,7 +16,7 @@ variable "image_tag" {
 }
 
 variable "allowed_cidr" {
-  description = "The addresses that may reach the load balancer on HTTP."
+  description = "The addresses that may reach the load balancer (HTTPS, and HTTP to redirect)."
   type        = string
   default     = "0.0.0.0/0"
 }
