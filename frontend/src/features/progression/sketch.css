@@ -625,6 +625,19 @@
   letter-spacing: 0.05em;
 }
 
+/* A member held from the chord before (#348): an underline, a shape and not a colour. */
+.sk-members .sk-held {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+.sk-held-key {
+  margin-left: 0.75rem;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+}
+
 .sk-sentences {
   margin: 0.25rem 0;
   padding-left: 1.1rem;

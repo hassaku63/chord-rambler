@@ -174,6 +174,33 @@ test('a chosen chord is put in place, and the sketch copies and comes back after
   await expect(startHint(page)).toBeHidden();
 });
 
+test('the panel marks the notes held from the chord before', async ({ page }) => {
+  await openSketches(page);
+  await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
+  await page.getByRole('button', { name: '■ 止める' }).click();
+  const panel = page.getByRole('region', { name: 'しくみ' });
+  const held = panel.locator('.sk-held');
+
+  // F after Am: A and C sound in both (#348).
+  await tiles(page).nth(3).click();
+  await expect(panel).toContainText('構成音');
+  await expect(held).toHaveText(['A（前と同じ）', 'C（前と同じ）']);
+  await expect(panel.getByText('下線は前と同じ')).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+
+  // The first chord has none before it.
+  await tiles(page).first().click();
+  await expect(panel).toContainText('構成音 C E G');
+  await expect(held).toHaveCount(0);
+  await expect(panel.getByText('下線は前と同じ')).toBeHidden();
+
+  // A pad heard to add follows the last chord: Dm after F holds F and A.
+  await page.keyboard.press('Escape');
+  const pads = await palette(page);
+  await pads.getByRole('button', { name: /^Dm ii .*を聴く$/ }).click();
+  await expect(held).toHaveText(['F（前と同じ）', 'A（前と同じ）']);
+});
+
 test('on a narrow screen the chord row stays at the top as a strip while the palette scrolls', async ({
   page,
 }) => {
