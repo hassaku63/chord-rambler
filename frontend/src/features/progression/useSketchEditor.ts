@@ -198,6 +198,8 @@ export function useSketchEditor(
     ),
     take,
     select,
+    /** Takes the chosen chord out, as Delete does (#330). */
+    remove: () => command({ kind: 'remove' }),
     hear: (chord: PadChord) => {
       tryChord(chord.chord.name);
       setHeard({ chord, in: progression });

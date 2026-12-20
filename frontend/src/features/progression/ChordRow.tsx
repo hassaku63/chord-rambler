@@ -67,6 +67,7 @@ type TileProps = {
   /** Whether a chord follows, so that the resolution toward it can show. */
   followed: boolean;
   onSelect: (index: number) => void;
+  onRemove: (index: number) => void;
 };
 
 /** The words a tile shows, from the chord's reading; none while it is not read. */
@@ -86,7 +87,8 @@ function wordsOf(reading: ChordSlot | null, followed: boolean) {
   };
 }
 
-function Tile({ slot, index, reading, selected, sounding, followed, onSelect }: TileProps) {
+function Tile(props: TileProps) {
+  const { slot, index, reading, selected, sounding, followed, onSelect, onRemove } = props;
   const { fn, work, roman, kind, cadence, resolution } = wordsOf(reading, followed);
   const name = slot.chord ?? (slot.content === 'none' ? '休み' : '空き');
   return (
@@ -108,6 +110,18 @@ function Tile({ slot, index, reading, selected, sounding, followed, onSelect }: 
         </span>
         {kind !== null && <span className="sk-tile-kind">{kind}</span>}
       </button>
+      {selected && (
+        // Outside the tile's button, so that taking the chord out is its own target (#330).
+        <button
+          type="button"
+          className="sk-tile-remove"
+          aria-label={`${index + 1} 番目の ${name} を消す`}
+          title="消す"
+          onClick={() => onRemove(index)}
+        >
+          ×
+        </button>
+      )}
       {resolution !== null && (
         <span className={`sk-res sk-res-${reading?.resolution.resolution ?? ''}`}>
           {resolution}
@@ -124,6 +138,8 @@ type RowProps = {
   selected: number | null;
   sounding: number | null;
   onSelect: (index: number) => void;
+  /** Takes out the chord at the index; only the chosen tile offers it. */
+  onRemove: (index: number) => void;
 };
 
 /**
@@ -131,7 +147,7 @@ type RowProps = {
  * its Roman numeral and the work of its function; the reading's resolution
  * shows after the chord that moves, and its cadence under the chord it ends on.
  */
-export function ChordRow({ slots, reading, selected, sounding, onSelect }: RowProps) {
+export function ChordRow({ slots, reading, selected, sounding, onSelect, onRemove }: RowProps) {
   const read = reading.state === 'read' ? reading.reading.slots : [];
   const rows: number[][] = [];
   slots.forEach((_, i) => {
@@ -154,6 +170,7 @@ export function ChordRow({ slots, reading, selected, sounding, onSelect }: RowPr
               sounding={sounding === i}
               followed={i < slots.length - 1}
               onSelect={onSelect}
+              onRemove={onRemove}
             />
           ))}
         </ol>
