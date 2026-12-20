@@ -74,7 +74,7 @@ function duplicated(book: Sketchbook, id: string, at: number): Sketchbook {
   const copy: Sketch = {
     ...source,
     id,
-    name: `スケッチ ${book.next}（${source.name} から）`,
+    name: `スケッチ ${book.next}`,
     updatedAt: at,
   };
   return { sketches: [copy, ...book.sketches], active: copy.id, next: book.next + 1 };
