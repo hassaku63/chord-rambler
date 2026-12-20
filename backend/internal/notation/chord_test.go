@@ -156,6 +156,20 @@ func TestChordAliases(t *testing.T) {
 		{"D/F♯♯", "D/F𝄪"},
 		{"Bbbm", "B𝄫m"},
 		{"C/Bb", "C/B♭"},
+		// The shorthands of #351 are read and written in the display form.
+		// 13 leaves out the eleventh (#351, B1).
+		{"C9", "C7(9)"},
+		{"Cmaj9", "Cmaj7(9)"},
+		{"CM9", "Cmaj7(9)"},
+		{"CΔ9", "Cmaj7(9)"},
+		{"Cm9", "Cm7(9)"},
+		{"Cmin9", "Cm7(9)"},
+		{"Cm11", "Cm7(9,11)"},
+		{"Cmin11", "Cm7(9,11)"},
+		{"C13", "C7(9,13)"},
+		{"F♯m9", "F♯m7(9)"},
+		{"Bb13", "B♭7(9,13)"},
+		{"Dm9/C", "Dm7(9)/C"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.in, func(t *testing.T) {
@@ -196,10 +210,15 @@ func TestParseChordRejects(t *testing.T) {
 		{"C6/9/E", notation.ErrNoName, "/9/E"},
 		{"Cm6(9)", notation.ErrNoTensions, "(9)"},
 		{"C(add9)", notation.ErrNoTensions, "(add9)"},
-		// 9 chords are written C7(9) (decision B1); C9 is not an alias.
-		{"C9", notation.ErrChordKind, "9"},
-		{"Cmaj9", notation.ErrChordKind, "maj9"},
-		{"Cm9", notation.ErrChordKind, "m9"},
+		// The shorthands are 9, maj9, m9, m11 and 13 only, and take no
+		// tensions in parentheses (#351).
+		{"C11", notation.ErrChordKind, "11"},
+		{"Cmaj11", notation.ErrChordKind, "maj11"},
+		{"Cm13", notation.ErrChordKind, "m13"},
+		{"Cmaj13", notation.ErrChordKind, "maj13"},
+		{"C9(13)", notation.ErrNoTensions, "(13)"},
+		{"Cm9(11)", notation.ErrNoTensions, "(11)"},
+		{"C13(♯11)", notation.ErrNoTensions, "(♯11)"},
 		{"C###", notation.ErrAccidental, "###"},
 		{"C♯♯♯m", notation.ErrAccidental, "♯♯♯m"},
 		{"C7(9", notation.ErrUnclosedParen, "(9"},

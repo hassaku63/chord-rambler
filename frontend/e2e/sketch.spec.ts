@@ -205,6 +205,30 @@ test('the panel marks the notes held from the chord before', async ({ page }) =>
   await expect(held).toHaveText(['F（前と同じ）', 'A（前と同じ）']);
 });
 
+test('a chord name written without parentheses is read as its tensions', async ({ page }) => {
+  await openSketches(page);
+  await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
+  await page.getByRole('button', { name: '■ 止める' }).click();
+  const field = page.getByRole('textbox', { name: 'コード名で入れる' });
+  // The tile keeps the name as written, as for CM7; the engine reads Dm9 as
+  // ii7(9), and G13 without the eleventh as V7(9,13) (#351).
+  await field.fill('Dm9');
+  await field.press('Enter');
+  await expect(tiles(page)).toHaveCount(5);
+  await expect(tiles(page).last().locator('.sk-tile-name')).toHaveText('Dm9');
+  await expect(tiles(page).last().locator('.sk-tile-roman')).toHaveText('ii7(9)');
+  await field.fill('G13');
+  await field.press('Enter');
+  await expect(tiles(page)).toHaveCount(6);
+  await expect(tiles(page).last().locator('.sk-tile-roman')).toHaveText('V7(9,13)');
+  // G13 has no C, its eleventh.
+  await tiles(page).last().click();
+  const members = page.getByRole('region', { name: 'しくみ' }).locator('.sk-members > span');
+  await expect
+    .poll(async () => (await members.textContent())?.replaceAll('（前と同じ）', ''))
+    .toBe('G B D F A E');
+});
+
 test('on a narrow screen the chord row stays at the top as a strip while the palette scrolls', async ({
   page,
 }) => {
