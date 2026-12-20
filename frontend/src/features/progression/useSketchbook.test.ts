@@ -42,7 +42,10 @@ describe('sketchReducer', () => {
       at: 3,
     });
     expect(book.sketches.map((s) => s.progression.slots[0]?.chord)).toEqual(['F', 'C']);
-    expect(book.sketches[0]?.name).toBe('スケッチ 2（スケッチ 1 から）');
+    expect(book.sketches[0]?.name).toBe('スケッチ 2');
+    // A copy of a copy takes the next number, and its name does not grow (#325).
+    book = sketchReducer(book, { type: 'duplicate', id: 'c', at: 4 });
+    expect(book.sketches[0]?.name).toBe('スケッチ 3');
   });
 
   it('brings a removed sketch back to its place', () => {
