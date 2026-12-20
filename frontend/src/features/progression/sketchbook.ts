@@ -9,7 +9,7 @@ import { KEYS, parseProgression } from './useProgression';
  */
 export type Sketch = {
   id: string;
-  /** Shown in the list; numbered in the order sketches were made. */
+  /** Shown in the list; numbered in the order sketches were made, until the user renames it. */
   name: string;
   progression: Progression;
   tempo: number;
@@ -37,7 +37,8 @@ export type SketchAction =
   | { type: 'remove'; id: string }
   | { type: 'restore'; sketch: Sketch; index: number; active: string | null }
   | { type: 'edit'; progression: Progression; at: number }
-  | { type: 'tempo'; tempo: number };
+  | { type: 'tempo'; tempo: number }
+  | { type: 'rename'; name: string };
 
 function slotsOf(chords: string[]): Slot[] {
   return chords.map((chord) => ({ chord, beats: CHORD_BEATS }));
@@ -92,6 +93,12 @@ function restored(
   return { ...book, sketches, active: action.active };
 }
 
+/** The open sketch under the name, trimmed; a name that is empty once trimmed changes nothing. */
+function renamed(book: Sketchbook, name: string): Sketchbook {
+  const trimmed = name.trim();
+  return trimmed === '' ? book : changeActive(book, (s) => ({ ...s, name: trimmed }));
+}
+
 function isTempo(tempo: number): boolean {
   return Number.isInteger(tempo) && tempo >= MIN_TEMPO && tempo <= MAX_TEMPO;
 }
@@ -125,6 +132,8 @@ export function sketchReducer(book: Sketchbook, action: SketchAction): Sketchboo
       return isTempo(action.tempo)
         ? changeActive(book, (s) => ({ ...s, tempo: action.tempo }))
         : book;
+    case 'rename':
+      return renamed(book, action.name);
   }
 }
 

@@ -87,6 +87,26 @@ test('a chosen chord is put in place, and the sketch copies and comes back after
   await page.reload();
   await expect(list.getByRole('listitem')).toHaveCount(2);
   await expect(tiles(page).nth(2)).toContainText('Em');
+
+  // The heading renames the sketch: Enter keeps the name, Esc drops it (#326).
+  await page.getByRole('button', { name: 'スケッチ 2（名前を変える）' }).click();
+  const field = page.getByRole('textbox', { name: 'スケッチの名前' });
+  await expect(field).toBeFocused();
+  expect(await violations(page)).toEqual([]);
+  await field.fill('サビの案');
+  await field.press('Enter');
+  const renamed = page.getByRole('button', { name: 'サビの案（名前を変える）' });
+  await expect(renamed).toBeFocused();
+  await expect(list.getByRole('listitem').first()).toContainText('サビの案');
+  await renamed.click();
+  // Enter that ends a Japanese conversion keeps the field open.
+  await field.dispatchEvent('keydown', { key: 'Enter', isComposing: true });
+  await expect(field).toBeFocused();
+  await field.fill('別の名前');
+  await field.press('Escape');
+  await expect(renamed).toBeFocused();
+  await page.reload();
+  await expect(list.getByRole('listitem').first()).toContainText('サビの案');
   // Only a sketch just started from a pattern or the dice shows the way to change a chord.
   await expect(startHint(page)).toBeHidden();
   await page.getByRole('button', { name: '＋ 新しいスケッチ' }).click();

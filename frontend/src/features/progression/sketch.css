@@ -228,6 +228,29 @@
   font-size: 1.1rem;
 }
 
+/* The name is a button that looks like a heading; the underline says it can be pressed. */
+.sk-screen .sk-title-edit {
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted var(--color-ink-muted);
+  text-underline-offset: 0.25em;
+}
+
+.sk-screen .sk-title-edit:hover,
+.sk-screen .sk-title-edit:focus-visible {
+  text-decoration-style: solid;
+}
+
+.sk-title-field {
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+
 .sk-spacer {
   flex: 1;
 }

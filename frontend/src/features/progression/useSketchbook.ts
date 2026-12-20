@@ -71,6 +71,8 @@ export type SketchbookState = {
   removed: Removed | null;
   restore: () => void;
   setTempo: (tempo: number) => void;
+  /** Names the open sketch; an empty name changes nothing. Not undone, like the tempo. */
+  rename: (name: string) => void;
   setKey: (key: string) => void;
   /** Adds a chord of one bar after the last. */
   add: (chord: string) => void;
@@ -161,6 +163,7 @@ export function useSketchbook(initial: () => Sketchbook = loadSketchbook): Sketc
       }
     }, [act, removed]),
     setTempo: useCallback((tempo: number) => act({ type: 'tempo', tempo }), [act]),
+    rename: useCallback((name: string) => act({ type: 'rename', name }), [act]),
     setKey: useCallback(
       (key: string) => {
         if (KEYS.some((k) => k === key)) {

@@ -48,6 +48,17 @@ describe('sketchReducer', () => {
     expect(book.sketches[0]?.name).toBe('スケッチ 3');
   });
 
+  it('renames the open sketch, trimmed, and keeps the name when the new one is empty', () => {
+    let book = sketchReducer(EMPTY_BOOK, { type: 'create', id: 'a', key: 'C', chords: [], at: 1 });
+    book = sketchReducer(book, { type: 'create', id: 'b', key: 'C', chords: [], at: 2 });
+    book = sketchReducer(book, { type: 'rename', name: '  サビの案  ' });
+    expect(book.sketches.map((s) => s.name)).toEqual(['サビの案', 'スケッチ 1']);
+    expect(sketchReducer(book, { type: 'rename', name: '   ' })).toBe(book);
+    expect(
+      sketchReducer({ ...book, active: null }, { type: 'rename', name: 'x' }).sketches,
+    ).toEqual(book.sketches);
+  });
+
   it('brings a removed sketch back to its place', () => {
     let book = sketchReducer(EMPTY_BOOK, { type: 'create', id: 'a', key: 'C', chords: [], at: 1 });
     book = sketchReducer(book, { type: 'create', id: 'b', key: 'C', chords: [], at: 2 });
