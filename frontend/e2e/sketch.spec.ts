@@ -38,6 +38,10 @@ const addBox = (page: Page, at: number) =>
     .getByRole('group', { name: 'コードの並び' })
     .getByRole('button', { name: `${at} 番目に足す` });
 
+/** The way of the keys, shown while a tile is chosen to an input that can hover (#343). */
+const keysHint = (page: Page) =>
+  page.getByText('Esc で＋を選ぶと、末尾に足すに戻ります。Delete で消します。');
+
 const startHint = (page: Page) =>
   page.getByText('タイルを押して選ぶと、パレットでそのコードを替えられます。');
 
@@ -249,12 +253,11 @@ test.describe('on a touch screen', () => {
     await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).tap();
     await page.getByRole('button', { name: '■ 止める' }).tap();
     await expect(tiles(page)).toHaveCount(4);
-    const keys = page.getByText('Esc で＋を選ぶと、末尾に足すに戻ります。Delete で消します。');
 
     // A chosen tile: the panel says no word of Esc or Delete (#343).
     await tiles(page).nth(2).tap();
     await expect(page.getByRole('heading', { name: '3 番目の Am を替える' })).toBeVisible();
-    await expect(keys).toBeHidden();
+    await expect(keysHint(page)).toBeHidden();
 
     // A double tap hears the pad and then takes it, once.
     await addBox(page, 5).tap();
@@ -264,6 +267,13 @@ test.describe('on a touch screen', () => {
     const box = await pad.boundingBox();
     const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
     const y = (box?.y ?? 0) + (box?.height ?? 0) / 2;
+    // One tap only hears it: the panel explains Dm and the sketch keeps four chords.
+    await page.touchscreen.tap(x, y);
+    await expect(page.getByRole('region', { name: 'しくみ' })).toContainText(
+      'Dm（5 番目に足すなら）',
+    );
+    await expect(tiles(page)).toHaveCount(4);
+    await page.waitForTimeout(600);
     await page.touchscreen.tap(x, y);
     await page.touchscreen.tap(x, y);
     await expect(tiles(page)).toHaveCount(5);
@@ -277,9 +287,7 @@ test('with a mouse the way of the keys shows while a tile is chosen', async ({ p
   await openSketches(page);
   await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
   await tiles(page).nth(2).click();
-  await expect(
-    page.getByText('Esc で＋を選ぶと、末尾に足すに戻ります。Delete で消します。'),
-  ).toBeVisible();
+  await expect(keysHint(page)).toBeVisible();
 });
 
 for (const width of [360, 768, 1280]) {
