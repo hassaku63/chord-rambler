@@ -17,6 +17,7 @@ import { useScrolledPast } from './useScrolledPast';
 import type { SketchbookState } from './useSketchbook';
 import { useSketchbook } from './useSketchbook';
 import { useSketchEditor } from './useSketchEditor';
+import { useTypedChord } from './useTypedChord';
 import { useVariations } from './useVariations';
 import { Variations } from './Variations';
 import './sketch.css';
@@ -42,6 +43,7 @@ function SketchEditor({ sketch, book, playback, reading, started }: EditorProps)
   // A sketch just opened takes the focus, so that the keys of the editing area work at once.
   useEffect(() => area.current?.focus(), []);
   const variations = useVariations(progression.key, editor.chosen);
+  const typed = useTypedChord(progression.key, editor.take);
   const { index } = editor;
   // The way to change a chord shows until a tile is chosen or the sketch changes, and stays gone.
   const [first] = useState(progression);
@@ -101,7 +103,9 @@ function SketchEditor({ sketch, book, playback, reading, started }: EditorProps)
           trying={playback.trying}
           onTry={editor.hear}
           onTake={(chord) => editor.take(chord.chord.name)}
-          onTyped={editor.take}
+          onTyped={typed.submit}
+          typedNote={typed.note}
+          onTypedEdit={typed.clear}
         />
         <div className="sk-side">
           <ChordDetail subject={editor.subject} />
