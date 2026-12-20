@@ -5,6 +5,8 @@ export type SketchMenuItem = {
   onSelect: () => void;
   /** Shown but not done; it keeps its place so that the menu does not move. */
   disabled?: boolean;
+  /** Set a little apart from the items before it (an action that throws away). */
+  apart?: boolean;
 };
 
 /**
@@ -45,6 +47,7 @@ export function SketchMenu({ items }: { items: SketchMenuItem[] }) {
               ref={itemRef(index)}
               role="menuitem"
               tabIndex={-1}
+              className={item.apart === true ? 'sk-menu-apart' : undefined}
               aria-disabled={item.disabled === true ? 'true' : undefined}
               onClick={() => {
                 if (item.disabled !== true) {

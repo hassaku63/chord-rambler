@@ -5,8 +5,8 @@ import { useEffect, useId, useRef, useState } from 'react';
  * The keys and focus of a menu button, after the WAI-ARIA Authoring Practices
  * Menu Button pattern (#361). Pressing the button, Enter, Space or ↓ opens the
  * menu on its first item, ↑ on its last. In the menu ↑ ↓ move round the items,
- * Home and End go to the ends, Esc closes it back to the button, and Tab or a
- * press outside closes it where the focus goes.
+ * Home and End go to the ends, Esc closes it back to the button, Tab closes it
+ * and goes on from the button, and a press outside closes it.
  */
 export function useMenuButton(count: number) {
   const [open, setOpen] = useState(false);
@@ -67,7 +67,9 @@ export function useMenuButton(count: number) {
       e.preventDefault();
       close(true);
     } else if (e.key === 'Tab') {
-      close(false);
+      // The focus leaves from the button, so that Tab goes on from there in
+      // every browser, not from the item that is about to go.
+      close(true);
     }
   };
 

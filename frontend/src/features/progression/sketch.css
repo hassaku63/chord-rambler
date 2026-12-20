@@ -266,6 +266,8 @@
 /* The sketch's less frequent actions: one quiet button, a list that drops below it (#361). */
 .sk-menu {
   position: relative;
+  /* At the end of its line even when the bar wraps, so that the list opens on the screen. */
+  margin-inline-start: auto;
 }
 
 .sk-screen .sk-menu-button {
@@ -319,14 +321,15 @@
   background: none;
 }
 
-/* Copying sits apart from throwing the sketch away. */
-.sk-screen .sk-menu-list button:last-child {
+/* An action that throws away sits a little apart from the others. */
+.sk-screen .sk-menu-list .sk-menu-apart {
   margin-top: 0.35rem;
 }
 
 /*
  * The note has a line of its own under the menu, kept even while it is empty, so
- * that nothing moves when it speaks, at any width (#361).
+ * that saying it was copied moves nothing (#361). The field shown when it could
+ * not copy does push the chords down.
  */
 .sk-copy-note {
   order: 1;

@@ -69,7 +69,19 @@ describe('useCopyText', () => {
     expect(result.current.note).toEqual({ state: 'idle' });
   });
 
-  it('does nothing when the answer comes after the screen is gone', async () => {
+  it('does not bring the note back when the text changes back', async () => {
+    const write = vi.fn<WriteText>(() => Promise.resolve());
+    const { result, rerender } = copied(write);
+    await act(async () => {
+      result.current.copy();
+      await Promise.resolve();
+    });
+    rerender({ value: '| C | G |' });
+    rerender({ value: '| C |' });
+    expect(result.current.note).toEqual({ state: 'idle' });
+  });
+
+  it('says nothing of an answer that comes after the text changed', async () => {
     let finish: () => void = () => undefined;
     const write = vi.fn<WriteText>(
       () =>
@@ -77,13 +89,28 @@ describe('useCopyText', () => {
           finish = resolve;
         }),
     );
-    const { result, unmount } = copied(write);
+    const { result, rerender } = copied(write);
     act(() => result.current.copy());
-    unmount();
+    rerender({ value: '| C | G |' });
     await act(async () => {
       finish();
       await Promise.resolve();
     });
-    expect(write).toHaveBeenCalledTimes(1);
+    expect(result.current.note).toEqual({ state: 'idle' });
+  });
+
+  it('empties the note while it copies again, so that it says so again', async () => {
+    const write = vi.fn<WriteText>(() => Promise.resolve());
+    const { result } = copied(write);
+    await act(async () => {
+      result.current.copy();
+      await Promise.resolve();
+    });
+    act(() => result.current.copy());
+    expect(result.current.note).toEqual({ state: 'idle' });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(result.current.note).toEqual({ state: 'copied' });
   });
 });

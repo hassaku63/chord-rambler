@@ -86,6 +86,13 @@ test('the menu copies the progression as text, and shows it to copy by hand when
   await page.keyboard.press('Escape');
   await expect(page.getByRole('menu')).toBeHidden();
   await expect(menuButton).toBeFocused();
+  // Enter and Space open it on the first item too.
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitem', { name: '複製する' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('menuitem', { name: '複製する' })).toBeFocused();
+  await page.keyboard.press('Escape');
 
   await menuButton.click();
   await page.getByRole('menuitem', { name: 'コード進行をコピー' }).click();
@@ -131,4 +138,16 @@ test('a sketch with no chords cannot copy its progression', async ({ page }) => 
   await page.keyboard.press('Enter');
   await expect(copy).toBeVisible();
   await expect(page.locator('.sk-bar [role="status"]')).toBeEmpty();
+});
+
+test('the menu throws the sketch away as the button did, and it comes back', async ({ page }) => {
+  await seedSketch(page);
+  await openSketches(page);
+  await page.getByRole('button', { name: 'スケッチの操作' }).click();
+  await page.getByRole('menuitem', { name: '消す' }).click();
+  await expect(page.getByText('夜の散歩 を消しました。')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'まっさらから始める' })).toBeVisible();
+  await page.getByRole('button', { name: '取り消す' }).click();
+  await expect(page.getByRole('button', { name: '夜の散歩（名前を変える）' })).toBeVisible();
+  await expect(tiles(page)).toHaveCount(9);
 });

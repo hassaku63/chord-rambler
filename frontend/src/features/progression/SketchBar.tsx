@@ -100,7 +100,7 @@ function Title({ name, onRename }: { name: string; onRename: (name: string) => v
   );
 }
 
-/** What came of copying the progression, beside the menu. */
+/** What came of copying the progression, on the line under the menu. */
 function copySentence(state: 'idle' | 'copied' | 'failed') {
   if (state === 'copied') {
     return 'コピーしました';
@@ -141,16 +141,17 @@ export function SketchBar({ sketch, book, playback, reading }: SketchBarProps) {
           items={[
             { label: '複製する', onSelect: book.duplicate },
             { label: 'コード進行をコピー', onSelect: copied.copy, disabled: empty },
-            { label: '消す', onSelect: () => book.remove(sketch.id) },
+            { label: '消す', onSelect: () => book.remove(sketch.id), apart: true },
           ]}
         />
-        <p className="sk-copy-note" role="status">
+        <p className="sk-copy-note" id="sk-copy-note" role="status">
           {copySentence(copied.note.state)}
         </p>
         {copied.note.state === 'failed' && (
           <textarea
             className="sk-copy-text"
             aria-label="コピーするコード進行"
+            aria-describedby="sk-copy-note"
             readOnly
             autoFocus
             rows={text.split('\n').length}

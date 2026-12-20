@@ -59,6 +59,8 @@ describe('SketchMenu', () => {
     fireEvent.click(button);
     fireEvent.keyDown(item('複製する'), { key: 'Tab' });
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    // Tab goes on from the button, not from the item that went.
+    expect(button).toHaveFocus();
     fireEvent.click(button);
     fireEvent.pointerDown(document.body);
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
