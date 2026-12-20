@@ -61,6 +61,53 @@ export function stepped(index: number | null, count: number, step: -1 | 1): numb
   return to === count ? null : to;
 }
 
+/**
+ * The notes of the chord at the place, as the reading spells them; null for
+ * no place, a rest or a blank, or while the sketch is not read.
+ */
+export function membersAt(at: number, reading: ReadingState): string[] | null {
+  const slot = reading.state === 'read' ? reading.reading.slots[at] : undefined;
+  return slot?.content === 'chord' ? slot.members.notes : null;
+}
+
+const LETTERS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const ALTERS: Record<string, number> = { '♯': 1, '♭': -1, '𝄪': 2, '𝄫': -2 };
+
+/**
+ * The pitch class of a spelled note as the reading writes it (C♯ and D♭ are
+ * 1; docs/architecture/theory-conventions.md, 6); null for a name it does not
+ * write.
+ */
+export function pitchClassOf(note: string): number | null {
+  // Array.from splits by code point: 𝄪 and 𝄫 lie outside the basic plane.
+  const [letter, ...alters] = Array.from(note);
+  let pc = letter === undefined ? undefined : LETTERS[letter];
+  for (const alter of alters) {
+    const step = ALTERS[alter];
+    if (pc === undefined || step === undefined) {
+      return null;
+    }
+    pc += step;
+  }
+  return pc === undefined ? null : (pc + 12) % 12;
+}
+
+/**
+ * The notes held from the chord before: those of a pitch class the chord
+ * before sounds too, as the engine counts its common tones (C♯ after D♭ is
+ * held; #348). None when there is no chord before.
+ */
+export function heldFrom(members: string[], before: string[] | null): string[] {
+  if (before === null) {
+    return [];
+  }
+  const sounding = new Set(before.map(pitchClassOf));
+  return members.filter((note) => {
+    const pc = pitchClassOf(note);
+    return pc !== null && sounding.has(pc);
+  });
+}
+
 /** What the panel explains: the chord last heard on the palette, else the chord chosen. */
 export function detailOf(
   heard: PadChord | null,
@@ -74,9 +121,12 @@ export function detailOf(
       index === null
         ? `${progression.slots.length + 1} 番目に足すなら`
         : `${index + 1} 番目に替えるなら`;
+    // Added, it follows the last chord; put in place, the chord before the one chosen.
+    const before = membersAt(index === null ? progression.slots.length - 1 : index - 1, reading);
     return {
       title: `${heard.chord.name}（${would}）`,
       members: heard.members.notes,
+      held: heldFrom(heard.members.notes, before),
       sentences: heard.explanation.mechanism,
       rows: [],
     };
@@ -91,9 +141,11 @@ export function detailOf(
     inPlace.state === 'given'
       ? inPlace.groups.flatMap((g) => g.candidates).find((c) => c.chord.name === name)
       : undefined;
+  const members = slot?.content === 'chord' ? slot.members.notes : [];
   return {
     title: `${name}（${index + 1} 番目）`,
-    members: slot?.content === 'chord' ? slot.members.notes : [],
+    members,
+    held: heldFrom(members, membersAt(index - 1, reading)),
     sentences: same?.explanation.mechanism ?? null,
     rows: slot === undefined ? [] : labelRows(slot).filter((r) => r.term !== '構成音'),
   };

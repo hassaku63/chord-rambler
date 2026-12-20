@@ -4,7 +4,8 @@ import type { Candidate, ProgressionReading } from '@/shared/api/client';
 import { chained } from './Chain';
 import { summaryOf } from './ChordRow';
 import { arrange, representativeOf } from './Palette';
-import { commandOf, stepped } from './useSketchEditor';
+import type { ReadingState } from './useProgressionReading';
+import { commandOf, heldFrom, membersAt, pitchClassOf, stepped } from './useSketchEditor';
 
 /** A candidate with the fields the sketch screen reads; the rest of the contract is left out. */
 function candidate(name: string, numeral: string, kind = 'diatonic', branch = false): Candidate {
@@ -159,5 +160,46 @@ describe('chained', () => {
       slots: ['C', 'G', 'C', 'G', 'Am'].map((chord) => ({ chord, beats: 4 })),
     });
     expect(chained([], [a])).toBeNull();
+  });
+});
+
+describe('the notes held from the chord before', () => {
+  const chord = (notes: string[]) => ({ content: 'chord', members: { notes } });
+  const reading = {
+    state: 'read',
+    reading: { slots: [chord(['A', 'C', 'E']), { content: 'none' }, chord(['C♯', 'E', 'G♯'])] },
+  } as unknown as ReadingState;
+
+  it('reads the notes of a chord, and none for a rest, no place or no reading', () => {
+    expect(membersAt(0, reading)).toEqual(['A', 'C', 'E']);
+    expect(membersAt(1, reading)).toBeNull();
+    expect(membersAt(-1, reading)).toBeNull();
+    expect(membersAt(0, { state: 'waiting' } as unknown as ReadingState)).toBeNull();
+  });
+
+  it.each([
+    { members: ['F', 'A', 'C'], before: ['A', 'C', 'E'], want: ['A', 'C'] },
+    // Spelled differently, a note of the same pitch class is held, as the engine counts (#348).
+    { members: ['F', 'A♭', 'C'], before: ['E', 'G♯', 'B', 'D'], want: ['A♭'] },
+    { members: ['C', 'E', 'G'], before: null, want: [] },
+  ])('holds $want of $members after $before', ({ members, before, want }) => {
+    expect(heldFrom(members, before)).toEqual(want);
+  });
+});
+
+describe('pitchClassOf', () => {
+  it.each([
+    { note: 'C', want: 0 },
+    { note: 'C♯', want: 1 },
+    { note: 'D♭', want: 1 },
+    { note: 'B♯', want: 0 },
+    { note: 'C♭', want: 11 },
+    { note: 'F𝄪', want: 7 },
+    { note: 'B𝄫', want: 9 },
+    { note: 'H', want: null },
+    { note: 'C#', want: null },
+    { note: '', want: null },
+  ])('reads $note as $want', ({ note, want }) => {
+    expect(pitchClassOf(note)).toBe(want);
   });
 });
