@@ -59,23 +59,23 @@ function SketchEditor({ sketch, book, playback, reading, started }: EditorProps)
           サーバーにつながりません。
         </p>
       )}
-      {progression.slots.length === 0 ? (
-        <p className="sk-empty">
+      <ChordRow
+        slots={progression.slots}
+        reading={reading}
+        selected={index}
+        sounding={playback.sounding}
+        onSelect={(i) => editor.select(i === index ? null : i)}
+        onAdd={() => editor.select(null)}
+        onRemove={() => {
+          editor.remove();
+          // The button goes with the chord: the editing area keeps the keys working.
+          area.current?.focus();
+        }}
+      />
+      {progression.slots.length === 0 && (
+        <p className="sk-hint">
           下のパレットでコードを押すと聴けます。「足す」か数字キー 1〜7 で並べます。
         </p>
-      ) : (
-        <ChordRow
-          slots={progression.slots}
-          reading={reading}
-          selected={index}
-          sounding={playback.sounding}
-          onSelect={(i) => editor.select(i === index ? null : i)}
-          onRemove={() => {
-            editor.remove();
-            // The button goes with the chord: the editing area keeps the keys working.
-            area.current?.focus();
-          }}
-        />
       )}
       {hinting && (
         <p className="sk-hint">タイルを押して選ぶと、パレットでそのコードを替えられます。</p>
@@ -89,11 +89,6 @@ function SketchEditor({ sketch, book, playback, reading, started }: EditorProps)
           onTry={editor.hear}
           onTake={(chord) => editor.take(chord.chord.name)}
           onTyped={editor.take}
-          onLeave={() => {
-            editor.select(null);
-            // The button goes with the mode: the editing area keeps the keys working.
-            area.current?.focus();
-          }}
         />
         <div className="sk-side">
           <ChordDetail subject={editor.subject} />
@@ -104,9 +99,7 @@ function SketchEditor({ sketch, book, playback, reading, started }: EditorProps)
                 onTry={(chord) => playback.tryIn(index, chord)}
                 onTake={editor.take}
               />
-              <p className="sk-hint">
-                Esc で選択を外すと、末尾に足すパレットに戻ります。Delete で消します。
-              </p>
+              <p className="sk-hint">Esc で＋を選ぶと、末尾に足すに戻ります。Delete で消します。</p>
             </>
           )}
         </div>

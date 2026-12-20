@@ -52,10 +52,13 @@ export function commandOf(event: KeyboardEvent): KeyCommand | null {
   }
 }
 
-/** The chord chosen after an arrow key: from none, the first or the last. */
-export function stepped(index: number | null, count: number, step: -1 | 1): number {
-  const from = index ?? (step > 0 ? -1 : count);
-  return Math.min(count - 1, Math.max(0, from + step));
+/**
+ * The box chosen after an arrow key: a chord, or null for the ＋ after the
+ * last chord, which the arrows reach as one more box (#341).
+ */
+export function stepped(index: number | null, count: number, step: -1 | 1): number | null {
+  const to = Math.min(count, Math.max(0, (index ?? count) + step));
+  return to === count ? null : to;
 }
 
 /** What the panel explains: the chord last heard on the palette, else the chord chosen. */
@@ -97,8 +100,8 @@ export function detailOf(
 }
 
 /**
- * The editing of the open sketch: the chord chosen (or none, to add after
- * the last), the palette's candidates for it, what was heard last, and the
+ * The editing of the open sketch: the chord chosen (or none, for the ＋ that
+ * adds after the last), the palette's candidates for it, what was heard last, and the
  * keys of the editing area.
  */
 export function useSketchEditor(
@@ -163,10 +166,11 @@ export function useSketchEditor(
       return false;
     }
     if (c.kind === 'step') {
-      if (slots.length > 0) {
-        select(stepped(index, slots.length, c.step));
+      const to = stepped(index, slots.length, c.step);
+      if (to !== index) {
+        select(to);
       }
-      return slots.length > 0;
+      return true;
     }
     if (index === null) {
       return false;
@@ -199,8 +203,8 @@ export function useSketchEditor(
     take,
     select,
     /**
-     * Takes the chosen chord out, as Delete does (#330), and chooses none, so
-     * that the palette adds again (#337); Delete chooses the chord before.
+     * Takes the chosen chord out, as Delete does (#330), and chooses the ＋, so
+     * that the palette adds again (#337, #341); Delete chooses the chord before.
      */
     remove: () => {
       command({ kind: 'remove' });
