@@ -108,6 +108,8 @@ type PaletteProps = {
   onTry: (chord: PadChord) => void;
   onTake: (chord: PadChord) => void;
   onTyped: (name: string) => void;
+  /** Chooses no chord, so that the palette adds after the last again (#337). */
+  onLeave: () => void;
 };
 
 /**
@@ -115,7 +117,8 @@ type PaletteProps = {
  * the keys 1 to 7), so that the hand learns them; each says in a word what it
  * would do here, as the engine reads it.
  */
-export function Palette({ mode, groups, busy, trying, onTry, onTake, onTyped }: PaletteProps) {
+export function Palette(props: PaletteProps) {
+  const { mode, groups, busy, trying, onTry, onTake, onTyped, onLeave } = props;
   const [typed, setTyped] = useState('');
   const take = mode.kind === 'add' ? '足す' : '替える';
   const heading =
@@ -137,7 +140,14 @@ export function Palette({ mode, groups, busy, trying, onTry, onTake, onTyped }: 
   );
   return (
     <section className="sk-palette" aria-labelledby="sk-palette-heading" aria-busy={busy}>
-      <h2 id="sk-palette-heading">{heading}</h2>
+      <div className="sk-palette-head">
+        <h2 id="sk-palette-heading">{heading}</h2>
+        {mode.kind === 'replace' && (
+          <button type="button" onClick={onLeave}>
+            末尾に足すに戻る
+          </button>
+        )}
+      </div>
       {groups === null ? (
         <p className="sk-note">コードを読み込んでいます。</p>
       ) : (

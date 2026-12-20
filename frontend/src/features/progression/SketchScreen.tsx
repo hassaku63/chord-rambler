@@ -89,6 +89,11 @@ function SketchEditor({ sketch, book, playback, reading, started }: EditorProps)
           onTry={editor.hear}
           onTake={(chord) => editor.take(chord.chord.name)}
           onTyped={editor.take}
+          onLeave={() => {
+            editor.select(null);
+            // The button goes with the mode: the editing area keeps the keys working.
+            area.current?.focus();
+          }}
         />
         <div className="sk-side">
           <ChordDetail subject={editor.subject} />

@@ -89,13 +89,23 @@ test('a chosen chord is put in place, and the sketch copies and comes back after
   await expect(tiles(page).nth(2)).toContainText('Em');
   expect(await violations(page)).toEqual([]);
 
-  // The chosen tile's × takes its chord out, the keys still work, and undo brings it back (#330).
+  // A chord put in place stays chosen, and the palette's button goes back to adding (#337).
+  await expect(page.getByRole('heading', { name: '3 番目の Em を替える' })).toBeVisible();
+  const leave = page.getByRole('button', { name: '末尾に足すに戻る' });
+  await leave.click();
+  await expect(page.getByRole('heading', { name: 'つぎのコード（5 番目に足す）' })).toBeVisible();
+  await expect(leave).toBeHidden();
+  await tiles(page).nth(2).click();
+
+  // The chosen tile's × takes its chord out and goes back to adding; the keys still work,
+  // and undo brings it back (#330, #337).
   await expect(page.getByRole('button', { name: /を消す$/ })).toHaveCount(1);
   await page.getByRole('button', { name: '3 番目の Em を消す' }).click();
   await expect(tiles(page)).toHaveCount(3);
-  await expect(page.getByRole('button', { name: '2 番目の G を消す' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'つぎのコード（4 番目に足す）' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /を消す$/ })).toHaveCount(0);
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('button', { name: '3 番目の F を消す' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '1 番目の C を消す' })).toBeVisible();
   await page.getByRole('button', { name: '元に戻す' }).click();
   await expect(tiles(page)).toHaveCount(4);
   await expect(tiles(page).nth(2)).toContainText('Em');
