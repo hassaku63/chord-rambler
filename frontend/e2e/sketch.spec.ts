@@ -142,7 +142,8 @@ test('a chosen chord is put in place, and the sketch copies and comes back after
   await page.getByRole('button', { name: '元に戻す' }).click();
   await expect(tiles(page)).toHaveCount(4);
 
-  await page.getByRole('button', { name: '複製する' }).click();
+  await page.getByRole('button', { name: 'スケッチの操作' }).click();
+  await page.getByRole('menuitem', { name: '複製する' }).click();
   const list = page.getByRole('navigation', { name: 'スケッチ' });
   await expect(list.getByRole('listitem')).toHaveCount(2);
   await page.reload();

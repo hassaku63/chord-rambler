@@ -1,0 +1,134 @@
+import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+
+/** Copying the sketch's progression as plain text from the sketch's menu (#361). */
+
+const WCAG_A_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+async function violations(page: Page) {
+  const results = await new AxeBuilder({ page }).withTags(WCAG_A_AA).analyze();
+  return results.violations.map((v) => ({
+    rule: v.id,
+    targets: v.nodes.map((node) => node.target.join(' ')),
+  }));
+}
+
+/** Opens the sketch screen and waits for the server. */
+async function openSketches(page: Page) {
+  await page.goto('/');
+  await expect(page.locator('.app-header [role="status"]')).toBeEmpty();
+}
+
+const tiles = (page: Page) =>
+  page
+    .getByRole('group', { name: 'コードの並び' })
+    .getByRole('button')
+    .and(page.locator('.sk-tile'));
+
+/** A sketch with a rest and an empty slot, opened when the page loads. */
+async function seedSketch(page: Page) {
+  const slot = (chord: string) => ({ chord, beats: 4 });
+  const book = {
+    sketches: [
+      {
+        id: 'seed',
+        name: '夜の散歩',
+        progression: {
+          key: 'C',
+          slots: [
+            slot('C'),
+            slot('G'),
+            slot('Am'),
+            slot('F'),
+            slot('Dm7'),
+            slot('G7(9)'),
+            { content: 'none', beats: 4 },
+            { content: 'unchosen', beats: 4 },
+            slot('F♯m7(♭5)'),
+          ],
+        },
+        tempo: 96,
+        updatedAt: 1,
+      },
+    ],
+    active: 'seed',
+    next: 2,
+  };
+  await page.addInitScript((value) => {
+    localStorage.setItem('chord-rambler.sketches', value);
+  }, JSON.stringify(book));
+}
+
+const COPIED = [
+  '夜の散歩（キー C、テンポ 96）',
+  '| C | G | Am | F |',
+  '| Dm7 | G7(9) | N.C. | 空き |',
+  '| F♯m7(♭5) |',
+].join('\n');
+
+test('the menu copies the progression as text, and shows it to copy by hand when it may not', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await seedSketch(page);
+  await openSketches(page);
+  const menuButton = page.getByRole('button', { name: 'スケッチの操作' });
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  // The keys of a menu button: ↓ opens on the first item, Esc goes back (#361).
+  await menuButton.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: '複製する' })).toBeFocused();
+  expect(await violations(page)).toEqual([]);
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: 'コード進行をコピー' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toBeHidden();
+  await expect(menuButton).toBeFocused();
+
+  await menuButton.click();
+  await page.getByRole('menuitem', { name: 'コード進行をコピー' }).click();
+  const note = page.locator('.sk-bar [role="status"]');
+  await expect(note).toHaveText('コピーしました');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(COPIED);
+  expect(await violations(page)).toEqual([]);
+
+  // When the browser refuses, the text shows, chosen, to copy by hand.
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
+  });
+  await tiles(page).nth(0).click();
+  await page.keyboard.press('Delete');
+  await expect(note).toBeEmpty();
+  await menuButton.click();
+  await page.getByRole('menuitem', { name: 'コード進行をコピー' }).click();
+  await expect(note).toHaveText('自動でコピーできませんでした。選んである文字をコピーしてください');
+  const field = page.getByRole('textbox', { name: 'コピーするコード進行' });
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue(
+    [
+      '夜の散歩（キー C、テンポ 96）',
+      '| G | Am | F | Dm7 |',
+      '| G7(9) | N.C. | 空き | F♯m7(♭5) |',
+    ].join('\n'),
+  );
+  expect(
+    await field.evaluate((el: HTMLTextAreaElement) => el.selectionEnd - el.selectionStart),
+  ).toBe((await field.inputValue()).length);
+  expect(await violations(page)).toEqual([]);
+});
+
+test('a sketch with no chords cannot copy its progression', async ({ page }) => {
+  await openSketches(page);
+  await page.getByRole('button', { name: 'まっさらから始める' }).click();
+  await page.getByRole('button', { name: 'スケッチの操作' }).click();
+  const copy = page.getByRole('menuitem', { name: 'コード進行をコピー' });
+  await expect(copy).toHaveAttribute('aria-disabled', 'true');
+  // Playwright does not press what is marked disabled; the keys reach it as a person would.
+  await page.keyboard.press('ArrowDown');
+  await expect(copy).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(copy).toBeVisible();
+  await expect(page.locator('.sk-bar [role="status"]')).toBeEmpty();
+});
