@@ -441,6 +441,12 @@
   font-size: 0.8rem;
 }
 
+/* The chord row again as a thin line at the top of a narrow screen, once the row has gone up
+   (#342): the chord names in the lead-sheet hand, the chosen one ringed as on the row. */
+.sk-strip {
+  display: none;
+}
+
 .sk-res {
   position: absolute;
   top: 2.4rem;
@@ -723,12 +729,76 @@
 
 @media (max-width: 1000px) {
   .sk-screen {
+    --sk-strip: 3.6rem;
     grid-template-columns: minmax(0, 1fr);
     padding: 0.75rem;
   }
 
   .sk-lower {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sk-strip {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: var(--sk-strip);
+    overflow-x: auto;
+    padding: 0 0.75rem;
+    border-bottom: 1px solid var(--color-dot);
+    background: var(--color-paper);
+    box-shadow: 0 2px 6px var(--color-shadow);
+  }
+
+  /* 44px: the size the touch guidelines ask for, above WCAG 2.5.8. */
+  .sk-screen .sk-strip button {
+    flex: none;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.6rem;
+    border: 1px solid transparent;
+    border-radius: var(--sk-radius);
+    background: transparent;
+    font: 1.35rem/1 var(--font-chord);
+  }
+
+  .sk-screen .sk-strip button[aria-pressed='true'] {
+    border-color: var(--color-line);
+    background: var(--color-surface);
+    box-shadow: 0 0 0 2px var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .sk-screen .sk-strip .sk-strip-add {
+    border: 1.5px dashed var(--color-dot);
+    color: var(--color-ink-muted);
+  }
+
+  .sk-screen .sk-strip .sk-strip-add[aria-pressed='true'] {
+    border-style: solid;
+    border-color: var(--color-line);
+    color: var(--color-accent);
+  }
+
+  /* While the strip shows, what the keys scroll to stays clear of it and of the heading
+     (WCAG 2.4.11). */
+  html:has(.sk-strip) {
+    scroll-padding-top: 7rem;
+  }
+
+  /* The palette's heading stays under the strip while its pads scroll, so that what a pad
+     does (add after the last, or replace the n-th) shows beside the pads. */
+  .sk-screen .sk-palette > h2 {
+    position: sticky;
+    top: var(--sk-strip);
+    z-index: 5;
+    margin: -0.5rem -1.25rem 0.5rem;
+    padding: 0.5rem 1.25rem;
+    background: var(--color-surface);
   }
 }
 
