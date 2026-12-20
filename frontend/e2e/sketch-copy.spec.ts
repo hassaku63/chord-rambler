@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { devices, expect, test } from '@playwright/test';
 
-/** Copying the sketch's progression as plain text from the sketch's menu (#361). */
+/** Copying the sketch's progression as plain text, from the sketch's menu (#361) and the copy keys (#362). */
 
 const WCAG_A_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -178,9 +178,10 @@ test('the copy keys copy the progression while nothing is chosen, and copy a fie
   await expect(note).toBeEmpty();
   await page.evaluate(() => navigator.clipboard.writeText('before'));
   await page.getByRole('button', { name: '夜の散歩（名前を変える）' }).click();
-  await page.getByRole('textbox', { name: 'スケッチの名前' }).press('Control+c');
+  // The browser's own copy key: ⌘C when the tests run on a Mac, though the page is told it is not one.
+  await page.getByRole('textbox', { name: 'スケッチの名前' }).press('ControlOrMeta+c');
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('夜の散歩');
   await expect(note).toBeEmpty();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).not.toContain('| C |');
 });
 
 test.describe('on a touch screen', () => {
@@ -193,6 +194,8 @@ test.describe('on a touch screen', () => {
     await page.getByRole('button', { name: 'スケッチの操作' }).tap();
     const item = page.getByRole('menuitem', { name: 'コード進行をコピー' });
     await expect(item).toBeVisible();
-    await expect(item.getByText('Ctrl+C')).toBeHidden();
+    const keys = item.locator('.sk-menu-key');
+    await expect(keys).toHaveCount(1);
+    await expect(keys).toBeHidden();
   });
 });

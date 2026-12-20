@@ -29,7 +29,8 @@ function hasSelection(): boolean {
  * The copy keys as a shortcut for copying the progression (#362): ⌘C or
  * Ctrl+C on the sketch screen, while no text is chosen and the focus is not in
  * a field, calls `copy` in the key press, the same way as the menu does
- * (#362: the owner's choice of B). Anything else is left to the browser's own
+ * (the owner's choice on #362, because WebKit may fire no copy event while
+ * nothing is chosen). Anything else is left to the browser's own
  * copy. Nothing is done while `enabled` is false (a sketch with no slots).
  */
 export function useCopyShortcut(enabled: boolean, copy: () => void): CopyKeys {

@@ -1,5 +1,7 @@
-import type { CopyKeys } from './useCopyShortcut';
 import { useMenuButton } from './useMenuButton';
+
+/** Keys that do an item from anywhere: shown beside it, and named for assistive tech. */
+export type MenuShortcut = { label: string; keys: string };
 
 export type SketchMenuItem = {
   label: string;
@@ -9,7 +11,7 @@ export type SketchMenuItem = {
   /** Set a little apart from the items before it (an action that throws away). */
   apart?: boolean;
   /** The keys that do the same from anywhere on the screen, shown beside the label. */
-  shortcut?: CopyKeys;
+  shortcut?: MenuShortcut;
 };
 
 /**
