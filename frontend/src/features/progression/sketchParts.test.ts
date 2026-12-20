@@ -2,7 +2,7 @@ import type { KeyboardEvent } from 'react';
 import { describe, expect, it } from 'vitest';
 import type { Candidate, ProgressionReading } from '@/shared/api/client';
 import { chained } from './Chain';
-import { inSight, summaryOf } from './ChordRow';
+import { summaryOf } from './ChordRow';
 import { arrange, representativeOf } from './Palette';
 import { commandOf, stepped } from './useSketchEditor';
 
@@ -159,17 +159,5 @@ describe('chained', () => {
       slots: ['C', 'G', 'C', 'G', 'Am'].map((chord) => ({ chord, beats: 4 })),
     });
     expect(chained([], [a])).toBeNull();
-  });
-});
-
-describe('inSight', () => {
-  it.each([
-    { scroll: 0, left: 40, want: 0 },
-    // Past the right edge: scrolls just enough to show the box.
-    { scroll: 0, left: 300, want: 64 },
-    // Before the left edge: scrolls back to the box.
-    { scroll: 120, left: 60, want: 60 },
-  ])('scrolls a 280 px line at $scroll to show a 44 px box at $left', ({ scroll, left, want }) => {
-    expect(inSight(scroll, 280, left, 44)).toBe(want);
   });
 });

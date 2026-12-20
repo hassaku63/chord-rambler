@@ -1,6 +1,7 @@
 import type { MouseEvent } from 'react';
 import { useEffect, useRef } from 'react';
 import type { ProgressionReading, Slot, SlotReading } from '@/shared/api/client';
+import { scrollToShow } from './keepInView';
 import { TERMS, wordFor } from './terms';
 import type { ReadingState } from './useProgressionReading';
 import { FUNCTION_WORK } from './words';
@@ -216,20 +217,6 @@ export function ChordRow(props: RowProps) {
   );
 }
 
-/**
- * The scroll of a line that brings a box at `left` of `width` into its view
- * of `view`, moving as little as it can (as `inline: 'nearest'` does).
- */
-export function inSight(scroll: number, view: number, left: number, width: number): number {
-  if (left < scroll) {
-    return left;
-  }
-  if (left + width > scroll + view) {
-    return left + width - view;
-  }
-  return scroll;
-}
-
 /** A press on the strip keeps the focus where it is, so that the keys of the editing area work. */
 function keepFocus(event: MouseEvent) {
   event.preventDefault();
@@ -257,12 +244,12 @@ export function ChordStrip({ slots, selected, onSelect, onAdd }: StripProps) {
     const line = strip.current;
     const chosen = line?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (line && chosen) {
-      line.scrollLeft = inSight(
-        line.scrollLeft,
-        line.clientWidth,
-        chosen.offsetLeft,
-        chosen.offsetWidth,
-      );
+      const scroll = { left: line.scrollLeft, top: line.scrollTop };
+      line.scrollLeft = scrollToShow(
+        line.getBoundingClientRect(),
+        chosen.getBoundingClientRect(),
+        scroll,
+      ).left;
     }
   }, [selected, slots.length]);
   return (
