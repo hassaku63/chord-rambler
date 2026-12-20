@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
+import { devices, expect, test } from '@playwright/test';
 
 const WCAG_A_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -37,6 +37,10 @@ const addBox = (page: Page, at: number) =>
   page
     .getByRole('group', { name: 'コードの並び' })
     .getByRole('button', { name: `${at} 番目に足す` });
+
+/** The way of the keys, shown while a tile is chosen to an input that can hover (#343). */
+const keysHint = (page: Page) =>
+  page.getByText('Esc で＋を選ぶと、末尾に足すに戻ります。Delete で消します。');
 
 const startHint = (page: Page) =>
   page.getByText('タイルを押して選ぶと、パレットでそのコードを替えられます。');
@@ -262,6 +266,55 @@ test('on a wide screen the chord row shows no strip', async ({ page }) => {
   await palette(page);
   await page.getByRole('textbox', { name: 'コード名で入れる' }).scrollIntoViewIfNeeded();
   await expect(page.locator('.sk-strip')).toBeHidden();
+});
+
+test.describe('on a touch screen', () => {
+  // The phone's screen and touch, in the project's browser (a device's browser type forces a worker).
+  const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices['Pixel 7'];
+  test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch });
+
+  test('the way of the keys does not show, and a double tap on a pad adds it once', async ({
+    page,
+  }) => {
+    await openSketches(page);
+    await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).tap();
+    await page.getByRole('button', { name: '■ 止める' }).tap();
+    await expect(tiles(page)).toHaveCount(4);
+
+    // A chosen tile: the panel says no word of Esc or Delete (#343).
+    await tiles(page).nth(2).tap();
+    await expect(page.getByRole('heading', { name: '3 番目の Am を替える' })).toBeVisible();
+    await expect(keysHint(page)).toBeHidden();
+
+    // A double tap hears the pad and then takes it, once.
+    await addBox(page, 5).tap();
+    const pads = await palette(page);
+    const pad = pads.getByRole('button', { name: /^Dm ii .*を聴く$/ });
+    await pad.scrollIntoViewIfNeeded();
+    const box = await pad.boundingBox();
+    const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
+    const y = (box?.y ?? 0) + (box?.height ?? 0) / 2;
+    // One tap only hears it: the panel explains Dm and the sketch keeps four chords.
+    await page.touchscreen.tap(x, y);
+    await expect(page.getByRole('region', { name: 'しくみ' })).toContainText(
+      'Dm（5 番目に足すなら）',
+    );
+    await expect(tiles(page)).toHaveCount(4);
+    await page.waitForTimeout(600);
+    await page.touchscreen.tap(x, y);
+    await page.touchscreen.tap(x, y);
+    await expect(tiles(page)).toHaveCount(5);
+    await expect(tiles(page).nth(4)).toContainText('Dm');
+    await page.waitForTimeout(500);
+    await expect(tiles(page)).toHaveCount(5);
+  });
+});
+
+test('with a mouse the way of the keys shows while a tile is chosen', async ({ page }) => {
+  await openSketches(page);
+  await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
+  await tiles(page).nth(2).click();
+  await expect(keysHint(page)).toBeVisible();
 });
 
 for (const width of [360, 768, 1280]) {
