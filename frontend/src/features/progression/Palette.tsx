@@ -30,6 +30,19 @@ export function arrange(groups: PaletteGroups): {
   return { inKey, outside, more };
 }
 
+/**
+ * The mark of a chord the engine chose for its function among the next
+ * chords (docs/architecture/theory-conventions.md, 8): "S の代表". Only the
+ * seats of a function have one; the screen adds no reason of its own (#332).
+ */
+export function representativeOf(chord: PadChord): string | null {
+  const seat = chord.branch?.seat;
+  // Only the seats of a function have a mark; wordFor would pass any other seat through.
+  const marks: Readonly<Record<string, string | null>> = TERMS.functionMark;
+  const mark = seat !== undefined && Object.hasOwn(marks, seat) ? marks[seat] : null;
+  return mark === null || mark === undefined ? null : `${mark} の代表`;
+}
+
 /** Whether the palette adds a chord after the last, or puts one in place of a chord. */
 export type PaletteMode =
   { kind: 'add'; at: number } | { kind: 'replace'; index: number; name: string };
@@ -49,6 +62,8 @@ function Brief({ brief }: { brief: PadChord['explanation']['brief'] }) {
 
 type PadProps = {
   chord: PadChord;
+  /** The engine's choice for a function, shown only on the seven chords of the key. */
+  representative: string | null;
   digit?: number | undefined;
   take: string;
   trying: boolean;
@@ -56,7 +71,7 @@ type PadProps = {
   onTake: (chord: PadChord) => void;
 };
 
-function Pad({ chord, digit, take, trying, onTry, onTake }: PadProps) {
+function Pad({ chord, representative, digit, take, trying, onTry, onTake }: PadProps) {
   const name = chord.chord.name;
   return (
     <li className="sk-pad" data-trying={trying || undefined}>
@@ -74,6 +89,7 @@ function Pad({ chord, digit, take, trying, onTry, onTake }: PadProps) {
         <span className="sk-pad-name">{name}</span>
         <span className="sk-pad-roman">{chord.roman.numeral}</span>
         <Brief brief={chord.explanation.brief} />
+        {representative !== null && <span className="sk-pad-rep">{representative}</span>}
         <span className="sk-sr">を聴く</span>
       </button>
       <button type="button" className="sk-pad-take" onClick={() => onTake(chord)}>
@@ -111,6 +127,7 @@ export function Palette({ mode, groups, busy, trying, onTry, onTake, onTyped }: 
     <Pad
       key={chord.chord.name}
       chord={chord}
+      representative={digit === undefined ? null : representativeOf(chord)}
       digit={digit}
       take={take}
       trying={trying === chord.chord.name}

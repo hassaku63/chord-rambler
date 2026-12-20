@@ -536,6 +536,12 @@
   color: var(--color-ink-muted);
 }
 
+.sk-pad-rep {
+  font-size: 0.68rem;
+  font-weight: bold;
+  color: var(--color-ink-muted);
+}
+
 .sk-pad-brief {
   font-size: 0.72rem;
   line-height: 1.35;

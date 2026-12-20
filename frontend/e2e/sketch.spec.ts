@@ -54,6 +54,8 @@ test('a sketch starts from a pattern, reads its chords and takes more from the p
 
   // Trying a pad plays it and explains it, and changes nothing.
   const pads = await palette(page);
+  // Adding, the chords the engine chose for a function carry their mark (#332).
+  await expect(pads.getByText(/^[TSD] の代表$/).first()).toBeVisible();
   await pads.getByRole('button', { name: /^G V .*を聴く$/ }).click();
   await expect(page.getByRole('region', { name: 'しくみ' })).toContainText('ドミナント');
   await expect(tiles(page)).toHaveCount(4);
@@ -81,6 +83,7 @@ test('a chosen chord is put in place, and the sketch copies and comes back after
   await tiles(page).nth(2).click();
   const pads = await palette(page);
   await expect(page.getByRole('heading', { name: '3 番目の Am を替える' })).toBeVisible();
+  await expect(pads.getByText(/の代表$/)).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'しくみ' })).toContainText('構成音 A C E');
   await pads.getByRole('button', { name: /^Em を ?替える$/ }).click();
   await expect(tiles(page).nth(2)).toContainText('Em');
