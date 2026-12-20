@@ -112,7 +112,9 @@ describe('loadSketchbook', () => {
 describe('useSketchbook', () => {
   it('adds, replaces and removes chords, and undoes each change', () => {
     const { result } = renderHook(() => useSketchbook());
-    act(() => result.current.create('C', ['C']));
+    act(() => {
+      result.current.create('C', ['C']);
+    });
     act(() => result.current.add('G'));
     act(() => result.current.add('Am'));
     act(() => result.current.replace(1, 'F'));
@@ -124,18 +126,33 @@ describe('useSketchbook', () => {
     expect(chords(result.current)).toEqual(['C', 'G', 'Am']);
   });
 
+  it('answers the id of the sketch it starts and opens', () => {
+    const { result } = renderHook(() => useSketchbook());
+    let id = '';
+    act(() => {
+      id = result.current.create('C', ['C']);
+    });
+    expect(result.current.sketch?.id).toBe(id);
+  });
+
   it('starts a new history when another sketch opens', () => {
     const { result } = renderHook(() => useSketchbook());
-    act(() => result.current.create('C', []));
+    act(() => {
+      result.current.create('C', []);
+    });
     act(() => result.current.add('C'));
     expect(result.current.canUndo).toBe(true);
-    act(() => result.current.create('C', []));
+    act(() => {
+      result.current.create('C', []);
+    });
     expect(result.current.canUndo).toBe(false);
   });
 
   it('keeps the sketches over a reload', () => {
     const view = renderHook(() => useSketchbook());
-    act(() => view.result.current.create('D', ['D', 'A']));
+    act(() => {
+      view.result.current.create('D', ['D', 'A']);
+    });
     view.unmount();
     expect(JSON.parse(localStorage.getItem(SKETCHBOOK_KEY) ?? 'null')).not.toBeNull();
     const { result: reloaded } = renderHook(() => useSketchbook());
@@ -144,7 +161,9 @@ describe('useSketchbook', () => {
 
   it('brings back the sketch it removed', () => {
     const { result } = renderHook(() => useSketchbook());
-    act(() => result.current.create('C', ['C']));
+    act(() => {
+      result.current.create('C', ['C']);
+    });
     const id = result.current.sketch?.id ?? '';
     act(() => result.current.remove(id));
     expect(result.current.book.sketches).toHaveLength(0);

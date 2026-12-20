@@ -27,6 +27,9 @@ async function palette(page: Page) {
 
 const tiles = (page: Page) => page.getByRole('group', { name: 'コードの並び' }).getByRole('button');
 
+const startHint = (page: Page) =>
+  page.getByText('タイルを押して選ぶと、パレットでそのコードを替えられます。');
+
 test('a sketch starts from a pattern, reads its chords and takes more from the palette', async ({
   page,
 }) => {
@@ -41,6 +44,8 @@ test('a sketch starts from a pattern, reads its chords and takes more from the p
   await expect(page.getByLabel('進行の読み')).toContainText('T D T S');
   await expect(page.getByRole('button', { name: '■ 止める' })).toBeVisible();
   await page.getByRole('button', { name: '■ 止める' }).click();
+  // Just started, the screen points at changing a chord (#322).
+  await expect(startHint(page)).toBeVisible();
 
   // Trying a pad plays it and explains it, and changes nothing.
   const pads = await palette(page);
@@ -52,6 +57,7 @@ test('a sketch starts from a pattern, reads its chords and takes more from the p
   await page.keyboard.press('5');
   await expect(tiles(page)).toHaveCount(5);
   await expect(tiles(page).nth(4)).toContainText('G');
+  await expect(startHint(page)).toBeHidden();
   expect(await violations(page)).toEqual([]);
 });
 
@@ -61,6 +67,12 @@ test('a chosen chord is put in place, and the sketch copies and comes back after
   await openSketches(page);
   await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
   await page.getByRole('button', { name: '■ 止める' }).click();
+  await expect(startHint(page)).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+  await tiles(page).nth(2).click();
+  await expect(startHint(page)).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(startHint(page)).toBeHidden();
   await tiles(page).nth(2).click();
   const pads = await palette(page);
   await expect(page.getByRole('heading', { name: '3 番目の Am を替える' })).toBeVisible();
