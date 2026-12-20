@@ -177,34 +177,50 @@ test('a chosen chord is put in place, and the sketch copies and comes back after
 test('on a narrow screen the chord row stays at the top as a strip while the palette scrolls', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 664 });
+  await page.setViewportSize({ width: 360, height: 640 });
   await openSketches(page);
   await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
   await page.getByRole('button', { name: '■ 止める' }).click();
+  const field = page.getByRole('textbox', { name: 'コード名で入れる' });
+  for (const chord of ['Dm', 'Em', 'F', 'G', 'C']) {
+    await field.fill(chord);
+    await field.press('Enter');
+  }
+  await expect(tiles(page)).toHaveCount(9);
   const strip = page.locator('.sk-strip');
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(strip).toBeHidden();
-  await tiles(page).nth(2).click();
-  const pads = await palette(page);
-  const heading = page.getByRole('heading', { name: '3 番目の Am を替える' });
+  await page.getByText(/^もっと見る/).click();
 
-  // Down to the end of the palette, the chosen chord and the heading stay in sight (#342).
-  await page.getByRole('textbox', { name: 'コード名で入れる' }).scrollIntoViewIfNeeded();
-  await expect(strip).toBeVisible();
-  await expect(strip.locator('[aria-pressed="true"]')).toHaveText('Am');
-  await expect(heading).toBeInViewport();
-  await expect(tiles(page).nth(2)).not.toBeInViewport();
+  /** The chosen box shows in the strip, and the heading below the strip, not under it. */
+  const together = async (heading: string, chosen: string) => {
+    await expect(strip).toBeVisible();
+    const box = strip.locator('[aria-pressed="true"]');
+    await expect(box).toHaveText(chosen);
+    await expect(box).toBeInViewport({ ratio: 1 });
+    const title = page.getByRole('heading', { name: heading });
+    await expect(title).toBeInViewport();
+    const below = (await strip.boundingBox())?.height ?? 0;
+    expect((await title.boundingBox())?.y ?? -1).toBeGreaterThanOrEqual(below - 1);
+  };
+
+  // Down the palette, then at its end, the ＋ after nine chords and the heading stay in sight (#342).
+  await page.getByRole('heading', { name: 'キーの外' }).scrollIntoViewIfNeeded();
+  await together('つぎのコード（10 番目に足す）', '＋');
+  await field.scrollIntoViewIfNeeded();
+  await together('つぎのコード（10 番目に足す）', '＋');
   expect(await violations(page)).toEqual([]);
 
-  // The strip's ＋ goes back to adding; its chords choose as the tiles do.
+  // The strip's chords choose as the tiles do, and the strip scrolls back to the one chosen;
+  // a press keeps the focus out of the strip.
+  await strip.getByText('C', { exact: true }).first().click();
+  await expect(tiles(page).first()).toHaveAttribute('aria-pressed', 'true');
+  await together('1 番目の C を替える', 'C');
+  expect(
+    await page.evaluate(() => document.activeElement?.closest('.sk-strip') ?? null),
+  ).toBeNull();
   await strip.getByText('＋').click();
-  await expect(
-    page.getByRole('heading', { name: 'つぎのコード（5 番目に足す）' }),
-  ).toBeInViewport();
-  await expect(addBox(page, 5)).toHaveAttribute('aria-pressed', 'true');
-  await strip.getByText('G', { exact: true }).click();
-  await expect(tiles(page).nth(1)).toHaveAttribute('aria-pressed', 'true');
-  await expect(pads).toHaveAccessibleName('2 番目の G を替える');
+  await expect(addBox(page, 10)).toHaveAttribute('aria-pressed', 'true');
 
   // Back at the top, the row itself shows and the strip goes.
   await page.evaluate(() => window.scrollTo(0, 0));
