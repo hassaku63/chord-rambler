@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { Candidate } from '@/shared/api/client';
 import type { LabelRow } from './labels';
 import { TERMS, wordFor } from './terms';
@@ -9,6 +10,8 @@ export type DetailSubject = {
   /** The chord and where it is: 「Am（2 番目）」, 「G（足すなら 5 番目）」. */
   title: string;
   members: string[];
+  /** The members of a pitch class the chord before sounds too (#348). */
+  held: string[];
   sentences: Sentence[] | null;
   /** The labels to show when the engine gives no sentences for the chord. */
   rows: LabelRow[];
@@ -41,7 +44,7 @@ export function ChordDetail({ subject }: { subject: DetailSubject | null }) {
       </section>
     );
   }
-  const { title, members, sentences, rows } = subject;
+  const { title, members, held, sentences, rows } = subject;
   const first = sentences?.filter((s) => s.basis === 'school' || s.basis === 'definition') ?? [];
   const rest = sentences?.filter((s) => !first.includes(s)) ?? [];
   return (
@@ -49,7 +52,28 @@ export function ChordDetail({ subject }: { subject: DetailSubject | null }) {
       <h2>{title} のしくみ</h2>
       {members.length > 0 && (
         <p className="sk-members">
-          構成音 <span>{members.join(' ')}</span>
+          構成音{' '}
+          <span>
+            {members.map((note, i) => (
+              <Fragment key={note}>
+                {i > 0 && ' '}
+                {held.includes(note) ? (
+                  <span className="sk-held">
+                    {note}
+                    <span className="sk-sr">（前と同じ）</span>
+                  </span>
+                ) : (
+                  note
+                )}
+              </Fragment>
+            ))}
+          </span>
+          {held.length > 0 && (
+            // The underline's key, for the eye; a reader hears 「前と同じ」 after each note.
+            <small className="sk-held-key" aria-hidden="true">
+              下線は前と同じ
+            </small>
+          )}
         </p>
       )}
       {sentences === null ? (
