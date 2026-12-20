@@ -61,8 +61,8 @@ export type Removed = { sketch: Sketch; index: number; active: string | null };
 export type SketchbookState = {
   book: Sketchbook;
   sketch: Sketch | null;
-  /** Opens a new sketch with the chords, in the key. */
-  create: (key: string, chords: string[]) => void;
+  /** Opens a new sketch with the chords, in the key, and answers its id. */
+  create: (key: string, chords: string[]) => string;
   duplicate: () => void;
   open: (id: string) => void;
   /** Leaves the sketch open no more: the start panel shows. */
@@ -127,7 +127,9 @@ export function useSketchbook(initial: () => Sketchbook = loadSketchbook): Sketc
     create: useCallback(
       (key: string, chords: string[]) => {
         setRemoved(null);
-        act({ type: 'create', id: newId(), key, chords, at: Date.now() });
+        const id = newId();
+        act({ type: 'create', id, key, chords, at: Date.now() });
+        return id;
       },
       [act],
     ),

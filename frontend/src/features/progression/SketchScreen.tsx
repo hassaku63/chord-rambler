@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Progression } from '@/shared/api/client';
 import { Chain } from './Chain';
 import { ChordDetail } from './ChordDetail';
@@ -27,10 +27,12 @@ type EditorProps = {
   book: SketchbookState;
   playback: LoopPlayback;
   reading: ReadingState;
+  /** The sketch was just started from a pattern or the dice: show the way to change a chord. */
+  started: boolean;
 };
 
 /** The open sketch: its chords, the palette to try and take chords, and how the chord works. */
-function SketchEditor({ sketch, book, playback, reading }: EditorProps) {
+function SketchEditor({ sketch, book, playback, reading, started }: EditorProps) {
   const { progression } = sketch;
   const editor = useSketchEditor(book, progression, reading, playback);
   const area = useRef<HTMLDivElement>(null);
@@ -38,6 +40,12 @@ function SketchEditor({ sketch, book, playback, reading }: EditorProps) {
   useEffect(() => area.current?.focus(), []);
   const variations = useVariations(progression.key, editor.chosen);
   const { index } = editor;
+  // The way to change a chord shows until a tile is chosen or the sketch changes, and stays gone.
+  const [first] = useState(progression);
+  const [hinting, setHinting] = useState(started);
+  if (hinting && (index !== null || progression !== first)) {
+    setHinting(false);
+  }
   return (
     // The editing area: the digits 1 to 7 and the arrows work while the focus is in it.
     <div className="sk-edit" ref={area} tabIndex={-1} onKeyDown={editor.onKeyDown}>
@@ -63,6 +71,9 @@ function SketchEditor({ sketch, book, playback, reading }: EditorProps) {
           sounding={playback.sounding}
           onSelect={(i) => editor.select(i === index ? null : i)}
         />
+      )}
+      {hinting && (
+        <p className="sk-hint">タイルを押して選ぶと、パレットでそのコードを替えられます。</p>
       )}
       <div className="sk-lower">
         <Palette
@@ -95,6 +106,23 @@ function SketchEditor({ sketch, book, playback, reading }: EditorProps) {
 }
 
 /**
+ * The id of the sketch just started from a pattern or the dice, until
+ * another sketch opens (or the start panel shows): its editor shows the way
+ * to change a chord (#322).
+ */
+function useJustStarted(id: string | null) {
+  const [started, setStarted] = useState<string | null>(null);
+  const [shown, setShown] = useState(id);
+  if (id !== shown) {
+    setShown(id);
+    if (started !== id) {
+      setStarted(null);
+    }
+  }
+  return [started, setStarted] as const;
+}
+
+/**
  * The sketch screen (docs/product/screen-promise.md): many short
  * progressions, made by trying chords and taking them, played over and over,
  * with the engine's reading of what each chord does.
@@ -106,6 +134,7 @@ export function SketchScreen() {
   const reading = useProgressionReading(sketch?.progression ?? NOTHING);
   const { halt } = playback;
   const id = sketch?.id ?? null;
+  const [started, setStarted] = useJustStarted(id);
   // Another sketch: what sounded for the one before stops.
   useEffect(() => halt(), [id, halt]);
   return (
@@ -135,7 +164,8 @@ export function SketchScreen() {
             playing={playback.playing !== null}
             onStop={playback.stop}
             onStart={(key, chords) => {
-              book.create(key, chords);
+              const created = book.create(key, chords);
+              setStarted(chords.length > 0 ? created : null);
               if (chords.length > 0) {
                 playback.playSoon();
               }
@@ -154,6 +184,7 @@ export function SketchScreen() {
               book={book}
               playback={playback}
               reading={reading}
+              started={started === sketch.id}
             />
           </>
         )}
