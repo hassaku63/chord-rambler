@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Summary } from './ChordRow';
 import type { Sketch } from './sketchbook';
 import { MAX_TEMPO, MIN_TEMPO } from './schedule';
@@ -41,12 +41,65 @@ function Tempo({ tempo, onSet }: { tempo: number; onSet: (tempo: number) => void
   );
 }
 
+/**
+ * The sketch's name as its heading; pressing it turns it into a field to
+ * rename the sketch (#326). Enter or leaving the field keeps the name, Esc
+ * drops it; an empty name changes nothing.
+ */
+function Title({ name, onRename }: { name: string; onRename: (name: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const title = useRef<HTMLButtonElement>(null);
+  const done = (keep: boolean, refocus: boolean) => {
+    if (keep && draft !== null) {
+      onRename(draft);
+    }
+    setDraft(null);
+    if (refocus) {
+      // The field is gone after this render; the focus goes back to the heading.
+      requestAnimationFrame(() => title.current?.focus());
+    }
+  };
+  if (draft !== null) {
+    return (
+      <input
+        className="sk-title-field"
+        aria-label="スケッチの名前"
+        value={draft}
+        autoFocus
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={() => done(true, false)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            done(true, true);
+          } else if (e.key === 'Escape') {
+            done(false, true);
+          }
+        }}
+      />
+    );
+  }
+  return (
+    <h2 className="sk-title">
+      <button
+        type="button"
+        ref={title}
+        className="sk-title-edit"
+        aria-label={`${name}（名前を変える）`}
+        onClick={() => setDraft(name)}
+      >
+        {name}
+      </button>
+    </h2>
+  );
+}
+
 export function SketchBar({ sketch, book, playback, reading }: SketchBarProps) {
   const empty = sketch.progression.slots.length === 0;
   return (
     <>
       <div className="sk-bar">
-        <h2 className="sk-title">{sketch.name}</h2>
+        <Title name={sketch.name} onRename={book.rename} />
         <label className="sk-field">
           キー
           <select value={sketch.progression.key} onChange={(e) => book.setKey(e.target.value)}>
