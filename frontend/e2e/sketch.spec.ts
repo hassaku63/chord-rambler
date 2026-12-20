@@ -25,7 +25,12 @@ async function palette(page: Page) {
   return region;
 }
 
-const tiles = (page: Page) => page.getByRole('group', { name: 'コードの並び' }).getByRole('button');
+/** The tiles of the chord row; the chosen tile's × is a button beside it, not a tile. */
+const tiles = (page: Page) =>
+  page
+    .getByRole('group', { name: 'コードの並び' })
+    .getByRole('button')
+    .and(page.locator('.sk-tile'));
 
 const startHint = (page: Page) =>
   page.getByText('タイルを押して選ぶと、パレットでそのコードを替えられます。');
@@ -80,6 +85,17 @@ test('a chosen chord is put in place, and the sketch copies and comes back after
   await pads.getByRole('button', { name: /^Em を ?替える$/ }).click();
   await expect(tiles(page).nth(2)).toContainText('Em');
   expect(await violations(page)).toEqual([]);
+
+  // The chosen tile's × takes its chord out, the keys still work, and undo brings it back (#330).
+  await expect(page.getByRole('button', { name: /を消す$/ })).toHaveCount(1);
+  await page.getByRole('button', { name: '3 番目の Em を消す' }).click();
+  await expect(tiles(page)).toHaveCount(3);
+  await expect(page.getByRole('button', { name: '2 番目の G を消す' })).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('button', { name: '3 番目の F を消す' })).toBeVisible();
+  await page.getByRole('button', { name: '元に戻す' }).click();
+  await expect(tiles(page)).toHaveCount(4);
+  await expect(tiles(page).nth(2)).toContainText('Em');
 
   await page.getByRole('button', { name: '複製する' }).click();
   const list = page.getByRole('navigation', { name: 'スケッチ' });

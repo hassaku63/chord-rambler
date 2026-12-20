@@ -379,6 +379,21 @@
     inset 0 -6px 0 var(--color-accent);
 }
 
+/* The chosen tile's way to take its chord out, in its top right corner; 28px is above WCAG 2.5.8. */
+.sk-screen .sk-tile-remove {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  padding: 0;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
 .sk-tile-name {
   font: 2rem/1.1 var(--font-chord);
 }

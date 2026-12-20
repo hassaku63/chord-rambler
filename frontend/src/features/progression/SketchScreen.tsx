@@ -70,6 +70,11 @@ function SketchEditor({ sketch, book, playback, reading, started }: EditorProps)
           selected={index}
           sounding={playback.sounding}
           onSelect={(i) => editor.select(i === index ? null : i)}
+          onRemove={() => {
+            editor.remove();
+            // The button goes with the chord: the editing area keeps the keys working.
+            area.current?.focus();
+          }}
         />
       )}
       {hinting && (
