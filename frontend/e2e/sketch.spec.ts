@@ -174,6 +174,53 @@ test('a chosen chord is put in place, and the sketch copies and comes back after
   await expect(startHint(page)).toBeHidden();
 });
 
+test('on a narrow screen the chord row stays at the top as a strip while the palette scrolls', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await openSketches(page);
+  await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
+  await page.getByRole('button', { name: '■ 止める' }).click();
+  const strip = page.locator('.sk-strip');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(strip).toBeHidden();
+  await tiles(page).nth(2).click();
+  const pads = await palette(page);
+  const heading = page.getByRole('heading', { name: '3 番目の Am を替える' });
+
+  // Down to the end of the palette, the chosen chord and the heading stay in sight (#342).
+  await page.getByRole('textbox', { name: 'コード名で入れる' }).scrollIntoViewIfNeeded();
+  await expect(strip).toBeVisible();
+  await expect(strip.locator('[aria-pressed="true"]')).toHaveText('Am');
+  await expect(heading).toBeInViewport();
+  await expect(tiles(page).nth(2)).not.toBeInViewport();
+  expect(await violations(page)).toEqual([]);
+
+  // The strip's ＋ goes back to adding; its chords choose as the tiles do.
+  await strip.getByText('＋').click();
+  await expect(
+    page.getByRole('heading', { name: 'つぎのコード（5 番目に足す）' }),
+  ).toBeInViewport();
+  await expect(addBox(page, 5)).toHaveAttribute('aria-pressed', 'true');
+  await strip.getByText('G', { exact: true }).click();
+  await expect(tiles(page).nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(pads).toHaveAccessibleName('2 番目の G を替える');
+
+  // Back at the top, the row itself shows and the strip goes.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(strip).toBeHidden();
+});
+
+test('on a wide screen the chord row shows no strip', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await openSketches(page);
+  await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
+  await page.getByRole('button', { name: '■ 止める' }).click();
+  await palette(page);
+  await page.getByRole('textbox', { name: 'コード名で入れる' }).scrollIntoViewIfNeeded();
+  await expect(page.locator('.sk-strip')).toBeHidden();
+});
+
 for (const width of [360, 768, 1280]) {
   test(`at ${width} px the sketch screen does not scroll sideways`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });

@@ -213,3 +213,45 @@ export function ChordRow(props: RowProps) {
     </div>
   );
 }
+
+type StripProps = {
+  slots: Slot[];
+  /** The chord chosen, or null for the ＋ after the last. */
+  selected: number | null;
+  onSelect: (index: number) => void;
+  onAdd: () => void;
+};
+
+/**
+ * The chord row again, as the chord names and the ＋ in one thin line, for a
+ * narrow screen once the row has gone up out of the window (#342): the chosen
+ * box and the palette show together, and a tap chooses another. It is a
+ * shortcut for the pointer only; the keys and assistive technology keep the
+ * row itself, so it is hidden from them.
+ */
+export function ChordStrip({ slots, selected, onSelect, onAdd }: StripProps) {
+  return (
+    <div className="sk-strip" aria-hidden="true">
+      {slots.map((slot, i) => (
+        <button
+          key={i}
+          type="button"
+          tabIndex={-1}
+          aria-pressed={selected === i}
+          onClick={() => onSelect(i)}
+        >
+          {slot.chord ?? (slot.content === 'none' ? '休み' : '空き')}
+        </button>
+      ))}
+      <button
+        type="button"
+        className="sk-strip-add"
+        tabIndex={-1}
+        aria-pressed={selected === null}
+        onClick={onAdd}
+      >
+        ＋
+      </button>
+    </div>
+  );
+}

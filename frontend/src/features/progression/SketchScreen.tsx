@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Progression } from '@/shared/api/client';
 import { Chain } from './Chain';
 import { ChordDetail } from './ChordDetail';
-import { ChordRow } from './ChordRow';
+import { ChordRow, ChordStrip } from './ChordRow';
 import { roll } from './dice';
 import { Palette } from './Palette';
 import type { Sketch } from './sketchbook';
@@ -13,6 +13,7 @@ import type { LoopPlayback } from './useLoopPlayback';
 import { useLoopPlayback } from './useLoopPlayback';
 import type { ReadingState } from './useProgressionReading';
 import { useProgressionReading } from './useProgressionReading';
+import { useScrolledPast } from './useScrolledPast';
 import type { SketchbookState } from './useSketchbook';
 import { useSketchbook } from './useSketchbook';
 import { useSketchEditor } from './useSketchEditor';
@@ -36,6 +37,8 @@ function SketchEditor({ sketch, book, playback, reading, started }: EditorProps)
   const { progression } = sketch;
   const editor = useSketchEditor(book, progression, reading, playback);
   const area = useRef<HTMLDivElement>(null);
+  const row = useRef<HTMLDivElement>(null);
+  const past = useScrolledPast(row);
   // A sketch just opened takes the focus, so that the keys of the editing area work at once.
   useEffect(() => area.current?.focus(), []);
   const variations = useVariations(progression.key, editor.chosen);
@@ -59,19 +62,29 @@ function SketchEditor({ sketch, book, playback, reading, started }: EditorProps)
           サーバーにつながりません。
         </p>
       )}
-      <ChordRow
-        slots={progression.slots}
-        reading={reading}
-        selected={index}
-        sounding={playback.sounding}
-        onSelect={(i) => editor.select(i === index ? null : i)}
-        onAdd={() => editor.select(null)}
-        onRemove={() => {
-          editor.remove();
-          // The button goes with the chord: the editing area keeps the keys working.
-          area.current?.focus();
-        }}
-      />
+      <div ref={row}>
+        <ChordRow
+          slots={progression.slots}
+          reading={reading}
+          selected={index}
+          sounding={playback.sounding}
+          onSelect={(i) => editor.select(i === index ? null : i)}
+          onAdd={() => editor.select(null)}
+          onRemove={() => {
+            editor.remove();
+            // The button goes with the chord: the editing area keeps the keys working.
+            area.current?.focus();
+          }}
+        />
+      </div>
+      {past && (
+        <ChordStrip
+          slots={progression.slots}
+          selected={index}
+          onSelect={(i) => editor.select(i === index ? null : i)}
+          onAdd={() => editor.select(null)}
+        />
+      )}
       {progression.slots.length === 0 && (
         <p className="sk-hint">
           下のパレットでコードを押すと聴けます。「足す」か数字キー 1〜7 で並べます。
