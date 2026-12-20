@@ -1,3 +1,4 @@
+import type { CopyKeys } from './useCopyShortcut';
 import { useMenuButton } from './useMenuButton';
 
 export type SketchMenuItem = {
@@ -7,6 +8,8 @@ export type SketchMenuItem = {
   disabled?: boolean;
   /** Set a little apart from the items before it (an action that throws away). */
   apart?: boolean;
+  /** The keys that do the same from anywhere on the screen, shown beside the label. */
+  shortcut?: CopyKeys;
 };
 
 /**
@@ -48,6 +51,7 @@ export function SketchMenu({ items }: { items: SketchMenuItem[] }) {
               role="menuitem"
               tabIndex={-1}
               className={item.apart === true ? 'sk-menu-apart' : undefined}
+              aria-keyshortcuts={item.shortcut?.keys}
               aria-disabled={item.disabled === true ? 'true' : undefined}
               onClick={() => {
                 if (item.disabled !== true) {
@@ -57,6 +61,12 @@ export function SketchMenu({ items }: { items: SketchMenuItem[] }) {
               }}
             >
               {item.label}
+              {item.shortcut !== undefined && (
+                // Keys only: an input that cannot hover (a touch screen) has no keys (#343).
+                <span className="sk-menu-key sk-keys" aria-hidden="true">
+                  {item.shortcut.label}
+                </span>
+              )}
             </button>
           ))}
         </div>

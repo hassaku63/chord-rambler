@@ -6,6 +6,7 @@ import type { LoopPlayback } from './useLoopPlayback';
 import { KEYS } from './useProgression';
 import { progressionText } from './progressionText';
 import { SketchMenu } from './SketchMenu';
+import { useCopyShortcut } from './useCopyShortcut';
 import { useCopyText } from './useCopyText';
 import type { ReadingState } from './useProgressionReading';
 import type { SketchbookState } from './useSketchbook';
@@ -118,6 +119,7 @@ export function SketchBar({ sketch, book, playback, reading }: SketchBarProps) {
   const empty = sketch.progression.slots.length === 0;
   const text = progressionText(sketch);
   const copied = useCopyText(text);
+  const shortcut = useCopyShortcut(!empty, copied.copy);
   return (
     <>
       <div className="sk-bar">
@@ -140,7 +142,7 @@ export function SketchBar({ sketch, book, playback, reading }: SketchBarProps) {
         <SketchMenu
           items={[
             { label: '複製する', onSelect: book.duplicate },
-            { label: 'コード進行をコピー', onSelect: copied.copy, disabled: empty },
+            { label: 'コード進行をコピー', onSelect: copied.copy, disabled: empty, shortcut },
             { label: '消す', onSelect: () => book.remove(sketch.id), apart: true },
           ]}
         />
