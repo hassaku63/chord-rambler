@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Candidate, ProgressionReading } from '@/shared/api/client';
 import { chained } from './Chain';
 import { summaryOf } from './ChordRow';
-import { arrange } from './Palette';
+import { arrange, representativeOf } from './Palette';
 import { commandOf, stepped } from './useSketchEditor';
 
 /** A candidate with the fields the sketch screen reads; the rest of the contract is left out. */
@@ -49,6 +49,25 @@ describe('arrange', () => {
     const { outside, more } = arrange(GROUPS);
     expect(outside.map((c) => c.chord.name)).toEqual(['E', 'Fm']);
     expect(more.map((c) => c.chord.name)).toEqual(['G7', 'A7']);
+  });
+});
+
+describe('representativeOf', () => {
+  const seated = (seat: string) => ({
+    ...candidate('F', 'IV'),
+    branch: { basis: 'school', index: 1, seat },
+  });
+
+  it('marks the chord the engine chose for a function', () => {
+    expect(representativeOf(seated('tonic'))).toBe('T の代表');
+    expect(representativeOf(seated('subdominant'))).toBe('S の代表');
+    expect(representativeOf(seated('dominant'))).toBe('D の代表');
+  });
+
+  it('marks no chord outside a seat of a function, nor one the engine did not choose', () => {
+    expect(representativeOf(seated('secondary-dominant'))).toBeNull();
+    expect(representativeOf(seated('borrowed'))).toBeNull();
+    expect(representativeOf(candidate('F', 'IV'))).toBeNull();
   });
 });
 
