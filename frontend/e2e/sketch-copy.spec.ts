@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
+import { devices, expect, test } from '@playwright/test';
 
-/** Copying the sketch's progression as plain text from the sketch's menu (#361). */
+/** Copying the sketch's progression as plain text, from the sketch's menu (#361) and the copy keys (#362). */
 
 const WCAG_A_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -150,4 +150,52 @@ test('the menu throws the sketch away as the button did, and it comes back', asy
   await page.getByRole('button', { name: '取り消す' }).click();
   await expect(page.getByRole('button', { name: '夜の散歩（名前を変える）' })).toBeVisible();
   await expect(tiles(page)).toHaveCount(9);
+});
+
+test('the copy keys copy the progression while nothing is chosen, and copy a field as ever', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await seedSketch(page);
+  await openSketches(page);
+  // The menu shows the keys beside the item, and says them to assistive tech (#362).
+  await page.getByRole('button', { name: 'スケッチの操作' }).click();
+  const item = page.getByRole('menuitem', { name: 'コード進行をコピー' });
+  await expect(item).toHaveAttribute('aria-keyshortcuts', 'Control+C');
+  await expect(item).toContainText('Ctrl+C');
+  await page.keyboard.press('Escape');
+
+  const note = page.locator('.sk-bar [role="status"]');
+  await tiles(page).nth(1).click();
+  await page.keyboard.press('Control+c');
+  await expect(note).toHaveText('コピーしました');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(COPIED);
+
+  // In a field the keys copy what is chosen there, not the progression.
+  await page.keyboard.press('Delete');
+  await expect(tiles(page)).toHaveCount(8);
+  await expect(note).toBeEmpty();
+  await page.evaluate(() => navigator.clipboard.writeText('before'));
+  await page.getByRole('button', { name: '夜の散歩（名前を変える）' }).click();
+  // The browser's own copy key: ⌘C when the tests run on a Mac, though the page is told it is not one.
+  await page.getByRole('textbox', { name: 'スケッチの名前' }).press('ControlOrMeta+c');
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('夜の散歩');
+  await expect(note).toBeEmpty();
+});
+
+test.describe('on a touch screen', () => {
+  const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices['Pixel 7'];
+  test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch });
+
+  test('the menu does not show the copy keys', async ({ page }) => {
+    await seedSketch(page);
+    await openSketches(page);
+    await page.getByRole('button', { name: 'スケッチの操作' }).tap();
+    const item = page.getByRole('menuitem', { name: 'コード進行をコピー' });
+    await expect(item).toBeVisible();
+    const keys = item.locator('.sk-menu-key');
+    await expect(keys).toHaveCount(1);
+    await expect(keys).toBeHidden();
+  });
 });
