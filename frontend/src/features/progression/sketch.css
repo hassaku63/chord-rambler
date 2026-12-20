@@ -468,6 +468,18 @@
   box-shadow: 0 1px 2px var(--color-shadow);
 }
 
+/* The heading of the palette, and the way back to adding while a chord is chosen. */
+.sk-palette-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.sk-palette-head h2 {
+  margin: 0;
+}
+
 .sk-palette[aria-busy='true'] .sk-pads {
   opacity: 0.6;
 }
