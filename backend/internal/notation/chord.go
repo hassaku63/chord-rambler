@@ -55,6 +55,7 @@ var (
 	min3 = iv(3, material.Minor)
 	p5   = iv(5, material.Perfect)
 	min7 = iv(7, material.Minor)
+	maj9 = iv(9, material.Major)
 )
 
 // kinds is the vocabulary (docs/architecture/theory-conventions.md, 6).
@@ -76,6 +77,25 @@ var kinds = []kind{
 	{"m6", []string{"min6"}, []material.Interval{min3, p5, iv(6, material.Major)}, false},
 	{"m(add9)", []string{"min(add9)"}, []material.Interval{min3, p5, iv(9, material.Major)}, false},
 }
+
+// shorthands are the ninth, eleventh and thirteenth chords written without
+// parentheses, read as aliases only (#351): FormatChord writes these chords in
+// the display form, with the tensions in parentheses (Cm9 is Cm7(9)). 13 leaves
+// out the eleventh, which a player of C13 omits because it clashes with the
+// major third (Hutchinson, section 31.1,
+// https://musictheory.pugetsound.edu/mt21c/JazzChordBasics.html). No
+// tensions in parentheses follow a shorthand (docs/architecture/theory-conventions.md, 6).
+var shorthands = []kind{
+	{"9", nil, []material.Interval{maj3, p5, min7, maj9}, false},
+	{"maj9", []string{"M9", "Δ9"}, []material.Interval{maj3, p5, iv(7, material.Major), maj9}, false},
+	{"m9", []string{"min9"}, []material.Interval{min3, p5, min7, maj9}, false},
+	{"m11", []string{"min11"}, []material.Interval{min3, p5, min7, maj9, iv(11, material.Perfect)}, false},
+	{"13", nil, []material.Interval{maj3, p5, min7, maj9, iv(13, material.Major)}, false},
+}
+
+// readKinds are the kinds ParseChord reads: the vocabulary, then the
+// shorthands.
+var readKinds = slices.Concat(kinds, shorthands)
 
 // tension is a ninth, eleventh or thirteenth with its written name.
 type tension struct {
@@ -100,7 +120,7 @@ type spelling struct {
 // longest first, so that "m7" is tried before "m" and "" comes last.
 var kindSpellings, tensionSpellings = func() ([]spelling, []spelling) {
 	var ks, ts []spelling
-	for i, k := range kinds {
+	for i, k := range readKinds {
 		for _, text := range append([]string{k.name}, k.aliases...) {
 			ks = append(ks, withASCII(text, i)...)
 		}
@@ -125,7 +145,8 @@ func withASCII(text string, index int) []spelling {
 // ParseChord reads a chord name: a root (as ParseNoteName reads it), a kind,
 // tensions in parentheses after 7, maj7 and m7, and a bass after "/", such as
 // "C", "F♯m7(♭5)", "Bbmaj7(9,13)" or "C/E". The kinds and their aliases are
-// those of docs/architecture/theory-conventions.md, 6. It fails with a
+// those of docs/architecture/theory-conventions.md, 6, with the shorthands
+// such as "Cm9" and "C13". It fails with a
 // *ParseError that says where reading stopped.
 func ParseChord(s string) (material.Chord, error) {
 	c, rest, err := readChord(s)
@@ -144,7 +165,7 @@ func readChord(s string) (material.Chord, string, error) {
 	var k kind
 	for _, sp := range kindSpellings {
 		if strings.HasPrefix(rest, sp.text) {
-			k, rest = kinds[sp.index], rest[len(sp.text):]
+			k, rest = readKinds[sp.index], rest[len(sp.text):]
 			break
 		}
 	}
