@@ -99,9 +99,12 @@ test('a chosen chord is put in place, and the sketch copies and comes back after
   await expect(renamed).toBeFocused();
   await expect(list.getByRole('listitem').first()).toContainText('サビの案');
   await renamed.click();
+  // Enter that ends a Japanese conversion keeps the field open.
+  await field.dispatchEvent('keydown', { key: 'Enter', isComposing: true });
+  await expect(field).toBeFocused();
   await field.fill('別の名前');
   await field.press('Escape');
-  await expect(renamed).toBeVisible();
+  await expect(renamed).toBeFocused();
   await page.reload();
   await expect(list.getByRole('listitem').first()).toContainText('サビの案');
   // Only a sketch just started from a pattern or the dice shows the way to change a chord.

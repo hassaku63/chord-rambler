@@ -9,7 +9,7 @@ import { KEYS, parseProgression } from './useProgression';
  */
 export type Sketch = {
   id: string;
-  /** Shown in the list; numbered in the order sketches were made. */
+  /** Shown in the list; numbered in the order sketches were made, until the user renames it. */
   name: string;
   progression: Progression;
   tempo: number;

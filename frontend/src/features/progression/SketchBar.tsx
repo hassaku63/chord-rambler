@@ -70,6 +70,10 @@ function Title({ name, onRename }: { name: string; onRename: (name: string) => v
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => done(true, false)}
         onKeyDown={(e) => {
+          // Enter and Esc while a Japanese word is being converted belong to the conversion.
+          if (e.nativeEvent.isComposing) {
+            return;
+          }
           if (e.key === 'Enter') {
             done(true, true);
           } else if (e.key === 'Escape') {
