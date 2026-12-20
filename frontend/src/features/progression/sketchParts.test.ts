@@ -130,12 +130,15 @@ describe('the keys of the editing area', () => {
   });
 
   it.each([
-    { index: null, step: 1 as const, want: 0 },
-    { index: null, step: -1 as const, want: 3 },
-    { index: 3, step: 1 as const, want: 3 },
-    { index: 0, step: -1 as const, want: 0 },
-  ])('steps from $index by $step', ({ index, step, want }) => {
-    expect(stepped(index, 4, step)).toBe(want);
+    // null is the ＋ after the last chord (#341).
+    { index: null, count: 4, step: 1 as const, want: null },
+    { index: null, count: 4, step: -1 as const, want: 3 },
+    { index: 3, count: 4, step: 1 as const, want: null },
+    { index: 2, count: 4, step: 1 as const, want: 3 },
+    { index: 0, count: 4, step: -1 as const, want: 0 },
+    { index: null, count: 0, step: -1 as const, want: null },
+  ])('steps from $index of $count by $step', ({ index, count, step, want }) => {
+    expect(stepped(index, count, step)).toBe(want);
   });
 });
 

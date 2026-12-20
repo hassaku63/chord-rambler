@@ -132,47 +132,82 @@ function Tile(props: TileProps) {
   );
 }
 
+/**
+ * The box after the last chord: chosen, the palette adds after the last
+ * (#341). It is no chord, so that playing and reading leave it out.
+ */
+function AddBox({ at, selected, onAdd }: { at: number; selected: boolean; onAdd: () => void }) {
+  return (
+    <li className="sk-cell">
+      <button
+        type="button"
+        className="sk-add"
+        aria-pressed={selected}
+        aria-label={`${at + 1} 番目に足す`}
+        onClick={onAdd}
+      >
+        <span className="sk-add-mark" aria-hidden="true">
+          ＋
+        </span>
+        <span className="sk-add-word" aria-hidden="true">
+          足す
+        </span>
+      </button>
+    </li>
+  );
+}
+
 type RowProps = {
   slots: Slot[];
   reading: ReadingState;
+  /** The chord chosen, or null for the ＋ after the last. */
   selected: number | null;
   sounding: number | null;
   onSelect: (index: number) => void;
+  /** Chooses the ＋, so that the palette adds after the last chord. */
+  onAdd: () => void;
   /** Takes out the chord at the index; only the chosen tile offers it. */
   onRemove: (index: number) => void;
 };
 
 /**
- * The sketch's chords in time order, four to a line. A tile shows the chord,
- * its Roman numeral and the work of its function; the reading's resolution
- * shows after the chord that moves, and its cadence under the chord it ends on.
+ * The sketch's chords in time order, four to a line, and the ＋ after them.
+ * A tile shows the chord, its Roman numeral and the work of its function; the
+ * reading's resolution shows after the chord that moves, and its cadence
+ * under the chord it ends on.
  */
-export function ChordRow({ slots, reading, selected, sounding, onSelect, onRemove }: RowProps) {
+export function ChordRow(props: RowProps) {
+  const { slots, reading, selected, sounding, onSelect, onAdd, onRemove } = props;
   const read = reading.state === 'read' ? reading.reading.slots : [];
+  // The places of the chords, and one more for the ＋.
   const rows: number[][] = [];
-  slots.forEach((_, i) => {
+  for (let i = 0; i <= slots.length; i++) {
     if (i % ROW_LENGTH === 0) {
       rows.push([]);
     }
     rows.at(-1)?.push(i);
-  });
+  }
   return (
     <div className="sk-rows" aria-label="コードの並び" role="group">
       {rows.map((indexes) => (
         <ol key={indexes[0]} className="sk-row" start={(indexes[0] ?? 0) + 1}>
-          {indexes.map((i) => (
-            <Tile
-              key={i}
-              slot={slots[i] ?? { beats: 4 }}
-              index={i}
-              reading={chordReading(read[i])}
-              selected={selected === i}
-              sounding={sounding === i}
-              followed={i < slots.length - 1}
-              onSelect={onSelect}
-              onRemove={onRemove}
-            />
-          ))}
+          {indexes.map((i) =>
+            i === slots.length ? (
+              <AddBox key="add" at={i} selected={selected === null} onAdd={onAdd} />
+            ) : (
+              <Tile
+                key={i}
+                slot={slots[i] ?? { beats: 4 }}
+                index={i}
+                reading={chordReading(read[i])}
+                selected={selected === i}
+                sounding={sounding === i}
+                followed={i < slots.length - 1}
+                onSelect={onSelect}
+                onRemove={onRemove}
+              />
+            ),
+          )}
         </ol>
       ))}
     </div>
