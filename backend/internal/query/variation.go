@@ -85,7 +85,8 @@ func OutOfKey(c material.Chord, key material.Scale) OutOfKeyLabel {
 
 // variationShapes is the fixed list of variations for each quality of triad,
 // in order, as intervals above the root (the owner's list on #115, with the
-// tension chords of #351 after the ninth chord). The shapes follow the MusicXML 4.0 kind values
+// tension chords of #351 after the ninth chord). The shapes follow the
+// MusicXML 4.0 kind values
 // (https://www.w3.org/2021/06/musicxml40/musicxml-reference/data-types/kind-value/)
 // and Harte et al., ISMIR 2005, table 2
 // (https://archives.ismir.net/ismir2005/paper/000080.pdf): 6 and m6 add a
@@ -159,8 +160,8 @@ func interval(number int, q material.Quality) material.Interval {
 // order of the fixed list for the quality of its triad (material.Chord.Triad;
 // a bass is not looked at, so C/E has the list of C):
 //
-//   - major: the triad, maj7, 7, 6, add9, sus2, sus4, 7sus4, 9;
-//   - minor: the triad, m7, m6, m(add9), m9, sus2, sus4;
+//   - major: the triad, maj7, 7, 6, add9, sus2, sus4, 7sus4, 9, maj7(9), 7(9,13);
+//   - minor: the triad, m7, m6, m(add9), m9, m7(9,11), sus2, sus4;
 //   - diminished: the triad, m7♭5, dim7.
 //
 // Every variation is on the root of the chord and has no bass. The one equal

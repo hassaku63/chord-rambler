@@ -63,7 +63,7 @@
 | 一次情報 | `kind` の値は https://www.w3.org/2021/06/musicxml40/musicxml-reference/data-types/kind-value/ 、要素は https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/harmony/ 、`kind` は https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/kind/ 、`degree` は https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/degree/ 、`bass` は https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/bass/ 。どれも登録なしで読める |
 | 状態 | 現行。確かめた版は 4.0（Final Community Group Report、2021-06-01）。`function` の要素は 4.0 で非推奨 |
 | 当たるべき場面 | 和音名の読み書きを作る・変えるとき（表記のまとまり）。和音の種類の語彙や、テンションと変化の書き方を決めるとき。楽譜の形式と和音を交換するとき |
-| chord-rambler との接点 | `backend/internal/material` の和音（`Chord`）は、種類の名前を持たず、根音からの音程の集合で持つ。種類は見方として導く。和音名の 6 と m6 は `major-sixth`・`minor-sixth`（三和音に足した 6 度）に当たる。食い違い: MusicXML のバスは音名（`bass-step` と `bass-alter`）で、和音のバスは根音からの音程。add9 と m(add9) に当たる `kind` はなく、MusicXML では三和音の `kind` に `degree` で 9 度を足して表す |
+| chord-rambler との接点 | `backend/internal/material` の和音（`Chord`）は、種類の名前を持たず、根音からの音程の集合で持つ。種類は見方として導く。和音名の 6 と m6 は `major-sixth`・`minor-sixth`（三和音に足した 6 度）に当たる。食い違い: MusicXML のバスは音名（`bass-step` と `bass-alter`）で、和音のバスは根音からの音程。add9 と m(add9) に当たる `kind` はなく、MusicXML では三和音の `kind` に `degree` で 9 度を足して表す。変形の 7(9,13) も、dominant-13th が 11 度を含むので当たる `kind` がなく、dominant-ninth に `degree` で 13 度を足して表す |
 | 確認 | 2026-11-16 / 間隔 365 日 |
 
 ### Harte の和音の記法（Harte、Sandler、Abdallah、Gómez、ISMIR 2005）
