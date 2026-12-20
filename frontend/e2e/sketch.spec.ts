@@ -260,6 +260,14 @@ test('a typed chord name goes in as the engine writes it, and one it cannot read
   await field.fill('Cm');
   await expect(alert).toHaveText('');
   await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+
+  // In place of a chosen tile, a typed name goes in as the engine writes it too.
+  await tiles(page).nth(1).click();
+  await field.fill('G9');
+  await field.press('Enter');
+  await expect(tiles(page).nth(1).locator('.sk-tile-name')).toHaveText('G7(9)');
+  await expect(tiles(page)).toHaveCount(7);
+  await expect(status).toHaveText('G9 を G7(9) と書きました');
 });
 
 test('on a narrow screen the chord row stays at the top as a strip while the palette scrolls', async ({

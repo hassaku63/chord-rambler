@@ -36,6 +36,11 @@ export function withSigns(name: string): string {
  * engine's name goes in, so that a chord has one name on every tile; a name
  * the engine cannot read does not go in (#357). submit resolves with whether
  * the chord went in, so that the field keeps what was typed otherwise.
+ *
+ * The answer goes in by the take of the latest render, not of the one that
+ * sent it: a chord added or a tile chosen while waiting is kept, and the chord
+ * goes where the palette says it goes when it comes. Once the field is edited
+ * while waiting, the answer says nothing about a name no longer there.
  */
 export function useTypedChord(
   key: string,
@@ -44,6 +49,13 @@ export function useTypedChord(
 ): { note: TypedNote; submit: (typed: string) => Promise<boolean>; clear: () => void } {
   const [note, setNote] = useState<TypedNote>({ kind: 'none' });
   const asking = useRef<AbortController | null>(null);
+  const edited = useRef(false);
+  // Read through a call: the field may be edited while the answer is awaited.
+  const wasEdited = () => edited.current;
+  const latest = useRef(take);
+  useEffect(() => {
+    latest.current = take;
+  });
   useEffect(() => () => asking.current?.abort(), []);
 
   const submit = async (typed: string): Promise<boolean> => {
@@ -52,6 +64,7 @@ export function useTypedChord(
     }
     const controller = new AbortController();
     asking.current = controller;
+    edited.current = false;
     setNote({ kind: 'waiting' });
     try {
       const answer = await read(
@@ -63,24 +76,27 @@ export function useTypedChord(
       }
       const slot = answer.ok ? answer.reading.slots[0] : undefined;
       if (slot?.content !== 'chord') {
-        setNote({ kind: 'refused', name: typed });
+        setNote(wasEdited() ? { kind: 'none' } : { kind: 'refused', name: typed });
         return false;
       }
       const name = slot.chord.name;
-      take(name);
+      latest.current(name);
       setNote(
         withSigns(typed) === name ? { kind: 'none' } : { kind: 'rewritten', from: typed, to: name },
       );
       return true;
     } catch {
       if (!controller.signal.aborted) {
-        setNote({ kind: 'unreachable' });
+        setNote(wasEdited() ? { kind: 'none' } : { kind: 'unreachable' });
       }
       return false;
     } finally {
       asking.current = null;
     }
   };
-  const clear = () => setNote((n) => (n.kind === 'waiting' ? n : { kind: 'none' }));
+  const clear = () => {
+    edited.current = true;
+    setNote((n) => (n.kind === 'waiting' ? n : { kind: 'none' }));
+  };
   return { note, submit, clear };
 }

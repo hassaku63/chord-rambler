@@ -214,11 +214,12 @@ export function Palette({
             }}
             placeholder="例: Csus4"
             autoComplete="off"
-            aria-invalid={sentence.alert !== '' || undefined}
+            aria-invalid={typedNote.kind === 'refused' || undefined}
             aria-describedby={sentence.alert !== '' ? 'sk-typed-alert' : undefined}
           />
         </label>
-        <button type="submit" disabled={waiting}>
+        {/* aria-disabled, not disabled: the focus stays on the button that was pressed. */}
+        <button type="submit" aria-disabled={waiting || undefined}>
           {take}
         </button>
       </form>

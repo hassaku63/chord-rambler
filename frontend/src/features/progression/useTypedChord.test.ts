@@ -116,6 +116,54 @@ describe('useTypedChord', () => {
   });
 });
 
+describe('useTypedChord while waiting', () => {
+  /** A reader whose answer comes when the test gives it. */
+  function held() {
+    let give: (a: ReadingAnswer) => void = () => undefined;
+    const read = vi.fn(() => new Promise<ReadingAnswer>((resolve) => (give = resolve)));
+    return { read, give: (a: ReadingAnswer) => give(a) };
+  }
+
+  it('puts the answer in by the latest take, so that a change made while waiting is kept', async () => {
+    const { read, give } = held();
+    const before = vi.fn();
+    const after = vi.fn();
+    const { result, rerender } = renderHook(({ take }) => useTypedChord('C', take, read), {
+      initialProps: { take: before },
+    });
+
+    let sent: Promise<boolean> = Promise.resolve(false);
+    act(() => {
+      sent = result.current.submit('Dm9');
+    });
+    rerender({ take: after });
+    await act(async () => {
+      give(readingOf('Dm7(9)'));
+      await sent;
+    });
+
+    expect(before).not.toHaveBeenCalled();
+    expect(after).toHaveBeenCalledWith('Dm7(9)');
+  });
+
+  it('says nothing of a refused name once the field was edited while waiting', async () => {
+    const { read, give } = held();
+    const { result } = renderHook(() => useTypedChord('C', vi.fn(), read));
+
+    let sent: Promise<boolean> = Promise.resolve(false);
+    act(() => {
+      sent = result.current.submit('Cxyz');
+    });
+    act(() => result.current.clear());
+    await act(async () => {
+      give(refused);
+      await sent;
+    });
+
+    expect(result.current.note).toEqual({ kind: 'none' });
+  });
+});
+
 describe('withSigns', () => {
   it.each([
     ['F#m', 'F♯m'],
