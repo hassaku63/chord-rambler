@@ -86,6 +86,14 @@
   font-size: 0.85rem;
 }
 
+/* The way of the keys is not shown to an input that cannot hover, as a touch screen (#343):
+   by what the input can do, not by the kind of device. */
+@media (hover: none) {
+  .sk-keys {
+    display: none;
+  }
+}
+
 .sk-field {
   display: inline-flex;
   align-items: center;

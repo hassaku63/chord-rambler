@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { expect, test } from '@playwright/test';
+import { devices, expect, test } from '@playwright/test';
 
 const WCAG_A_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -235,6 +235,51 @@ test('on a wide screen the chord row shows no strip', async ({ page }) => {
   await palette(page);
   await page.getByRole('textbox', { name: 'コード名で入れる' }).scrollIntoViewIfNeeded();
   await expect(page.locator('.sk-strip')).toBeHidden();
+});
+
+test.describe('on a touch screen', () => {
+  // The phone's screen and touch, in the project's browser (a device's browser type forces a worker).
+  const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices['Pixel 7'];
+  test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch });
+
+  test('the way of the keys does not show, and a double tap on a pad adds it once', async ({
+    page,
+  }) => {
+    await openSketches(page);
+    await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).tap();
+    await page.getByRole('button', { name: '■ 止める' }).tap();
+    await expect(tiles(page)).toHaveCount(4);
+    const keys = page.getByText('Esc で＋を選ぶと、末尾に足すに戻ります。Delete で消します。');
+
+    // A chosen tile: the panel says no word of Esc or Delete (#343).
+    await tiles(page).nth(2).tap();
+    await expect(page.getByRole('heading', { name: '3 番目の Am を替える' })).toBeVisible();
+    await expect(keys).toBeHidden();
+
+    // A double tap hears the pad and then takes it, once.
+    await addBox(page, 5).tap();
+    const pads = await palette(page);
+    const pad = pads.getByRole('button', { name: /^Dm ii .*を聴く$/ });
+    await pad.scrollIntoViewIfNeeded();
+    const box = await pad.boundingBox();
+    const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
+    const y = (box?.y ?? 0) + (box?.height ?? 0) / 2;
+    await page.touchscreen.tap(x, y);
+    await page.touchscreen.tap(x, y);
+    await expect(tiles(page)).toHaveCount(5);
+    await expect(tiles(page).nth(4)).toContainText('Dm');
+    await page.waitForTimeout(500);
+    await expect(tiles(page)).toHaveCount(5);
+  });
+});
+
+test('with a mouse the way of the keys shows while a tile is chosen', async ({ page }) => {
+  await openSketches(page);
+  await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
+  await tiles(page).nth(2).click();
+  await expect(
+    page.getByText('Esc で＋を選ぶと、末尾に足すに戻ります。Delete で消します。'),
+  ).toBeVisible();
 });
 
 for (const width of [360, 768, 1280]) {
