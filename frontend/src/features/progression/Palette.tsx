@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Candidate, SlotCandidate } from '@/shared/api/client';
 import { TERMS, wordFor } from './terms';
+import type { TypedNote } from './useTypedChord';
 import { KEY_TRIADS, OUTSIDE_KINDS } from './words';
 
 /** What a pad needs of a candidate, whether it is for the next chord or for one in place. */
@@ -107,16 +108,46 @@ type PaletteProps = {
   trying: string | null;
   onTry: (chord: PadChord) => void;
   onTake: (chord: PadChord) => void;
-  onTyped: (name: string) => void;
+  /** Resolves with whether the typed chord went in; the field keeps the text otherwise. */
+  onTyped: (name: string) => Promise<boolean>;
+  /** What the field says under it: the name as the engine wrote it, or why nothing went in. */
+  typedNote: TypedNote;
+  onTypedEdit: () => void;
 };
+
+/** The sentence under the field for a typed chord name (#357). */
+function typedSentence(note: TypedNote): { status: string; alert: string } {
+  switch (note.kind) {
+    case 'rewritten':
+      return { status: `${note.from} を ${note.to} と書きました`, alert: '' };
+    case 'refused':
+      return { status: '', alert: `${note.name} は読めません。例: Dm7、Cm7(9)、G13` };
+    case 'unreachable':
+      return { status: '', alert: 'サーバーにつながりません。' };
+    default:
+      return { status: '', alert: '' };
+  }
+}
 
 /**
  * The chords to try and take. The seven of the key keep their places (and
  * the keys 1 to 7), so that the hand learns them; each says in a word what it
  * would do here, as the engine reads it.
  */
-export function Palette({ mode, groups, busy, trying, onTry, onTake, onTyped }: PaletteProps) {
+export function Palette({
+  mode,
+  groups,
+  busy,
+  trying,
+  onTry,
+  onTake,
+  onTyped,
+  typedNote,
+  onTypedEdit,
+}: PaletteProps) {
   const [typed, setTyped] = useState('');
+  const waiting = typedNote.kind === 'waiting';
+  const sentence = typedSentence(typedNote);
   const take = mode.kind === 'add' ? '足す' : '替える';
   const heading =
     mode.kind === 'add'
@@ -162,9 +193,14 @@ export function Palette({ mode, groups, busy, trying, onTry, onTake, onTyped }: 
         className="sk-typed"
         onSubmit={(event) => {
           event.preventDefault();
-          if (typed.trim() !== '') {
-            onTyped(typed.trim());
-            setTyped('');
+          const name = typed.trim();
+          if (name !== '' && !waiting) {
+            void onTyped(name).then((took) => {
+              // Only what went in leaves the field, not what was typed since.
+              if (took) {
+                setTyped((now) => (now.trim() === name ? '' : now));
+              }
+            });
           }
         }}
       >
@@ -172,13 +208,28 @@ export function Palette({ mode, groups, busy, trying, onTry, onTake, onTyped }: 
           コード名で入れる
           <input
             value={typed}
-            onChange={(e) => setTyped(e.target.value)}
+            onChange={(e) => {
+              setTyped(e.target.value);
+              onTypedEdit();
+            }}
             placeholder="例: Csus4"
             autoComplete="off"
+            aria-invalid={typedNote.kind === 'refused' || undefined}
+            aria-describedby={sentence.alert !== '' ? 'sk-typed-alert' : undefined}
           />
         </label>
-        <button type="submit">{take}</button>
+        {/* aria-disabled, not disabled: the focus stays on the button that was pressed. */}
+        <button type="submit" aria-disabled={waiting || undefined}>
+          {take}
+        </button>
       </form>
+      {/* Both lines are there from the start, so that what comes into them is read (#357). */}
+      <p className="sk-typed-note" role="status">
+        {sentence.status}
+      </p>
+      <p className="sk-typed-note" id="sk-typed-alert" role="alert">
+        {sentence.alert}
+      </p>
     </section>
   );
 }

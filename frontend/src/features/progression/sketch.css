@@ -622,6 +622,22 @@
   width: 8rem;
 }
 
+/* The lines under the field: empty, they take no room, and stay in the page to be read. */
+.sk-typed-note {
+  margin: 0.3rem 0 0;
+  font-size: 0.85rem;
+  color: var(--color-ink-muted);
+}
+
+.sk-typed-note:empty {
+  margin: 0;
+}
+
+/* Why nothing went in reads stronger than a note that it did. */
+.sk-typed-note[role='alert'] {
+  color: var(--color-ink);
+}
+
 .sk-side {
   display: flex;
   flex-direction: column;

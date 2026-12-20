@@ -205,28 +205,69 @@ test('the panel marks the notes held from the chord before', async ({ page }) =>
   await expect(held).toHaveText(['F（前と同じ）', 'A（前と同じ）']);
 });
 
-test('a chord name written without parentheses is read as its tensions', async ({ page }) => {
+test('a typed chord name goes in as the engine writes it, and one it cannot read stays in the field', async ({
+  page,
+}) => {
   await openSketches(page);
   await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
   await page.getByRole('button', { name: '■ 止める' }).click();
   const field = page.getByRole('textbox', { name: 'コード名で入れる' });
-  // The tile keeps the name as written, as for CM7; the engine reads Dm9 as
-  // ii7(9), and G13 without the eleventh as V7(9,13) (#351).
+  const status = page.locator('.sk-typed-note[role="status"]');
+  const alert = page.locator('#sk-typed-alert');
+  const last = () => tiles(page).last();
+
+  // Dm9 goes in as Dm7(9), read as ii7(9), and the field says so (#357, #351).
   await field.fill('Dm9');
   await field.press('Enter');
   await expect(tiles(page)).toHaveCount(5);
-  await expect(tiles(page).last().locator('.sk-tile-name')).toHaveText('Dm9');
-  await expect(tiles(page).last().locator('.sk-tile-roman')).toHaveText('ii7(9)');
-  await field.fill('G13');
+  await expect(last().locator('.sk-tile-name')).toHaveText('Dm7(9)');
+  await expect(last().locator('.sk-tile-roman')).toHaveText('ii7(9)');
+  await expect(status).toHaveText('Dm9 を Dm7(9) と書きました');
+  await expect(field).toHaveValue('');
+
+  // F#m differs only in the way of typing the sign: it goes in as F♯m, and nothing is said.
+  await field.fill('F#m');
+  await expect(status).toHaveText('');
   await field.press('Enter');
   await expect(tiles(page)).toHaveCount(6);
-  await expect(tiles(page).last().locator('.sk-tile-roman')).toHaveText('V7(9,13)');
-  // G13 has no C, its eleventh.
-  await tiles(page).last().click();
+  await expect(last().locator('.sk-tile-name')).toHaveText('F♯m');
+  await expect(status).toHaveText('');
+
+  // G13 leaves out the eleventh: no C among its members.
+  await field.fill('G13');
+  await field.press('Enter');
+  await expect(tiles(page)).toHaveCount(7);
+  await expect(last().locator('.sk-tile-name')).toHaveText('G7(9,13)');
+  await last().click();
   const members = page.getByRole('region', { name: 'しくみ' }).locator('.sk-members > span');
   await expect
     .poll(async () => (await members.textContent())?.replaceAll('（前と同じ）', ''))
     .toBe('G B D F A E');
+  await page.keyboard.press('Escape');
+
+  // Cxyz does not go in: it stays in the field, marked, with a sentence in plain words.
+  await field.fill('Cxyz');
+  await field.press('Enter');
+  await expect(alert).toHaveText('Cxyz は読めません。例: Dm7、Cm7(9)、G13');
+  await expect(tiles(page)).toHaveCount(7);
+  await expect(field).toHaveValue('Cxyz');
+  await expect(field).toHaveAttribute('aria-invalid', 'true');
+  await expect(field).toHaveAccessibleDescription('Cxyz は読めません。例: Dm7、Cm7(9)、G13');
+  await expect(page.locator('.sk-notice')).toHaveCount(0);
+  expect(await violations(page)).toEqual([]);
+
+  // Typing again takes the mark away.
+  await field.fill('Cm');
+  await expect(alert).toHaveText('');
+  await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+
+  // In place of a chosen tile, a typed name goes in as the engine writes it too.
+  await tiles(page).nth(1).click();
+  await field.fill('G9');
+  await field.press('Enter');
+  await expect(tiles(page).nth(1).locator('.sk-tile-name')).toHaveText('G7(9)');
+  await expect(tiles(page)).toHaveCount(7);
+  await expect(status).toHaveText('G9 を G7(9) と書きました');
 });
 
 test('on a narrow screen the chord row stays at the top as a strip while the palette scrolls', async ({
@@ -240,6 +281,8 @@ test('on a narrow screen the chord row stays at the top as a strip while the pal
   for (const chord of ['Dm', 'Em', 'F', 'G', 'C']) {
     await field.fill(chord);
     await field.press('Enter');
+    // The name is read before it goes in; the field empties when it has (#357).
+    await expect(field).toHaveValue('');
   }
   await expect(tiles(page)).toHaveCount(9);
   const strip = page.locator('.sk-strip');
