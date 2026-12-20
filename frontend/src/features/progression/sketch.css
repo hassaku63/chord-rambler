@@ -263,6 +263,98 @@
   flex: 1;
 }
 
+/* The sketch's less frequent actions: one quiet button, a list that drops below it (#361). */
+.sk-menu {
+  position: relative;
+  /* At the end of its line even when the bar wraps, so that the list opens on the screen. */
+  margin-inline-start: auto;
+}
+
+.sk-screen .sk-menu-button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.sk-screen .sk-menu-button[aria-expanded='true'] {
+  background: var(--color-chosen);
+}
+
+.sk-menu-list {
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: 0;
+  top: calc(100% + 0.25rem);
+  display: flex;
+  flex-direction: column;
+  min-width: 12rem;
+  padding: 0.35rem;
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px var(--color-dot),
+    0 0.5rem 1.25rem -0.5rem var(--color-shadow);
+}
+
+.sk-screen .sk-menu-list button {
+  min-height: 2.75rem;
+  padding: 0 0.85rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: none;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.sk-screen .sk-menu-list button:focus-visible {
+  background: var(--color-chosen);
+}
+
+.sk-screen .sk-menu-list button[aria-disabled='true'] {
+  color: var(--color-ink-muted);
+  cursor: default;
+}
+
+.sk-screen .sk-menu-list button[aria-disabled='true']:hover {
+  background: none;
+}
+
+/* An action that throws away sits a little apart from the others. */
+.sk-screen .sk-menu-list .sk-menu-apart {
+  margin-top: 0.35rem;
+}
+
+/*
+ * The note has a line of its own under the menu, kept even while it is empty, so
+ * that saying it was copied moves nothing (#361). The field shown when it could
+ * not copy does push the chords down.
+ */
+.sk-copy-note {
+  order: 1;
+  flex-basis: 100%;
+  min-height: 1.5em;
+  margin: -0.5rem 0 0;
+  color: var(--color-ink-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  text-align: end;
+}
+
+.sk-copy-text {
+  order: 2;
+  flex-basis: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  resize: none;
+}
+
 .sk-check {
   display: inline-flex;
   align-items: center;

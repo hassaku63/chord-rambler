@@ -4,6 +4,9 @@ import type { Sketch } from './sketchbook';
 import { MAX_TEMPO, MIN_TEMPO } from './schedule';
 import type { LoopPlayback } from './useLoopPlayback';
 import { KEYS } from './useProgression';
+import { progressionText } from './progressionText';
+import { SketchMenu } from './SketchMenu';
+import { useCopyText } from './useCopyText';
 import type { ReadingState } from './useProgressionReading';
 import type { SketchbookState } from './useSketchbook';
 
@@ -14,7 +17,6 @@ type SketchBarProps = {
   reading: ReadingState;
 };
 
-/** Above the chords: the sketch's key, tempo and copies, then playing and the reading in a line. */
 /** The tempo as typed: kept as text while it is typed, set when it is left or entered. */
 function Tempo({ tempo, onSet }: { tempo: number; onSet: (tempo: number) => void }) {
   const [draft, setDraft] = useState<string | null>(null);
@@ -98,8 +100,24 @@ function Title({ name, onRename }: { name: string; onRename: (name: string) => v
   );
 }
 
+/** What came of copying the progression, on the line under the menu. */
+function copySentence(state: 'idle' | 'copied' | 'failed') {
+  if (state === 'copied') {
+    return 'コピーしました';
+  }
+  return state === 'failed'
+    ? '自動でコピーできませんでした。選んである文字をコピーしてください'
+    : '';
+}
+
+/**
+ * Above the chords: the sketch's name, key and tempo, with its less frequent
+ * actions in a menu; then playing and the reading in a line.
+ */
 export function SketchBar({ sketch, book, playback, reading }: SketchBarProps) {
   const empty = sketch.progression.slots.length === 0;
+  const text = progressionText(sketch);
+  const copied = useCopyText(text);
   return (
     <>
       <div className="sk-bar">
@@ -119,12 +137,28 @@ export function SketchBar({ sketch, book, playback, reading }: SketchBarProps) {
           元に戻す
         </button>
         <span className="sk-spacer" />
-        <button type="button" onClick={book.duplicate}>
-          複製する
-        </button>
-        <button type="button" onClick={() => book.remove(sketch.id)}>
-          消す
-        </button>
+        <SketchMenu
+          items={[
+            { label: '複製する', onSelect: book.duplicate },
+            { label: 'コード進行をコピー', onSelect: copied.copy, disabled: empty },
+            { label: '消す', onSelect: () => book.remove(sketch.id), apart: true },
+          ]}
+        />
+        <p className="sk-copy-note" id="sk-copy-note" role="status">
+          {copySentence(copied.note.state)}
+        </p>
+        {copied.note.state === 'failed' && (
+          <textarea
+            className="sk-copy-text"
+            aria-label="コピーするコード進行"
+            aria-describedby="sk-copy-note"
+            readOnly
+            autoFocus
+            rows={text.split('\n').length}
+            value={copied.note.text}
+            onFocus={(e) => e.target.select()}
+          />
+        )}
       </div>
       <div className="sk-transport">
         {playback.playing !== null ? (
