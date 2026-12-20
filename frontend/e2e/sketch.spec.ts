@@ -87,6 +87,12 @@ test('a chosen chord is put in place, and the sketch copies and comes back after
   await page.reload();
   await expect(list.getByRole('listitem')).toHaveCount(2);
   await expect(tiles(page).nth(2)).toContainText('Em');
+  // Only a sketch just started from a pattern or the dice shows the way to change a chord.
+  await expect(startHint(page)).toBeHidden();
+  await page.getByRole('button', { name: '＋ 新しいスケッチ' }).click();
+  await page.getByRole('button', { name: 'まっさらから始める' }).click();
+  await expect(tiles(page)).toHaveCount(0);
+  await expect(startHint(page)).toBeHidden();
 });
 
 for (const width of [360, 768, 1280]) {

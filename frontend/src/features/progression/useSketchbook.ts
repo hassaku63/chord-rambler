@@ -61,8 +61,7 @@ export type Removed = { sketch: Sketch; index: number; active: string | null };
 export type SketchbookState = {
   book: Sketchbook;
   sketch: Sketch | null;
-  /** Opens a new sketch with the chords, in the key. */
-  /** Starts a sketch and opens it; answers its id. */
+  /** Opens a new sketch with the chords, in the key, and answers its id. */
   create: (key: string, chords: string[]) => string;
   duplicate: () => void;
   open: (id: string) => void;
