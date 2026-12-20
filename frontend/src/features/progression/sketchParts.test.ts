@@ -1,11 +1,20 @@
 import type { KeyboardEvent } from 'react';
 import { describe, expect, it } from 'vitest';
-import type { Candidate, ProgressionReading } from '@/shared/api/client';
+import type { Candidate, Progression, ProgressionReading } from '@/shared/api/client';
 import { chained } from './Chain';
 import { summaryOf } from './ChordRow';
 import { arrange, representativeOf } from './Palette';
 import type { ReadingState } from './useProgressionReading';
-import { commandOf, heldFrom, membersAt, pitchClassOf, stepped } from './useSketchEditor';
+import type { PadChord } from './Palette';
+import type { SlotCandidatesState } from './useSlotCandidates';
+import {
+  commandOf,
+  detailOf,
+  heldFrom,
+  pitchClassOf,
+  soundingAt,
+  stepped,
+} from './useSketchEditor';
 
 /** A candidate with the fields the sketch screen reads; the rest of the contract is left out. */
 function candidate(name: string, numeral: string, kind = 'diatonic', branch = false): Candidate {
@@ -164,17 +173,49 @@ describe('chained', () => {
 });
 
 describe('the notes held from the chord before', () => {
-  const chord = (notes: string[]) => ({ content: 'chord', members: { notes } });
+  const chord = (notes: string[]) => ({
+    content: 'chord',
+    chord: { basis: 'definition', name: 'X' },
+    members: { basis: 'definition', notes },
+    reading: {
+      basis: 'school',
+      kind: 'diatonic',
+      function: 'none',
+      modes: [],
+      fromParallelMinor: false,
+    },
+    resolution: { basis: 'school', resolution: 'none' },
+    cadence: { basis: 'school', cadence: 'none' },
+    tensionCautions: { basis: 'school', cautions: [] },
+  });
+  const progression = {
+    key: 'C',
+    slots: [
+      { beats: 4, content: 'chord', chord: 'Am' },
+      { beats: 4, content: 'none' },
+      { beats: 4, content: 'chord', chord: 'C/B♭' },
+      { beats: 4, content: 'chord', chord: 'F' },
+    ],
+  } as unknown as Progression;
   const reading = {
     state: 'read',
-    reading: { slots: [chord(['A', 'C', 'E']), { content: 'none' }, chord(['C♯', 'E', 'G♯'])] },
+    reading: {
+      slots: [
+        chord(['A', 'C', 'E']),
+        { content: 'none' },
+        chord(['C', 'E', 'G']),
+        chord(['F', 'A', 'C']),
+      ],
+    },
   } as unknown as ReadingState;
+  const waiting = { state: 'waiting' } as unknown as ReadingState;
 
-  it('reads the notes of a chord, and none for a rest, no place or no reading', () => {
-    expect(membersAt(0, reading)).toEqual(['A', 'C', 'E']);
-    expect(membersAt(1, reading)).toBeNull();
-    expect(membersAt(-1, reading)).toBeNull();
-    expect(membersAt(0, { state: 'waiting' } as unknown as ReadingState)).toBeNull();
+  it('reads the notes a chord sounds, its bass too, and none for a rest, no place or no reading', () => {
+    expect(soundingAt(0, progression, reading)).toEqual(['A', 'C', 'E']);
+    expect(soundingAt(2, progression, reading)).toEqual(['C', 'E', 'G', 'B♭']);
+    expect(soundingAt(1, progression, reading)).toBeNull();
+    expect(soundingAt(-1, progression, reading)).toBeNull();
+    expect(soundingAt(0, progression, waiting)).toBeNull();
   });
 
   it.each([
@@ -184,6 +225,48 @@ describe('the notes held from the chord before', () => {
     { members: ['C', 'E', 'G'], before: null, want: [] },
   ])('holds $want of $members after $before', ({ members, before, want }) => {
     expect(heldFrom(members, before)).toEqual(want);
+  });
+
+  const heard = (name: string, notes: string[]) =>
+    ({ ...candidate(name, ''), members: { basis: 'definition', notes } }) as PadChord;
+  const none = { state: 'waiting' } as unknown as SlotCandidatesState;
+
+  it.each([
+    // A tile chosen: the tile before it; the first has none, nor one after a rest.
+    { what: 'F chosen', pad: null, index: 3, read: reading, want: ['C'] },
+    { what: 'Am chosen first', pad: null, index: 0, read: reading, want: [] },
+    { what: 'C/B♭ chosen after a rest', pad: null, index: 2, read: reading, want: [] },
+    // A pad heard to add follows the last chord; to put in place, the tile before the one chosen.
+    {
+      what: 'Dm to add',
+      pad: heard('Dm', ['D', 'F', 'A']),
+      index: null,
+      read: reading,
+      want: ['F', 'A'],
+    },
+    {
+      what: 'Gm in place of F',
+      pad: heard('Gm', ['G', 'B♭', 'D']),
+      index: 3,
+      read: reading,
+      want: ['G', 'B♭'],
+    },
+    {
+      what: 'Em in place of Am',
+      pad: heard('Em', ['E', 'G', 'B']),
+      index: 0,
+      read: reading,
+      want: [],
+    },
+    {
+      what: 'Dm while not read',
+      pad: heard('Dm', ['D', 'F', 'A']),
+      index: null,
+      read: waiting,
+      want: [],
+    },
+  ])('holds $want for $what', ({ pad, index, read, want }) => {
+    expect(detailOf(pad, index, progression, read, none)?.held).toEqual(want);
   });
 });
 
@@ -196,6 +279,9 @@ describe('pitchClassOf', () => {
     { note: 'C♭', want: 11 },
     { note: 'F𝄪', want: 7 },
     { note: 'B𝄫', want: 9 },
+    // The members repeat the sign for a double sharp or flat.
+    { note: 'F♯♯', want: 7 },
+    { note: 'B♭♭', want: 9 },
     { note: 'H', want: null },
     { note: 'C#', want: null },
     { note: '', want: null },

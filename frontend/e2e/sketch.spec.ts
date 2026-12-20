@@ -181,7 +181,7 @@ test('the panel marks the notes held from the chord before', async ({ page }) =>
   const panel = page.getByRole('region', { name: 'しくみ' });
   const held = panel.locator('.sk-held');
 
-  // F after Am: A and C stay, spelled the same (#348).
+  // F after Am: A and C sound in both (#348).
   await tiles(page).nth(3).click();
   await expect(panel).toContainText('構成音');
   await expect(held).toHaveText(['A（前と同じ）', 'C（前と同じ）']);

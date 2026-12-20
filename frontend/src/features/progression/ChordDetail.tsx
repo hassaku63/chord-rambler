@@ -10,7 +10,7 @@ export type DetailSubject = {
   /** The chord and where it is: 「Am（2 番目）」, 「G（足すなら 5 番目）」. */
   title: string;
   members: string[];
-  /** The members held from the chord before, spelled the same (#348). */
+  /** The members of a pitch class the chord before sounds too (#348). */
   held: string[];
   sentences: Sentence[] | null;
   /** The labels to show when the engine gives no sentences for the chord. */

@@ -62,21 +62,32 @@ export function stepped(index: number | null, count: number, step: -1 | 1): numb
 }
 
 /**
- * The notes of the chord at the place, as the reading spells them; null for
- * no place, a rest or a blank, or while the sketch is not read.
+ * The notes the chord at the place sounds: its members as the reading spells
+ * them, and its bass from the name after the slash (C/B♭), as the engine
+ * counts common tones (relation.CommonTones). Null for no place, a rest or a
+ * blank, or while the sketch is not read.
  */
-export function membersAt(at: number, reading: ReadingState): string[] | null {
+export function soundingAt(
+  at: number,
+  progression: Progression,
+  reading: ReadingState,
+): string[] | null {
   const slot = reading.state === 'read' ? reading.reading.slots[at] : undefined;
-  return slot?.content === 'chord' ? slot.members.notes : null;
+  if (slot?.content !== 'chord') {
+    return null;
+  }
+  const bass = progression.slots[at]?.chord?.split('/')[1];
+  return bass === undefined ? slot.members.notes : [...slot.members.notes, bass];
 }
 
 const LETTERS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const ALTERS: Record<string, number> = { '♯': 1, '♭': -1, '𝄪': 2, '𝄫': -2 };
 
 /**
- * The pitch class of a spelled note as the reading writes it (C♯ and D♭ are
- * 1; docs/architecture/theory-conventions.md, 6); null for a name it does not
- * write.
+ * The pitch class of a spelled note (C♯ and D♭ are 1): the members repeat the
+ * sign (F♯♯), the chord names write 𝄪 and 𝄫
+ * (docs/architecture/theory-conventions.md, 6). Null for a name it does not
+ * read.
  */
 export function pitchClassOf(note: string): number | null {
   // Array.from splits by code point: 𝄪 and 𝄫 lie outside the basic plane.
@@ -122,7 +133,8 @@ export function detailOf(
         ? `${progression.slots.length + 1} 番目に足すなら`
         : `${index + 1} 番目に替えるなら`;
     // Added, it follows the last chord; put in place, the chord before the one chosen.
-    const before = membersAt(index === null ? progression.slots.length - 1 : index - 1, reading);
+    const at = index === null ? progression.slots.length - 1 : index - 1;
+    const before = soundingAt(at, progression, reading);
     return {
       title: `${heard.chord.name}（${would}）`,
       members: heard.members.notes,
@@ -145,7 +157,7 @@ export function detailOf(
   return {
     title: `${name}（${index + 1} 番目）`,
     members,
-    held: heldFrom(members, membersAt(index - 1, reading)),
+    held: heldFrom(members, soundingAt(index - 1, progression, reading)),
     sentences: same?.explanation.mechanism ?? null,
     rows: slot === undefined ? [] : labelRows(slot).filter((r) => r.term !== '構成音'),
   };
