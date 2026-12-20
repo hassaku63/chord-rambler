@@ -10,7 +10,7 @@ import (
 )
 
 // ErrChordKind reports a chord kind outside the vocabulary or its aliases
-// (docs/architecture/theory-conventions.md, 6), such as "-" or "9".
+// (docs/architecture/theory-conventions.md, 6), such as "-" or "11".
 var ErrChordKind = errors.New("unknown chord kind")
 
 // ErrUnclosedParen reports a "(" without its ")".

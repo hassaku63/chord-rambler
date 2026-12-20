@@ -215,18 +215,18 @@ test('a chord name written without parentheses is read as its tensions', async (
   await field.fill('Dm9');
   await field.press('Enter');
   await expect(tiles(page)).toHaveCount(5);
-  await expect(tiles(page).last()).toContainText('Dm9');
-  await expect(tiles(page).last()).toContainText('ii7(9)');
+  await expect(tiles(page).last().locator('.sk-tile-name')).toHaveText('Dm9');
+  await expect(tiles(page).last().locator('.sk-tile-roman')).toHaveText('ii7(9)');
   await field.fill('G13');
   await field.press('Enter');
   await expect(tiles(page)).toHaveCount(6);
-  await expect(tiles(page).last()).toContainText('V7(9,13)');
+  await expect(tiles(page).last().locator('.sk-tile-roman')).toHaveText('V7(9,13)');
   // G13 has no C, its eleventh.
   await tiles(page).last().click();
   const members = page.getByRole('region', { name: 'しくみ' }).locator('.sk-members > span');
-  await expect(members).toHaveText(/^G(（前と同じ）)? B /);
-  const notes = (await members.textContent())?.replaceAll('（前と同じ）', '');
-  expect(notes).toBe('G B D F A E');
+  await expect
+    .poll(async () => (await members.textContent())?.replaceAll('（前と同じ）', ''))
+    .toBe('G B D F A E');
 });
 
 test('on a narrow screen the chord row stays at the top as a strip while the palette scrolls', async ({

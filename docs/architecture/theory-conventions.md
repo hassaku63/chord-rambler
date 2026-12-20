@@ -97,8 +97,7 @@
   - Hutchinson（数字の規則）: https://musictheory.pugetsound.edu/mt21c/ChordSymbolSpecifics.html
   - 洗足（括弧）: https://www.senzoku-online.jp/theory/chord/ch07_02.html
   - Hutchinson（31.1。数の小さい音を含むこと、C13 の 11 度を奏者が省くこと、`maj`・`Δ` に続く 9・11・13）: https://musictheory.pugetsound.edu/mt21c/JazzChordBasics.html
-  - MusicXML 4.0 の和音の種類（dominant-ninth、major-ninth、minor-ninth、minor-11th、dominant-13th。11th と 13th は下の和音に 1 つ足す形で定める）: https://www.w3.org/2021/06/musicxml40/musicxml-reference/data-types/kind-value/
-  - MusicXML 4.0 の和音の種類（6 と m6 は三和音に足した 6 度。`major-sixth`・`minor-sixth`）: https://www.w3.org/2021/06/musicxml40/musicxml-reference/data-types/kind-value/
+  - MusicXML 4.0 の和音の種類（6 と m6 は三和音に足した 6 度。`major-sixth`・`minor-sixth`。9・11・13 の dominant-ninth、major-ninth、minor-ninth、minor-11th、dominant-13th は、下の和音に 1 つ足す形で定める）: https://www.w3.org/2021/06/musicxml40/musicxml-reference/data-types/kind-value/
   - Harte ほか（ISMIR 2005。6 と m6 の音程の `maj6 (3,5,6)`・`min6 (b3,5,6)`、足す音を括弧の中にコンマで並べること、`/` のあとのバス、`B` と `b` を大文字・小文字で分けること）: https://archives.ismir.net/ismir2005/paper/000080.pdf
   - Tymoczko、Gotham、Cuthbert、Ariza（RomanText。ISMIR 2019。大文字は長、小文字は短、増の `+`、根音を上げ下げする前置の変化記号、`/` のあとの向かう先）: https://archives.ismir.net/ismir2019/paper/000012.pdf 。減と半減の記号（RomanText は `o` と `/o`）は、この出どころと違う（`.claude/skills/standards/index.md`）
 - **独自の規約**（定めた規則が教材に見つからないもの）:
