@@ -32,7 +32,7 @@ func TestVariationsOfDmInC(t *testing.T) {
 		}
 		names = append(names, n.Chord.Name)
 	}
-	if want := []string{"Dm", "Dm7", "Dm6", "Dm(add9)", "Dm7(9)", "Dsus2", "Dsus4"}; !slices.Equal(names, want) {
+	if want := []string{"Dm", "Dm7", "Dm6", "Dm(add9)", "Dm7(9)", "Dm7(9,11)", "Dsus2", "Dsus4"}; !slices.Equal(names, want) {
 		t.Fatalf("variations %q, want %q", names, want)
 	}
 	want := `{"chord": {"basis": "definition", "name": "Dm"}, "isInput": true,

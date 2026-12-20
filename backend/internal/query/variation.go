@@ -84,36 +84,46 @@ func OutOfKey(c material.Chord, key material.Scale) OutOfKeyLabel {
 }
 
 // variationShapes is the fixed list of variations for each quality of triad,
-// in order, as intervals above the root (the owner's list on #115). The
-// shapes follow the MusicXML 4.0 kind values
+// in order, as intervals above the root (the owner's list on #115, with the
+// tension chords of #351 after the ninth chord). The shapes follow the
+// MusicXML 4.0 kind values
 // (https://www.w3.org/2021/06/musicxml40/musicxml-reference/data-types/kind-value/)
 // and Harte et al., ISMIR 2005, table 2
 // (https://archives.ismir.net/ismir2005/paper/000080.pdf): 6 and m6 add a
 // major sixth (maj6 (3,5,6) and min6 (b3,5,6) in Harte), 9 is a dominant
-// seventh with a major ninth, m9 a minor seventh with a major ninth, and sus2
-// and sus4 keep the perfect fifth. 7sus4 is sus4 with a minor seventh, and
-// add9 and m(add9) add a major ninth without a seventh
-// (docs/architecture/theory-conventions.md, 6).
+// seventh with a major ninth, m9 a minor seventh with a major ninth, maj9 a
+// major seventh with a major ninth, and sus2 and sus4 keep the perfect fifth.
+// 7sus4 is sus4 with a minor seventh, and add9 and m(add9) add a major ninth
+// without a seventh (docs/architecture/theory-conventions.md, 6). m11
+// (minor-11th in MusicXML) adds a perfect eleventh to m9. 7(9,13) is the
+// dominant thirteenth without the eleventh: MusicXML's dominant-13th has the
+// eleventh, so this is its dominant-ninth with a thirteenth added; Hutchinson,
+// section 31.1 (https://musictheory.pugetsound.edu/mt21c/JazzChordBasics.html),
+// writes it C9(13) and says a player of C13 omits the unaltered eleventh, which
+// clashes with the major third (#351, B1).
 var variationShapes = map[material.Triad][][]material.Interval{
 	material.TriadMajor: {
-		{maj3, p5},             // triad
-		{maj3, p5, maj7},       // maj7
-		{maj3, p5, min7},       // 7
-		{maj3, p5, maj6},       // 6
-		{maj3, p5, maj9},       // add9
-		{maj2, p5},             // sus2
-		{p4, p5},               // sus4
-		{p4, p5, min7},         // 7sus4
-		{maj3, p5, min7, maj9}, // 9
+		{maj3, p5},                    // triad
+		{maj3, p5, maj7},              // maj7
+		{maj3, p5, min7},              // 7
+		{maj3, p5, maj6},              // 6
+		{maj3, p5, maj9},              // add9
+		{maj2, p5},                    // sus2
+		{p4, p5},                      // sus4
+		{p4, p5, min7},                // 7sus4
+		{maj3, p5, min7, maj9},        // 9
+		{maj3, p5, maj7, maj9},        // maj7(9)
+		{maj3, p5, min7, maj9, maj13}, // 7(9,13)
 	},
 	material.TriadMinor: {
-		{min3, p5},             // triad
-		{min3, p5, min7},       // m7
-		{min3, p5, maj6},       // m6
-		{min3, p5, maj9},       // m(add9)
-		{min3, p5, min7, maj9}, // m9
-		{maj2, p5},             // sus2
-		{p4, p5},               // sus4
+		{min3, p5},                  // triad
+		{min3, p5, min7},            // m7
+		{min3, p5, maj6},            // m6
+		{min3, p5, maj9},            // m(add9)
+		{min3, p5, min7, maj9},      // m9
+		{min3, p5, min7, maj9, p11}, // m7(9,11)
+		{maj2, p5},                  // sus2
+		{p4, p5},                    // sus4
 	},
 	material.TriadDiminished: {
 		{min3, dim5},       // triad
@@ -123,17 +133,19 @@ var variationShapes = map[material.Triad][][]material.Interval{
 }
 
 var (
-	maj2 = interval(2, material.Major)
-	min3 = interval(3, material.Minor)
-	maj3 = interval(3, material.Major)
-	p4   = interval(4, material.Perfect)
-	dim5 = interval(5, material.Diminished)
-	p5   = interval(5, material.Perfect)
-	maj6 = interval(6, material.Major)
-	dim7 = interval(7, material.Diminished)
-	min7 = interval(7, material.Minor)
-	maj7 = interval(7, material.Major)
-	maj9 = interval(9, material.Major)
+	maj2  = interval(2, material.Major)
+	min3  = interval(3, material.Minor)
+	maj3  = interval(3, material.Major)
+	p4    = interval(4, material.Perfect)
+	dim5  = interval(5, material.Diminished)
+	p5    = interval(5, material.Perfect)
+	maj6  = interval(6, material.Major)
+	dim7  = interval(7, material.Diminished)
+	min7  = interval(7, material.Minor)
+	maj7  = interval(7, material.Major)
+	maj9  = interval(9, material.Major)
+	p11   = interval(11, material.Perfect)
+	maj13 = interval(13, material.Major)
 )
 
 func interval(number int, q material.Quality) material.Interval {
@@ -148,8 +160,8 @@ func interval(number int, q material.Quality) material.Interval {
 // order of the fixed list for the quality of its triad (material.Chord.Triad;
 // a bass is not looked at, so C/E has the list of C):
 //
-//   - major: the triad, maj7, 7, 6, add9, sus2, sus4, 7sus4, 9;
-//   - minor: the triad, m7, m6, m(add9), m9, sus2, sus4;
+//   - major: the triad, maj7, 7, 6, add9, sus2, sus4, 7sus4, 9, maj7(9), 7(9,13);
+//   - minor: the triad, m7, m6, m(add9), m9, m7(9,11), sus2, sus4;
 //   - diminished: the triad, m7♭5, dim7.
 //
 // Every variation is on the root of the chord and has no bass. The one equal

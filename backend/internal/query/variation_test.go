@@ -106,9 +106,10 @@ type variation struct {
 }
 
 // checkVariations checks the list in order. Every variation of these lists has
-// no tension caution: the only tension in the lists is a major ninth, which is
-// never a half step above the root, the third, the fifth or the seventh of
-// these shapes.
+// no tension caution (docs/architecture/theory-conventions.md, 5): a major
+// ninth is a whole step above the root, the eleventh of m7(9,11) a whole step
+// above the minor third, and on a dominant seventh only the eleventh is
+// looked at, which 7(9,13) leaves out.
 func checkVariations(t *testing.T, c material.Chord, key material.Scale, want []variation) {
 	t.Helper()
 	got, err := query.Variations(c, key)
@@ -162,7 +163,7 @@ func checkVariations(t *testing.T, c material.Chord, key material.Scale, want []
 //
 // The kind looks at the second to the seventh members, not at the ninth, and
 // a sixth or a sus member keeps a chord from the shape of a secondary dominant
-// (#87, #102). The lists are the owner's (#115).
+// (#87, #102). The lists are the owner's (#115, with the tension chords of #351).
 func TestVariationsInCMajor(t *testing.T) {
 	c := major(note("C"))
 	lydian := bor(material.Lydian)
@@ -177,6 +178,8 @@ func TestVariationsInCMajor(t *testing.T) {
 			{"G C D", false, dia(reading.Dominant), ""},
 			{"G C D F", false, dia(reading.Dominant), ""},
 			{"G B D F A", false, dia(reading.Dominant), ""},
+			{"G B D F♯ A", false, lydian, "F♯"},
+			{"G B D F A E", false, dia(reading.Dominant), ""},
 		}
 		vs[input].input = true
 		return vs
@@ -196,6 +199,7 @@ func TestVariationsInCMajor(t *testing.T) {
 			{"A C E F♯", false, lydian, "F♯"}, // the sixth is judged (#102)
 			{"A C E B", false, dia(reading.Tonic), ""},
 			{"A C E G B", false, dia(reading.Tonic), ""},
+			{"A C E G B D", false, dia(reading.Tonic), ""},
 			{"A B E", false, dia(reading.Tonic), ""},
 			{"A D E", false, dia(reading.Tonic), ""},
 		}},
@@ -205,8 +209,8 @@ func TestVariationsInCMajor(t *testing.T) {
 			// A♭ and B together are in no church mode on C (#102, #105).
 			{"B D F A♭", false, facts, "A♭"},
 		}},
-		// Em(add9) and Em9 have F♯ and are the diatonic tonic all the same:
-		// the kind does not look at the ninth. The F♯ of Esus2 is the second,
+		// Em(add9), Em9 and Em7(9,11) have F♯ and are the diatonic tonic all
+		// the same: the kind does not look at the tensions. The F♯ of Esus2 is the second,
 		// which is judged, and so is the C♯ of Em6.
 		{"Em", chord("E", "m3 P5", ""), []variation{
 			{"E G B", true, dia(reading.Tonic), ""},
@@ -214,6 +218,9 @@ func TestVariationsInCMajor(t *testing.T) {
 			{"E G B C♯", false, facts, "C♯"},
 			{"E G B F♯", false, dia(reading.Tonic), "F♯"},
 			{"E G B D F♯", false, dia(reading.Tonic), "F♯"},
+			// No caution: the F♯ is outside the key, and the A is a whole step
+			// above the G (theory-conventions.md, 5).
+			{"E G B D F♯ A", false, dia(reading.Tonic), "F♯"},
 			{"E F♯ B", false, lydian, "F♯"},
 			{"E A B", false, dia(reading.Tonic), ""},
 		}},
@@ -224,12 +231,13 @@ func TestVariationsInCMajor(t *testing.T) {
 			{"F A♭ C D", false, bor(material.Aeolian), "A♭"},
 			{"F A♭ C G", false, fromMinor, "A♭"},
 			{"F A♭ C E♭ G", false, fromMinor, "A♭ E♭"},
+			{"F A♭ C E♭ G B♭", false, fromMinor, "A♭ E♭ B♭"},
 			{"F G C", false, dia(reading.Subdominant), ""},
 			// The sus4 adds B♭ from outside the key, and is borrowed.
 			{"F B♭ C", false, bor(material.Dorian, material.Phrygian, material.Mixolydian, material.Aeolian, material.Locrian), "B♭"},
 		}},
-		// D7 is V7/V. The triad, add9 and 9 keep the shape; maj7, 6 and the
-		// sus chords do not.
+		// D7 is V7/V. The triad, add9, 9 and 7(9,13) keep the shape; maj7, 6,
+		// the sus chords and maj7(9) do not.
 		{"D7", chord("D", "M3 P5 m7", ""), []variation{
 			{"D F♯ A", false, sec(5), "F♯"},
 			{"D F♯ A C♯", false, facts, "F♯ C♯"},
@@ -240,6 +248,8 @@ func TestVariationsInCMajor(t *testing.T) {
 			{"D G A", false, dia(reading.Subdominant), ""},
 			{"D G A C", false, dia(reading.Subdominant), ""},
 			{"D F♯ A C E", false, sec(5), "F♯"},
+			{"D F♯ A C♯ E", false, facts, "F♯ C♯"},
+			{"D F♯ A C E B", false, sec(5), "F♯"},
 		}},
 		// The bass is left out: C/E has the list of C, and none of the
 		// variations, having no bass, is C/E itself.
@@ -253,6 +263,8 @@ func TestVariationsInCMajor(t *testing.T) {
 			{"C F G", false, dia(reading.Tonic), ""},
 			{"C F G B♭", false, bor(material.Dorian, material.Phrygian, material.Mixolydian, material.Aeolian), "B♭"},
 			{"C E G B♭ D", false, sec(4), "B♭"},
+			{"C E G B D", false, dia(reading.Tonic), ""},
+			{"C E G B♭ D A", false, sec(4), "B♭"},
 		}},
 	}
 	for _, tt := range tests {

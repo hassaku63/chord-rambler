@@ -76,5 +76,6 @@
 
 ### 和音の変形
 
-- 変形の形の音程は、MusicXML の和音の種類と Harte ほか（`.claude/skills/standards/index.md`）に合わせる。
+- 変形の一覧と並びは、三和音の質ごとに決まっている（`backend/internal/query/variation.go` の `variationShapes`）。#115 の所有者の一覧に、#351 の判断 A1 のテンションの和音（maj7(9)、7(9,13)、m7(9,11)）を足したもので、所有者の判断なしに変えない。
+- 変形の形の音程は、MusicXML の和音の種類と Harte ほか（`.claude/skills/standards/index.md`）に合わせる。ただし 7(9,13) は 11 度を持たない。MusicXML の dominant-13th は 11 度を含むので、7(9,13) に当たる種類はない（dominant-ninth に 13 度を足した形）。11 度を省くのは、長 3 度とぶつかる 11 度を奏者が省くという Hutchinson（31.1）の記述と、属七の 11 度を注意とする流儀（`docs/architecture/theory-conventions.md` の 5）に合わせたもの（#351 の判断 B1）。
 - 調の外の音は、変形の構成音（テンションを含み、バスを含まない）のうち、綴りが調の音階にない音（#115 の所有者の判断）。種別とは独立なので、C で Em(add9) と Em9 は F♯ を持ちながら、ダイアトニックのトニックと読まれる（9 度は種別が見ない）。
