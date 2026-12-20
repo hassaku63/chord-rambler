@@ -90,6 +90,10 @@ test('a chosen chord is put in place, and the sketch copies and comes back after
   await page.keyboard.press('Escape');
   await expect(addBox(page, 5)).toHaveAttribute('aria-pressed', 'true');
   await expect(startHint(page)).toBeHidden();
+  // Pressing the chosen tile again gives the ＋ back too.
+  await tiles(page).nth(2).click();
+  await tiles(page).nth(2).click();
+  await expect(addBox(page, 5)).toHaveAttribute('aria-pressed', 'true');
   await tiles(page).nth(2).click();
   const pads = await palette(page);
   await expect(page.getByRole('heading', { name: '3 番目の Am を替える' })).toBeVisible();
@@ -126,6 +130,13 @@ test('a chosen chord is put in place, and the sketch copies and comes back after
   await page.getByRole('button', { name: '元に戻す' }).click();
   await expect(tiles(page)).toHaveCount(4);
   await expect(tiles(page).nth(2)).toContainText('Em');
+  // Delete takes the chosen chord out and chooses the one before, so that it can go on (#330).
+  await tiles(page).nth(3).click();
+  await page.keyboard.press('Delete');
+  await expect(tiles(page)).toHaveCount(3);
+  await expect(tiles(page).nth(2)).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: '元に戻す' }).click();
+  await expect(tiles(page)).toHaveCount(4);
 
   await page.getByRole('button', { name: '複製する' }).click();
   const list = page.getByRole('navigation', { name: 'スケッチ' });
@@ -159,6 +170,7 @@ test('a chosen chord is put in place, and the sketch copies and comes back after
   await page.getByRole('button', { name: 'まっさらから始める' }).click();
   await expect(tiles(page)).toHaveCount(0);
   await expect(addBox(page, 1)).toHaveAttribute('aria-pressed', 'true');
+  expect(await violations(page)).toEqual([]);
   await expect(startHint(page)).toBeHidden();
 });
 
