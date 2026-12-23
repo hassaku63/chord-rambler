@@ -101,13 +101,16 @@ function Title({ name, onRename }: { name: string; onRename: (name: string) => v
   );
 }
 
-/** What came of copying the progression, on the line under the menu. */
-function copySentence(state: 'idle' | 'copied' | 'failed') {
+/**
+ * What came of copying the progression, on the line under the menu. When it
+ * could not copy, it says how to copy by hand, with the platform's copy keys.
+ */
+function copySentence(state: 'idle' | 'copied' | 'failed', keys: string) {
   if (state === 'copied') {
     return 'コピーしました';
   }
   return state === 'failed'
-    ? '自動でコピーできませんでした。選んである文字をコピーしてください'
+    ? `自動でコピーできませんでした。選んである文字を ${keys}（タッチの画面では長押し）でコピーしてください`
     : '';
 }
 
@@ -141,13 +144,13 @@ export function SketchBar({ sketch, book, playback, reading }: SketchBarProps) {
         <span className="sk-spacer" />
         <SketchMenu
           items={[
-            { label: '複製する', onSelect: book.duplicate },
+            { label: 'スケッチを複製', onSelect: book.duplicate },
             { label: 'コード進行をコピー', onSelect: copied.copy, disabled: empty, shortcut },
-            { label: '消す', onSelect: () => book.remove(sketch.id), apart: true },
+            { label: 'スケッチを消す', onSelect: () => book.remove(sketch.id), apart: true },
           ]}
         />
         <p className="sk-copy-note" id="sk-copy-note" role="status">
-          {copySentence(copied.note.state)}
+          {copySentence(copied.note.state, shortcut.label)}
         </p>
         {copied.note.state === 'failed' && (
           <textarea
