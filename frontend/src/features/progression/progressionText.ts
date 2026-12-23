@@ -15,11 +15,11 @@ function bar(slot: Sketch['progression']['slots'][number]): string {
 }
 
 /**
- * The sketch as plain text to copy (#360): its name, key and tempo on the
- * first line, then the bars four to a line between bar lines.
+ * The sketch as plain text to copy (#360): its name, key (as the screen
+ * writes it, C major: #366) and tempo on the first line, then the bars four to a line between bar lines.
  */
 export function progressionText(sketch: Pick<Sketch, 'name' | 'progression' | 'tempo'>): string {
-  const lines = [`${sketch.name}（キー ${sketch.progression.key}、テンポ ${sketch.tempo}）`];
+  const lines = [`${sketch.name}（キー ${sketch.progression.key} major、テンポ ${sketch.tempo}）`];
   const bars = sketch.progression.slots.map(bar);
   for (let i = 0; i < bars.length; i += BARS_PER_LINE) {
     lines.push(`| ${bars.slice(i, i + BARS_PER_LINE).join(' | ')} |`);

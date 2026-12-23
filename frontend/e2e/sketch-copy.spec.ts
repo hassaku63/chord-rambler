@@ -61,7 +61,7 @@ async function seedSketch(page: Page) {
 }
 
 const COPIED = [
-  '夜の散歩（キー C、テンポ 96）',
+  '夜の散歩（キー C major、テンポ 96）',
   '| C | G | Am | F |',
   '| Dm7 | G7(9) | N.C. | 空き |',
   '| F♯m7(♭5) |',
@@ -79,7 +79,7 @@ test('the menu copies the progression as text, and shows it to copy by hand when
   // The keys of a menu button: ↓ opens on the first item, Esc goes back (#361).
   await menuButton.focus();
   await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('menuitem', { name: '複製する' })).toBeFocused();
+  await expect(page.getByRole('menuitem', { name: 'スケッチを複製' })).toBeFocused();
   expect(await violations(page)).toEqual([]);
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('menuitem', { name: 'コード進行をコピー' })).toBeFocused();
@@ -88,10 +88,10 @@ test('the menu copies the progression as text, and shows it to copy by hand when
   await expect(menuButton).toBeFocused();
   // Enter and Space open it on the first item too.
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('menuitem', { name: '複製する' })).toBeFocused();
+  await expect(page.getByRole('menuitem', { name: 'スケッチを複製' })).toBeFocused();
   await page.keyboard.press('Escape');
   await page.keyboard.press('Space');
-  await expect(page.getByRole('menuitem', { name: '複製する' })).toBeFocused();
+  await expect(page.getByRole('menuitem', { name: 'スケッチを複製' })).toBeFocused();
   await page.keyboard.press('Escape');
 
   await menuButton.click();
@@ -110,12 +110,14 @@ test('the menu copies the progression as text, and shows it to copy by hand when
   await expect(note).toBeEmpty();
   await menuButton.click();
   await page.getByRole('menuitem', { name: 'コード進行をコピー' }).click();
-  await expect(note).toHaveText('自動でコピーできませんでした。選んである文字をコピーしてください');
+  await expect(note).toHaveText(
+    '自動でコピーできませんでした。選んである文字を Ctrl+C（タッチの画面では長押し）でコピーしてください',
+  );
   const field = page.getByRole('textbox', { name: 'コピーするコード進行' });
   await expect(field).toBeFocused();
   await expect(field).toHaveValue(
     [
-      '夜の散歩（キー C、テンポ 96）',
+      '夜の散歩（キー C major、テンポ 96）',
       '| G | Am | F | Dm7 |',
       '| G7(9) | N.C. | 空き | F♯m7(♭5) |',
     ].join('\n'),
@@ -144,7 +146,7 @@ test('the menu throws the sketch away as the button did, and it comes back', asy
   await seedSketch(page);
   await openSketches(page);
   await page.getByRole('button', { name: 'スケッチの操作' }).click();
-  await page.getByRole('menuitem', { name: '消す' }).click();
+  await page.getByRole('menuitem', { name: 'スケッチを消す' }).click();
   await expect(page.getByText('夜の散歩 を消しました。')).toBeVisible();
   await expect(page.getByRole('button', { name: 'まっさらから始める' })).toBeVisible();
   await page.getByRole('button', { name: '取り消す' }).click();

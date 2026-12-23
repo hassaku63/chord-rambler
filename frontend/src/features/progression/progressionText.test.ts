@@ -33,16 +33,16 @@ describe('progressionText', () => {
     ],
     ['a name typed before #358 as it was kept', [chord('Dm9')], '| Dm9 |'],
   ])('%s', (_, slots, bars) => {
-    expect(text(slots)).toBe(`夜の散歩（キー C、テンポ 96）\n${bars}`);
+    expect(text(slots)).toBe(`夜の散歩（キー C major、テンポ 96）\n${bars}`);
   });
 
   it('writes the name, key and tempo of the sketch', () => {
     expect(text([chord('E♭')], 'E♭', 72, 'サビの案')).toBe(
-      'サビの案（キー E♭、テンポ 72）\n| E♭ |',
+      'サビの案（キー E♭ major、テンポ 72）\n| E♭ |',
     );
   });
 
   it('writes only the first line for a sketch with no slots', () => {
-    expect(text([])).toBe('夜の散歩（キー C、テンポ 96）');
+    expect(text([])).toBe('夜の散歩（キー C major、テンポ 96）');
   });
 });
