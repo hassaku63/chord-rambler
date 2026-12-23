@@ -6,7 +6,7 @@ import { useMenuButton } from './useMenuButton';
 
 /** The menu with its keys and focus, as the screen holds them. */
 function Held({ items }: { items: SketchMenuItem[] }) {
-  return <SketchMenu items={items} menu={useMenuButton(items.length)} />;
+  return <SketchMenu items={items} menu={useMenuButton()} />;
 }
 
 function menu(disabled = false) {

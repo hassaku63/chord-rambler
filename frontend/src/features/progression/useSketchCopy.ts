@@ -3,9 +3,6 @@ import { useCopyShortcut } from './useCopyShortcut';
 import { useCopyText } from './useCopyText';
 import { useMenuButton } from './useMenuButton';
 
-/** The items of the sketch's menu: duplicate, copy the progression, throw away. */
-const MENU_ITEMS = 3;
-
 /**
  * Copying the sketch's progression, from the sketch's menu, from the copy keys
  * and, after a refusal, from the field shown to copy by hand (#361, #362,
@@ -15,7 +12,7 @@ const MENU_ITEMS = 3;
  */
 export function useSketchCopy(text: string, empty: boolean) {
   const copied = useCopyText(text);
-  const menu = useMenuButton(MENU_ITEMS);
+  const menu = useMenuButton();
   const keys = useCopyShortcut(!empty, () => {
     if (menu.open) {
       menu.close(true);

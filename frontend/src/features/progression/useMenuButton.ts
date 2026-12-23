@@ -1,6 +1,11 @@
 import type { KeyboardEvent } from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
 
+/** The items drawn now, in order: the menu's count is the menu as drawn. */
+function drawn(items: (HTMLButtonElement | null)[]): HTMLButtonElement[] {
+  return items.filter((item): item is HTMLButtonElement => item !== null);
+}
+
 /**
  * The keys and focus of a menu button, after the WAI-ARIA Authoring Practices
  * Menu Button pattern (#361). Pressing the button, Enter, Space or ↓ opens the
@@ -8,20 +13,21 @@ import { useEffect, useId, useRef, useState } from 'react';
  * Home and End go to the ends, Esc closes it back to the button, Tab closes it
  * and goes on from the button, and a press outside closes it.
  */
-export function useMenuButton(count: number) {
+export function useMenuButton() {
   const [open, setOpen] = useState(false);
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
-  // The item to focus once the menu is drawn.
-  const want = useRef(0);
+  // The end of the menu to focus once it is drawn.
+  const want = useRef<'first' | 'last'>('first');
 
   const focusItem = (index: number) => {
-    items.current[(index + count) % count]?.focus();
+    const live = drawn(items.current);
+    live[(index + live.length) % live.length]?.focus();
   };
-  const show = (first: number) => {
-    want.current = first;
+  const show = (end: 'first' | 'last') => {
+    want.current = end;
     setOpen(true);
   };
   const close = (refocus: boolean) => {
@@ -35,7 +41,8 @@ export function useMenuButton(count: number) {
     if (!open) {
       return;
     }
-    items.current[want.current]?.focus();
+    const live = drawn(items.current);
+    (want.current === 'first' ? live[0] : live[live.length - 1])?.focus();
     const outside = (e: PointerEvent) => {
       if (!(e.target instanceof Node) || !root.current?.contains(e.target)) {
         setOpen(false);
@@ -48,16 +55,16 @@ export function useMenuButton(count: number) {
   const onButtonKey = (e: KeyboardEvent) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      show(e.key === 'ArrowDown' ? 0 : count - 1);
+      show(e.key === 'ArrowDown' ? 'first' : 'last');
     }
   };
   const onMenuKey = (e: KeyboardEvent) => {
-    const at = items.current.findIndex((item) => item === document.activeElement);
+    const at = drawn(items.current).findIndex((item) => item === document.activeElement);
     const moves: Record<string, number> = {
       ArrowDown: at + 1,
       ArrowUp: at - 1,
       Home: 0,
-      End: count - 1,
+      End: -1,
     };
     const to = moves[e.key];
     if (to !== undefined) {
@@ -79,7 +86,7 @@ export function useMenuButton(count: number) {
     root,
     button,
     close,
-    toggle: () => (open ? close(false) : show(0)),
+    toggle: () => (open ? close(false) : show('first')),
     onButtonKey,
     onMenuKey,
     itemRef: (index: number) => (item: HTMLButtonElement | null) => {

@@ -134,6 +134,7 @@ test('the menu copies the progression as text, and shows it to copy by hand when
   await expect(note).toHaveText('コピーしました');
   await expect(menuButton).toBeFocused();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(byHand);
+  expect(await violations(page)).toEqual([]);
 
   // Esc puts it away too, saying nothing.
   await menuButton.click();
@@ -143,6 +144,7 @@ test('the menu copies the progression as text, and shows it to copy by hand when
   await expect(field).toBeHidden();
   await expect(note).toBeEmpty();
   await expect(menuButton).toBeFocused();
+  expect(await violations(page)).toEqual([]);
 });
 
 test('a sketch with no chords cannot copy its progression', async ({ page }) => {
@@ -190,6 +192,8 @@ test('the copy keys copy the progression while nothing is chosen, and copy a fie
   await page.keyboard.press('Control+c');
   await expect(note).toHaveText('コピーしました');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(COPIED);
+  // With the menu closed, the focus stays where it was.
+  await expect(tiles(page).nth(1)).toBeFocused();
 
   // With the menu open, the keys copy and close it, as choosing the item does (#366).
   const menuButton = page.getByRole('button', { name: 'スケッチの操作' });
