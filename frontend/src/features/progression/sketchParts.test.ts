@@ -124,6 +124,12 @@ describe('the keys of the editing area', () => {
     expect(commandOf({ ...press('z'), metaKey: true })).toEqual({ kind: 'undo' });
   });
 
+  it('reads Cmd+Z as undo on a layout that types no Latin letter there (#366)', () => {
+    expect(commandOf({ ...press('я'), code: 'KeyZ', metaKey: true })).toEqual({
+      kind: 'undo',
+    });
+  });
+
   it.each([
     { key: '1', want: { kind: 'pad', place: 0 } },
     { key: '7', want: { kind: 'pad', place: 6 } },
