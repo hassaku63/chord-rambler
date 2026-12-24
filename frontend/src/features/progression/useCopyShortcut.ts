@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { isLetterKey } from './keys';
 
 /** The copy keys of the platform: what the menu shows and what it says to assistive tech. */
 export type CopyKeys = { label: string; keys: string };
@@ -49,7 +50,7 @@ export function useCopyShortcut(enabled: boolean, copy: () => void): CopyKeys {
         e.altKey ||
         e.repeat ||
         e.isComposing ||
-        e.key.toLowerCase() !== 'c' ||
+        !isLetterKey(e, 'c') ||
         !latest.current.enabled ||
         hasSelection() ||
         inField(document.activeElement)

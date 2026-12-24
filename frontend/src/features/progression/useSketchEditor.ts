@@ -9,6 +9,7 @@ import type { LoopPlayback } from './useLoopPlayback';
 import { useNextCandidates } from './useNextCandidates';
 import type { ReadingState } from './useProgressionReading';
 import type { SketchbookState } from './useSketchbook';
+import { isLetterKey } from './keys';
 import type { SlotCandidatesState } from './useSlotCandidates';
 import { useSlotCandidates } from './useSlotCandidates';
 
@@ -31,7 +32,7 @@ export function commandOf(event: KeyboardEvent): KeyCommand | null {
     return null;
   }
   if (event.metaKey || event.ctrlKey) {
-    return event.key.toLowerCase() === 'z' && !event.shiftKey ? { kind: 'undo' } : null;
+    return isLetterKey(event, 'z') && !event.shiftKey ? { kind: 'undo' } : null;
   }
   const digit = Number(event.key);
   if (Number.isInteger(digit) && digit >= 1 && digit <= 7) {

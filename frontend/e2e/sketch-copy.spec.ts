@@ -126,6 +126,25 @@ test('the menu copies the progression as text, and shows it to copy by hand when
     await field.evaluate((el: HTMLTextAreaElement) => el.selectionEnd - el.selectionStart),
   ).toBe((await field.inputValue()).length);
   expect(await violations(page)).toEqual([]);
+
+  // Copying from the field by hand puts it away and says so; the focus goes back to the menu (#366).
+  const byHand = await field.inputValue();
+  await field.press('ControlOrMeta+c');
+  await expect(field).toBeHidden();
+  await expect(note).toHaveText('コピーしました');
+  await expect(menuButton).toBeFocused();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(byHand);
+  expect(await violations(page)).toEqual([]);
+
+  // Esc puts it away too, saying nothing.
+  await menuButton.click();
+  await page.getByRole('menuitem', { name: 'コード進行をコピー' }).click();
+  await expect(field).toBeFocused();
+  await field.press('Escape');
+  await expect(field).toBeHidden();
+  await expect(note).toBeEmpty();
+  await expect(menuButton).toBeFocused();
+  expect(await violations(page)).toEqual([]);
 });
 
 test('a sketch with no chords cannot copy its progression', async ({ page }) => {
@@ -173,6 +192,20 @@ test('the copy keys copy the progression while nothing is chosen, and copy a fie
   await page.keyboard.press('Control+c');
   await expect(note).toHaveText('コピーしました');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(COPIED);
+  // With the menu closed, the focus stays where it was.
+  await expect(tiles(page).nth(1)).toBeFocused();
+
+  // With the menu open, the keys copy and close it, as choosing the item does (#366).
+  const menuButton = page.getByRole('button', { name: 'スケッチの操作' });
+  await menuButton.click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await page.keyboard.press('Control+c');
+  await expect(page.getByRole('menu')).toBeHidden();
+  await expect(menuButton).toBeFocused();
+  await expect(note).toHaveText('コピーしました');
+  // The second tile is still chosen; the keys of the editing area work from it.
+  await expect(tiles(page).nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await tiles(page).nth(1).focus();
 
   // In a field the keys copy what is chosen there, not the progression.
   await page.keyboard.press('Delete');
