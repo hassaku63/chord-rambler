@@ -92,7 +92,7 @@ export interface paths {
     put?: never;
     /**
      * The candidates for a slot to fill
-     * @description Answers with the chords that may fill the slot of the progression, as query.SlotCandidates gives them: the groups and the order of the next candidates, with the slot before in place of the last slot, and in each group the candidates that fit the structural role of the slot first. A candidate replaces only the content of the slot.
+     * @description Answers with the chords that may fill the slot of the progression, as query.SlotCandidates gives them: the groups and the order of the next candidates, with the slot before in place of the last slot, and in each group the candidates that fit the structural role of the slot first. A candidate replaces only the content of the slot. Candidates chosen as branches (query.SlotBranches) carry an optional branch mark (index, seat, basis school); the others leave it out.
      */
     post: operations['getSlotCandidates'];
     delete?: never;
@@ -336,7 +336,7 @@ export interface components {
       basis: components['schemas']['Basis'];
       text: string;
     };
-    /** @description That the candidate is a branch chosen from the next candidates (docs/architecture/theory-conventions.md, 8). Absent when the candidate is not a branch. Present only on next-candidates for now; slot-candidates leave it out until the experience-B slice. */
+    /** @description That the candidate is a branch chosen from the next candidates or from the candidates for a slot to fill (docs/architecture/theory-conventions.md, 8). Absent when the candidate is not a branch. */
     BranchLabel: {
       basis: components['schemas']['Basis'];
       /** @description The 1-based order of the branch among the branches returned. */
