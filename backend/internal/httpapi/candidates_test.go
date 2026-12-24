@@ -223,6 +223,84 @@ func TestNextCandidatesBranchMarks(t *testing.T) {
 	}
 }
 
+// The examples of #224, written as branch marks on the slot-candidates answer.
+func TestSlotCandidatesBranchMarks(t *testing.T) {
+	tests := []struct {
+		name, body string
+		want       []branchMarkWant
+	}{
+		{"prepare in C [prepare] G7 C",
+			`{"progression": {"key": "C", "slots": [
+				{"chord": "C", "beats": 4},
+				{"content": "unchosen", "beats": 4, "role": "prepare"},
+				{"chord": "G7", "beats": 4},
+				{"chord": "C", "beats": 4}]}, "slot": 1}`,
+			[]branchMarkWant{
+				{1, "subdominant", "Dm"}, {2, "subdominant", "F"}, {3, "tonic", "Em"},
+			}},
+		{"close in C F G7 [close]",
+			`{"progression": {"key": "C", "slots": [
+				{"chord": "C", "beats": 4}, {"chord": "F", "beats": 4}, {"chord": "G7", "beats": 4},
+				{"content": "unchosen", "beats": 4, "role": "close"}]}, "slot": 3}`,
+			[]branchMarkWant{
+				{1, "tonic", "C"}, {2, "subdominant", "Dm"}, {3, "dominant", "Bdim"},
+				{4, "secondary-dominant", "A"}, {5, "borrowed", "E♭"},
+			}},
+		{"no role in the last slot after C F G7",
+			`{"progression": {"key": "C", "slots": [
+				{"chord": "C", "beats": 4}, {"chord": "F", "beats": 4}, {"chord": "G7", "beats": 4},
+				{"content": "unchosen", "beats": 4}]}, "slot": 3}`,
+			[]branchMarkWant{
+				{1, "tonic", "C"}, {2, "subdominant", "Dm"}, {3, "dominant", "Bdim"},
+				{4, "secondary-dominant", "A"}, {5, "borrowed", "E♭"},
+			}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rec := post(t, slotCandidatesPath, tt.body)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("status = %d, want 200\n%s", rec.Code, rec.Body)
+			}
+			got := decode[candidateGroups](t, rec)
+			type markedCandidate struct {
+				Branch *struct {
+					Basis string `json:"basis"`
+					Index int    `json:"index"`
+					Seat  string `json:"seat"`
+				} `json:"branch"`
+				Chord struct {
+					Name string `json:"name"`
+				} `json:"chord"`
+			}
+			var marked []branchMarkWant
+			var total int
+			for _, g := range got.Groups {
+				for _, raw := range g.Candidates {
+					total++
+					var c markedCandidate
+					if err := json.Unmarshal(raw, &c); err != nil {
+						t.Fatal(err)
+					}
+					if c.Branch == nil {
+						continue
+					}
+					if c.Branch.Basis != "school" {
+						t.Errorf("%s: basis = %q, want school", c.Chord.Name, c.Branch.Basis)
+					}
+					marked = append(marked, branchMarkWant{c.Branch.Index, c.Branch.Seat, c.Chord.Name})
+				}
+			}
+			if total != 31 {
+				t.Errorf("%d candidates, want 31", total)
+			}
+			slices.SortFunc(marked, func(a, b branchMarkWant) int { return a.index - b.index })
+			if !slices.Equal(marked, tt.want) {
+				t.Errorf("marked = %v, want %v", marked, tt.want)
+			}
+		})
+	}
+}
+
 // A slot to prepare G7 in C is fitted by the subdominants, ii first; with no
 // slot before it, the rest keep the order of the degrees. V/ii has no
 // function, so it does not fit, and it goes on to G7 irregularly (it points
@@ -237,6 +315,7 @@ func TestSlotCandidatesToPrepareG7InC(t *testing.T) {
 			[]string{"Dm", "Dm7", "F", "Fmaj7", "C", "Cmaj7", "Em", "Em7", "G", "G7", "Am", "Am7", "Bdim", "Bm7(♭5)"},
 			`{"chord": {"basis": "definition", "name": "Dm"}, "roman": {"basis": "computation", "numeral": "ii"}, "members": {"basis": "definition", "notes": ["D", "F", "A"]},
 			  "reading": {"basis": "school", "kind": "diatonic", "function": "subdominant", "modes": [], "fromParallelMinor": false},
+			  "branch": {"basis": "school", "index": 1, "seat": "subdominant"},
 			  "explanation": {"brief": {"basis": "school", "text": "動き出す（サブドミナント）"}, "mechanism": [
 			    {"basis": "school", "text": "ダイアトニックの和音で、サブドミナントとして働き、動き出す。"}]},
 			  "nextResolution": {"basis": "school", "resolution": "none"},

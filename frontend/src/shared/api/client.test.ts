@@ -334,6 +334,7 @@ describe('parseSlotCandidateGroups', () => {
     nextResolution: { basis: 'school', resolution: 'none' },
     nextCadence: { basis: 'school', cadence: 'half' },
     roleFit: { basis: 'school', fit: 'misfits', unmet: ['shape', 'function'] },
+    branch: { basis: 'school', index: 1, seat: 'subdominant' },
   };
   const bodyOf = (candidate: object) => ({
     groups: [{ kind: 'diatonic', candidates: [candidate] }],

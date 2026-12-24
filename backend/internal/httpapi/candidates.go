@@ -188,9 +188,15 @@ func (a *api) slotCandidates() http.HandlerFunc {
 		if err != nil {
 			return groupsResponse[slotCandidateLabels]{}, inSlot(*body.Slot, err)
 		}
+		marks, err := slotBranchMarksOf(p, *body.Slot, groups)
+		if err != nil {
+			return groupsResponse[slotCandidateLabels]{}, err
+		}
 		out := groupsResponse[slotCandidateLabels]{Groups: make([]candidateGroup[slotCandidateLabels], 0, len(groups))}
 		for _, g := range groups {
-			cg, err := groupOf(g.Kind, g.Candidates, slotLabelsOf)
+			cg, err := groupOf(g.Kind, g.Candidates, func(c query.SlotCandidate) (slotCandidateLabels, error) {
+				return slotLabelsOf(c, marks[c.Chord])
+			})
 			if err != nil {
 				return groupsResponse[slotCandidateLabels]{}, err
 			}
@@ -217,6 +223,25 @@ func groupOf[C, O any](kind reading.Kind, cs []C, labels func(C) (O, error)) (ca
 // them. A chord that is not a branch has no entry.
 func branchMarksOf(p progression.Progression, groups []query.CandidateGroup) (map[material.Chord]*branchLabel, error) {
 	branches, err := query.Branches(p, groups)
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[material.Chord]*branchLabel, len(branches))
+	school := basisID(query.School)
+	for _, b := range branches {
+		out[b.Candidate.Chord] = &branchLabel{
+			Basis: school,
+			Index: b.Index,
+			Seat:  seatID(b.Seat),
+		}
+	}
+	return out, nil
+}
+
+// slotBranchMarksOf maps each slot branch's chord to its mark, as
+// query.SlotBranches chooses them. A chord that is not a branch has no entry.
+func slotBranchMarksOf(p progression.Progression, i int, groups []query.SlotCandidateGroup) (map[material.Chord]*branchLabel, error) {
+	branches, err := query.SlotBranches(p, i, groups)
 	if err != nil {
 		return nil, err
 	}
@@ -269,10 +294,10 @@ func labelsOf(c query.Candidate, mark *branchLabel) (candidateLabels, error) {
 	return out, nil
 }
 
-// slotLabelsOf writes the labels of a candidate for a slot to fill. Branch
-// marks are left out (experience B / #224).
-func slotLabelsOf(c query.SlotCandidate) (slotCandidateLabels, error) {
-	base, err := labelsOf(c.Candidate, nil)
+// slotLabelsOf writes the labels of a candidate for a slot to fill. mark is
+// the branch mark when the candidate is a branch.
+func slotLabelsOf(c query.SlotCandidate, mark *branchLabel) (slotCandidateLabels, error) {
+	base, err := labelsOf(c.Candidate, mark)
 	if err != nil {
 		return slotCandidateLabels{}, err
 	}

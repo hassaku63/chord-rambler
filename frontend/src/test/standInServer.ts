@@ -263,7 +263,8 @@ function candidatesFor({
     groups: candidatesAfter(before).groups.map(({ kind, candidates }) => ({
       kind,
       candidates: candidates.map((c) => {
-        // Branch marks belong on next-candidates only (#223); experience B is #224.
+        // The stand-in keeps the next-candidates marks of the slots before this
+        // one. The engine's C2 choice for a structural role is not copied here.
         const withoutBranch: Schemas['SlotCandidate'] = { ...c };
         delete withoutBranch.branch;
         return {

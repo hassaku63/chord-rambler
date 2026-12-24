@@ -158,7 +158,7 @@ export function Palette({
     <Pad
       key={chord.chord.name}
       chord={chord}
-      representative={digit === undefined ? null : representativeOf(chord)}
+      representative={digit === undefined || mode.kind !== 'add' ? null : representativeOf(chord)}
       digit={digit}
       take={take}
       trying={trying === chord.chord.name}
