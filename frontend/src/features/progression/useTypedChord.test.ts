@@ -18,6 +18,7 @@ function readingOf(name: string): ReadingAnswer {
     resolution: { basis: 'computation', resolution: 'none' },
     cadence: { basis: 'school', cadence: 'none' },
     tensionCautions: { basis: 'school', cautions: [] },
+    explanation: { mechanism: [] },
   };
   return { ok: true, reading: { slots: [slot] } };
 }

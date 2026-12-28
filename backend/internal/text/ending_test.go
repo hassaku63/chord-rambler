@@ -17,12 +17,13 @@ import (
 // (docs/architecture/explanations.md, "根拠の種類ごとの言い方"): a definition or
 // a computation is said outright; a rule of the school as a name or as the
 // work of a function, in the words of the glossary; a convention as a
-// frequency. A basis missing here has no sentence yet, so any sentence of it
+// frequency; a tension caution as one, and no more (誤り 3: "濁りやすい", not
+// a rule). A basis missing here has no sentence yet, so any sentence of it
 // fails.
 var endings = map[query.Basis][]string{
-	query.Definition:  {"へ動く。", "と同じ。", "つある。", "はない。"},
-	query.Computation: {"へ動く。", "と同じ。", "つある。", "はない。"},
-	query.School:      {"と呼ぶ。", "落ち着く。", "動き出す。", "緊張を作る。"},
+	query.Definition:  {"へ動く。", "と同じ。", "つある。", "はない。", "でできている。"},
+	query.Computation: {"へ動く。", "と同じ。", "つある。", "はない。", "は調の外の音。"},
+	query.School:      {"と呼ぶ。", "落ち着く。", "動き出す。", "緊張を作る。", "重ねると濁りやすい。"},
 	query.Convention:  {"はよく使われる。", "はより少ない。"},
 }
 

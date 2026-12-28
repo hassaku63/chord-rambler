@@ -25,6 +25,7 @@ function readingOf(name: string): ProgressionReading {
         resolution: { basis: 'school', resolution: 'none' },
         cadence: { basis: 'school', cadence: 'none' },
         tensionCautions: { basis: 'school', cautions: [] },
+        explanation: { mechanism: [] },
       },
     ],
   };

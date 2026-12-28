@@ -192,6 +192,8 @@ export interface components {
       tensionCautions: components['schemas']['TensionCautionsLabel'];
       outOfKey?: components['schemas']['NotesLabel'];
       roleFit?: components['schemas']['RoleFitLabel'];
+      /** @description The sentences made from the labels of the slot. Its resolution sentence says how the chord of the slot before goes on to this one, as a candidate's does (from the resolution of the slot before); none when the slot before holds no chord. */
+      explanation: components['schemas']['ChordExplanation'];
     };
     /** @description The labels of a slot with no chord: only the role fit, if any. Content is the slot's content as the request gave it. */
     NoChordSlotReading: {
@@ -331,6 +333,11 @@ export interface components {
       /** @description One sentence for each label that gives one, in this order: reading (the kind and the function), resolution, cadence, rootMotion, commonTones, preference. The other labels give none. Empty when no label gives one. */
       mechanism: components['schemas']['Sentence'][];
     };
+    /** @description The sentences made from the labels of a chord that is not a candidate: the chord of a slot, or a variation (docs/architecture/explanations.md), in Japanese. It has no brief. */
+    ChordExplanation: {
+      /** @description One sentence for each label that gives one, in this order: reading (the kind and the function; the members instead for a chord read as facts only), the resolution from the chord before, cadence, one for each tension caution, outOfKey. A variation has no resolution or cadence. No caution gives no sentence of a caution. Empty when no label gives one. */
+      mechanism: components['schemas']['Sentence'][];
+    };
     /** @description A sentence of an explanation and the basis of the label it is made from. It ends in the way docs/architecture/explanations.md (根拠の種類ごとの言い方) allows for its basis. */
     Sentence: {
       basis: components['schemas']['Basis'];
@@ -413,6 +420,7 @@ export interface components {
       reading: components['schemas']['ChordReadingLabel'];
       tensionCautions: components['schemas']['TensionCautionsLabel'];
       outOfKey: components['schemas']['NotesLabel'];
+      explanation: components['schemas']['ChordExplanation'];
     };
     /** @description Note names with their spelling: the members of a chord from the root (definition), or the members outside the scale of the key (computation). A variation's outOfKey is empty when there are none; a slot's is absent instead. */
     NotesLabel: {

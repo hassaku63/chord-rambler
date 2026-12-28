@@ -45,6 +45,12 @@ describe('parseProgressionReading', () => {
     resolution: { basis: 'school', resolution: 'expected' },
     cadence: { basis: 'school', cadence: 'none' },
     tensionCautions: { basis: 'school', cautions: [{ tension: 'P11', chordTone: 'M3' }] },
+    explanation: {
+      mechanism: [
+        { basis: 'school', text: 'G（V）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。' },
+        { basis: 'school', text: 'G は F♯ の半音上にあり、重ねると濁りやすい。' },
+      ],
+    },
   };
   const d7 = {
     ...bare,
@@ -77,14 +83,19 @@ describe('parseProgressionReading', () => {
     expect(parseProgressionReading(body)).toEqual(body);
   });
 
-  it.each(['chord', 'members', 'reading', 'resolution', 'cadence', 'tensionCautions'])(
-    'rejects a slot with a chord without %s',
-    (name) => {
-      const slot = Object.fromEntries(Object.entries(d7).filter(([field]) => field !== name));
+  it.each([
+    'chord',
+    'members',
+    'reading',
+    'resolution',
+    'cadence',
+    'tensionCautions',
+    'explanation',
+  ])('rejects a slot with a chord without %s', (name) => {
+    const slot = Object.fromEntries(Object.entries(d7).filter(([field]) => field !== name));
 
-      expect(() => parseProgressionReading({ slots: [slot] })).toThrow(`slots[0].${name}`);
-    },
-  );
+    expect(() => parseProgressionReading({ slots: [slot] })).toThrow(`slots[0].${name}`);
+  });
 
   it.each([
     { name: 'null', body: null },
@@ -290,6 +301,14 @@ describe('parseVariations', () => {
     },
     tensionCautions: { basis: 'school', cautions: [] },
     outOfKey: { basis: 'computation', notes: [] },
+    explanation: {
+      mechanism: [
+        {
+          basis: 'school',
+          text: 'ダイアトニックの和音で、ドミナントとして働き、トニックへ向かう緊張を作る。',
+        },
+      ],
+    },
   };
 
   it('accepts the body the contract describes', () => {
@@ -304,6 +323,11 @@ describe('parseVariations', () => {
       body: { variations: [{ ...g, members: { basis: 'definition', notes: [7] } }] },
     },
     { name: 'no outOfKey', body: { variations: [{ ...g, outOfKey: undefined }] } },
+    { name: 'no explanation', body: { variations: [{ ...g, explanation: undefined }] } },
+    {
+      name: 'a sentence without text',
+      body: { variations: [{ ...g, explanation: { mechanism: [{ basis: 'school' }] } }] },
+    },
   ])('rejects $name', ({ body }) => {
     expect(() => parseVariations(body)).toThrow('unexpected body');
   });

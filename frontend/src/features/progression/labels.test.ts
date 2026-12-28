@@ -24,6 +24,7 @@ const fm7: Extract<SlotReading, { content: 'chord' }> = {
   resolution: { basis: 'school', resolution: 'none' },
   cadence: { basis: 'school', cadence: 'none' },
   tensionCautions: { basis: 'school', cautions: [] },
+  explanation: { mechanism: [] },
 };
 
 describe('labelRows', () => {
@@ -60,6 +61,7 @@ describe('variationMarks', () => {
     reading: fm7.reading,
     tensionCautions: { basis: 'school', cautions: [] },
     outOfKey: { basis: 'computation', notes: ['A♭', 'E♭'] },
+    explanation: { mechanism: [] },
   };
 
   it('names the notes outside the key after the reading, joined as the detail joins them', () => {

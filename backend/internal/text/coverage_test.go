@@ -71,3 +71,34 @@ func names(t *testing.T, chords []material.Chord) []string {
 	}
 	return out
 }
+
+// In each of the twelve major keys, every variation of every candidate has a
+// mechanism of at least one sentence (its kind, or its members when it is read
+// as facts only), and every sentence of it ends as its basis allows.
+func TestEveryVariationHasAMechanism(t *testing.T) {
+	for _, tonic := range tonics {
+		key := major(t, tonic)
+		for _, g := range candidatesOf(t, progressionOf(t, key)) {
+			for _, c := range g.Candidates {
+				vs, err := query.Variations(c.Chord, key)
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, v := range vs {
+					ss := text.ChordMechanism(text.ChordLabels{
+						Chord: v.Chord, Members: v.Members, Reading: v.Reading, Cautions: v.Cautions, OutOfKey: v.OutOfKey,
+					})
+					at := fmt.Sprintf("%s major, %v", tonic, names(t, []material.Chord{v.Chord}))
+					if len(ss) == 0 {
+						t.Errorf("%s has no mechanism", at)
+					}
+					for _, s := range ss {
+						for _, p := range checkSentence(s) {
+							t.Errorf("%s: %q: %s", at, s.Text, p)
+						}
+					}
+				}
+			}
+		}
+	}
+}

@@ -311,6 +311,7 @@ function parseSlotReading(value: unknown, where: string): SlotReading {
     resolution: oneStringLabel(fields.resolution, 'resolution', at('resolution')),
     cadence: oneStringLabel(fields.cadence, 'cadence', at('cadence')),
     tensionCautions: parseTensionCautionsLabel(fields.tensionCautions, at('tensionCautions')),
+    explanation: parseChordExplanation(fields.explanation, at('explanation')),
     ...roleFit,
   };
   if ('roman' in fields) slot.roman = oneStringLabel(fields.roman, 'numeral', at('roman'));
@@ -376,6 +377,12 @@ function parseCandidate(value: unknown, where: string): Candidate {
   return candidate;
 }
 
+/** The explanation of a slot's chord or of a variation: the mechanism only. */
+function parseChordExplanation(value: unknown, where: string): Variation['explanation'] {
+  const mechanism = arrayAt(fieldsAt(value, where), 'mechanism', where);
+  return { mechanism: mechanism.map((s, i) => parseSentence(s, `${where}.mechanism[${i}]`)) };
+}
+
 /** A sentence of an explanation: its text and the basis of the label it is made from. */
 function parseSentence(value: unknown, where: string) {
   const { fields, basis } = labelAt(value, where);
@@ -385,13 +392,10 @@ function parseSentence(value: unknown, where: string) {
 /** The explanation of a candidate: the mechanism, and the brief when there is one. */
 function parseExplanation(value: unknown, where: string): Candidate['explanation'] {
   const fields = fieldsAt(value, where);
-  const mechanism = arrayAt(fields, 'mechanism', where).map((sentence, i) =>
-    parseSentence(sentence, `${where}.mechanism[${i}]`),
-  );
-  if (!('brief' in fields)) {
-    return { mechanism };
-  }
-  return { brief: parseSentence(fields.brief, `${where}.brief`), mechanism };
+  const { mechanism } = parseChordExplanation(value, where);
+  return 'brief' in fields
+    ? { brief: parseSentence(fields.brief, `${where}.brief`), mechanism }
+    : { mechanism };
 }
 
 function parseSlotCandidate(value: unknown, where: string): SlotCandidate {
@@ -477,6 +481,7 @@ export function parseVariations(body: unknown): Variation[] {
       reading: parseChordReadingLabel(variation.reading, at('reading')),
       tensionCautions: parseTensionCautionsLabel(variation.tensionCautions, at('tensionCautions')),
       outOfKey: parseNotesLabel(variation.outOfKey, at('outOfKey')),
+      explanation: parseChordExplanation(variation.explanation, at('explanation')),
     };
   });
 }

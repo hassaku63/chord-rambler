@@ -21,6 +21,7 @@ function readingOf(chord: string): Schemas['SlotReading'] {
     resolution: { basis: 'school', resolution: chord === 'G7' ? 'expected' : 'none' },
     cadence: { basis: 'school', cadence: chord === 'C' ? 'authentic' : 'none' },
     tensionCautions: { basis: 'school', cautions: [] },
+    explanation: { mechanism: [] },
   };
 }
 
