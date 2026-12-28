@@ -38,12 +38,13 @@
   - 三和音 triad、転回形 inversion、属七の和音 dominant seventh chord、和声的短音階 harmonic minor scale、教会旋法 church mode: 音楽用語ダス。https://kotobank.jp/word/三和音 、https://kotobank.jp/word/転回形 、https://kotobank.jp/word/属七の和音 、https://kotobank.jp/word/和声的短音階 、https://kotobank.jp/word/教会旋法 。三和音に長三和音・短三和音・増三和音・減三和音の別があることは、同じ「三和音」の項の精選版 日本国語大辞典
   - 同主調（日本語の意味だけ。「ハ長調とハ短調（同主調）」）: 音楽用語ダス「近親調」。https://kotobank.jp/word/近親調
   - 拍 beat: ブリタニカ国際大百科事典 小項目事典（「音楽の時間的継続を分割する基本的単位」）、音楽用語ダス（「拍子の単位」）。https://kotobank.jp/word/拍 （2026-12-28 に取得）
-- 日本語の語を、辞典が音楽の意味で定義しているもの（コトバンク。2026-12-28 に取得。逐語の引用は #420）。英語は、項目が挙げているときだけ書く:
+- 日本語の語を、辞典が音楽の意味で定義しているもの（コトバンク。2026-12-28 に取得。逐語の引用は #420）。これらの行の出どころは、日本語の語を指す。英語は、項目が挙げているときだけ書く:
   - 主音 tonic、調 key、長調 major key、音程 interval、半音 semitone: ブリタニカ国際大百科事典 小項目事典と音楽用語ダス
   - 根音 root: 音楽用語ダス（ブリタニカは fundamental note）
   - 旋法 mode: デジタル大辞泉と日本大百科全書（ニッポニカ）
-  - 幹音: デジタル大辞泉、ブリタニカ（natural tone）
-  - 主和音、偽終止、声部: デジタル大辞泉か精選版 日本国語大辞典。英語は挙げていない
+  - 幹音: デジタル大辞泉、ブリタニカ。ブリタニカの英語は natural tone で、表の natural note は確かめていない
+  - 主和音、偽終止: デジタル大辞泉か精選版 日本国語大辞典。英語は挙げていない（deceptive cadence は下の Hutchinson）
+  - 表の英語のうち、half step、Ionian、tonic chord は確かめていない
 - 英語の語を、`docs/architecture/theory-conventions.md` が挙げる出どころで確かめたもの。日本語との対は、定義が一致することによる:
   - authentic cadence、half cadence、plagal cadence、deceptive cadence: Hutchinson（4 の「定義」）
   - mode mixture、parallel minor、borrowed chord: Hutchinson（3）
@@ -125,7 +126,7 @@
 | バス | bass | 和音のいちばん低い音。指定がなければ根音。指定のバスは根音からの音程で持ち、構成音でなくてもよい（C/D） | 未確認 |
 | 分数コード | slash chord | バスの音を指定して書いた和音（C/E、F/G） | 未確認 |
 | 転回形 | inversion | 分数コードのうち、バスが和音の音であるもの（C/E） | 辞典・教材（コトバンク。上の「英語との対の出どころ」） |
-| 声部 | voice | 和音を鳴らすときの、一つひとつの音の線 | 辞典・教材（コトバンク「声部」: デジタル大辞泉、精選版 日本国語大辞典） |
+| 声部 | voice | 和音を鳴らすときの、一つひとつの音の線 | 未確認 |
 
 ## このプロダクトの語
 
