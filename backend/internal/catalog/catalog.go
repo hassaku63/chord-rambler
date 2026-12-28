@@ -24,6 +24,9 @@ const (
 	// Convention is a preference of a style: said as a frequency, never as
 	// right or wrong.
 	Convention Grounds = iota + 1
+	// Association is a link a source makes between an impression and a
+	// harmonic means: said as a tendency, never outright.
+	Association
 )
 
 // String returns the name of the constant, for tests and logs.
@@ -31,6 +34,8 @@ func (g Grounds) String() string {
 	switch g {
 	case Convention:
 		return "Convention"
+	case Association:
+		return "Association"
 	default:
 		return fmt.Sprintf("Grounds(%d)", int(g))
 	}
@@ -60,7 +65,10 @@ func (s Style) String() string {
 // document, the version of it that was read, and the style the document
 // limits what it says to.
 type Source struct {
-	URL     string
+	URL string
+	// Title names the document; the catalogue of associations needs it, as
+	// the screen names the source with it.
+	Title   string
 	Version string
 	Style   Style
 }
