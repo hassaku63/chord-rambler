@@ -6,6 +6,7 @@ import (
 	"github.com/hassaku63/chord-rambler/backend/internal/material"
 	"github.com/hassaku63/chord-rambler/backend/internal/notation"
 	"github.com/hassaku63/chord-rambler/backend/internal/query"
+	"github.com/hassaku63/chord-rambler/backend/internal/text"
 )
 
 // The body and the labels of the contract's variation operation.
@@ -24,6 +25,7 @@ type (
 		Reading         *chordReadingLabel    `json:"reading"`
 		TensionCautions *tensionCautionsLabel `json:"tensionCautions"`
 		OutOfKey        notesLabel            `json:"outOfKey"`
+		Explanation     chordExplanation      `json:"explanation"`
 	}
 	notesLabel struct {
 		Basis string   `json:"basis"`
@@ -58,6 +60,9 @@ func (a *api) variations() http.HandlerFunc {
 				Reading:         chordReadingOf(v.Reading.Basis(), v.Reading.Main),
 				TensionCautions: tensionCautionsOf(v.Cautions.Basis(), v.Cautions.Cautions),
 				OutOfKey:        notesOf(v.OutOfKey.Basis(), v.OutOfKey.Notes),
+				Explanation: chordExplanationOf(text.ChordLabels{
+					Chord: v.Chord, Members: v.Members, Reading: v.Reading, Cautions: v.Cautions, OutOfKey: v.OutOfKey,
+				}),
 			})
 		}
 		return out, nil

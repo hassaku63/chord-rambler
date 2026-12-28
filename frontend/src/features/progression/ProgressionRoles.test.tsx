@@ -21,6 +21,7 @@ const dm7: Schemas['SlotReading'] = {
   resolution: { basis: 'school', resolution: 'none' },
   cadence: { basis: 'school', cadence: 'none' },
   tensionCautions: { basis: 'school', cautions: [] },
+  explanation: { mechanism: [] },
 };
 const COLOUR_ROLES: readonly Schemas['Role'][] = ['spread', 'float', 'wistful', 'linger'];
 

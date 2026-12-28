@@ -16,6 +16,7 @@ import (
 	"github.com/hassaku63/chord-rambler/backend/internal/progression"
 	"github.com/hassaku63/chord-rambler/backend/internal/query"
 	"github.com/hassaku63/chord-rambler/backend/internal/reading"
+	"github.com/hassaku63/chord-rambler/backend/internal/text"
 )
 
 // progressionBody is the Progression of the contract.
@@ -283,6 +284,7 @@ type (
 		TensionCautions *tensionCautionsLabel `json:"tensionCautions,omitempty"`
 		OutOfKey        *notesLabel           `json:"outOfKey,omitempty"`
 		RoleFit         *roleFitLabel         `json:"roleFit,omitempty"`
+		Explanation     *chordExplanation     `json:"explanation,omitempty"`
 	}
 	chordNameLabel struct {
 		Basis string `json:"basis"`
@@ -366,7 +368,11 @@ func readProgression(p progression.Progression) (progressionReading, error) {
 	out := progressionReading{Slots: make([]slotReading, len(slots))}
 	for i, s := range slots {
 		if c, ok := s.Content().Chord(); ok {
-			if out.Slots[i], err = chordLabels(c, p.Key(), read[i]); err != nil {
+			var before *reading.SlotReading
+			if i > 0 && read[i-1].HasChord {
+				before = &read[i-1]
+			}
+			if out.Slots[i], err = chordLabels(c, p.Key(), read[i], before); err != nil {
 				return progressionReading{}, fmt.Errorf("slot %d: %w", i, err)
 			}
 		}
@@ -378,7 +384,11 @@ func readProgression(p progression.Progression) (progressionReading, error) {
 	return out, nil
 }
 
-func chordLabels(c material.Chord, key material.Scale, r reading.SlotReading) (slotReading, error) {
+// chordLabels writes the labels of the chord c of a slot read as r, and its
+// mechanism. before is the reading of the slot before when it holds a chord,
+// else nil: the mechanism says how that chord goes on to c, as a candidate's
+// does.
+func chordLabels(c material.Chord, key material.Scale, r reading.SlotReading, before *reading.SlotReading) (slotReading, error) {
 	name, err := chordNameOf(c)
 	if err != nil {
 		return slotReading{}, err
@@ -394,6 +404,19 @@ func chordLabels(c material.Chord, key material.Scale, r reading.SlotReading) (s
 	school := query.School
 	members := query.MembersLabel{Notes: c.Notes()}
 	memberNotes := notesOf(members.Basis(), members.Notes)
+	outOfKey := query.OutOfKey(c, key)
+	labels := text.ChordLabels{
+		Chord:    c,
+		Members:  members,
+		Reading:  query.ReadingLabel{Main: r.Chord.Main},
+		Cadence:  &query.CadenceLabel{Cadence: r.Cadence},
+		Cautions: query.CautionsLabel{Cautions: cautions},
+		OutOfKey: outOfKey,
+	}
+	if before != nil {
+		labels.Resolution = &query.ResolutionLabel{Resolution: before.Resolution}
+	}
+	explanation := chordExplanationOf(labels)
 	return slotReading{
 		Chord:           name,
 		Roman:           roman,
@@ -402,7 +425,8 @@ func chordLabels(c material.Chord, key material.Scale, r reading.SlotReading) (s
 		Resolution:      &resolutionLabel{Basis: basisID(school), Resolution: resolutionID(r.Resolution)},
 		Cadence:         &cadenceLabel{Basis: basisID(school), Cadence: cadenceID(r.Cadence)},
 		TensionCautions: tensionCautionsOf(school, cautions),
-		OutOfKey:        outOfKeyOf(query.OutOfKey(c, key)),
+		OutOfKey:        outOfKeyOf(outOfKey),
+		Explanation:     &explanation,
 	}, nil
 }
 

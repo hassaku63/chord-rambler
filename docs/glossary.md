@@ -59,12 +59,14 @@
 | 自然短音階 | natural minor scale（旋法は Aeolian） | 旋法としてはエオリアン。借用和音の借り先がこれを含むとき、「同主短調から」と言う |
 | 和声的短音階 | harmonic minor scale | 自然短音階の 7 度を半音上げた音階。エンジンは持たないので、借り先にならない（C で Bdim7 は事実だけ） |
 | 同主旋法 | parallel modes | 主音が同じ旋法。借り先は、和音を綴りで含む同主旋法の集合 |
+| 調の外の音 | notes outside the key（契約は outOfKey） | 構成音のうち、綴りが調の音階にない音。テンションを含み、バスは見ない。根拠は計算 |
 | 幹音 | natural note（letter） | 変化記号の付かない音名（C D E F G A B） |
 | 綴り | spelling | 音名を幹音と変化（♯・♭・𝄪・𝄫）で書いたもの。高さが同じでも、綴りの違う音（C♯ と D♭）は別の音名。調や旋法に含まれるかは綴りで比べる |
 | 異名同音 | enharmonic | 綴りが違い、高さが同じ音（C♯ と D♭）。音高クラスに移すと同じになる |
 | 音高クラス | pitch class | 綴りとオクターブを持たない音の高さ（0〜11。C = 0） |
 | 音程 | interval | 2 つの音の隔たり。度と種類の組で書く（長 3 度） |
 | 音程の種類 | interval quality | 完全（perfect）・長（major）・短（minor）・増（augmented）・減（diminished）の 5 つ。契約は P・M・m・A・d と略す |
+| 半音 | semitone、half step | いちばん狭い音程。短 2 度（E と F）か増 1 度（C と C♯） |
 | 根音 | root | 和音の 1 度にあたる構成音。和音は、根音と、根音からの音程で書く |
 | 構成音 | members（コードと契約の語） | 和音を作る音。根音と、根音からの音程の音で、テンションを含む。構成音でないバス（C/D の D）は含まない |
 | 和音の音 | chord tones | テンションの注意で見る、根音と 3 度・5 度・7 度の構成音 |
@@ -102,6 +104,7 @@
 | 変格終止 | plagal cadence | IV → I で終わる終止 |
 | 偽終止 | deceptive cadence | V から I 以外へ進んで終わる終止 |
 | テンション | tension | 七の和音の上に重ねる 9 度・11 度・13 度の音 |
+| テンションの注意 | tension caution（契約は tensionCautions） | 和音の音の半音上にあるテンションは、重ねると濁りやすい、という注意。禁止はしない（`docs/architecture/theory-conventions.md` の 5） |
 | sus | suspended（sus4、sus2） | 3 度を 4 度（sus4）か 2 度（sus2）に置き換えた和音 |
 | add9 | add9 | 三和音に 9 度を足した和音。7 度を含まない。短三和音に足したものは m(add9) |
 | 3 度のある三和音か七の和音 | — | 長・短・減・増の三和音で、2 度・4 度・6 度の構成音を持たない和音。7 度はあってもなくてもよい。役割の判定は、この形の和音でだけ機能を数える（`docs/architecture/theory-conventions.md` の 7） |

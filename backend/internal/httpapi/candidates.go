@@ -55,6 +55,11 @@ type (
 		Brief     *sentence  `json:"brief,omitempty"`
 		Mechanism []sentence `json:"mechanism"`
 	}
+	// chordExplanation is the contract's ChordExplanation: the sentences text
+	// makes from the labels of a slot's chord or of a variation.
+	chordExplanation struct {
+		Mechanism []sentence `json:"mechanism"`
+	}
 	sentence struct {
 		Basis string `json:"basis"`
 		Text  string `json:"text"`
@@ -317,6 +322,17 @@ func explanationOf(c query.Candidate) explanation {
 	if s, ok := text.Brief(c); ok {
 		b := sentenceOf(s)
 		out.Brief = &b
+	}
+	return out
+}
+
+// chordExplanationOf writes the mechanism of a chord that is not a candidate,
+// always as a list.
+func chordExplanationOf(l text.ChordLabels) chordExplanation {
+	ss := text.ChordMechanism(l)
+	out := chordExplanation{Mechanism: make([]sentence, 0, len(ss))}
+	for _, s := range ss {
+		out.Mechanism = append(out.Mechanism, sentenceOf(s))
 	}
 	return out
 }
