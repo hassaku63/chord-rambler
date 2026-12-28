@@ -42,7 +42,8 @@ func (g Grounds) String() string {
 }
 
 // Style is the range of music a source limits what it says to. The zero
-// value is never returned by a loader.
+// value is never returned by a loader, but for the source of a stock
+// progression, whose name is said without a style (StockEntry).
 type Style int
 
 // The styles a source may be limited to.
@@ -64,7 +65,7 @@ func (s Style) String() string {
 // Source is where the data of a catalogue comes from: the address of the
 // document, the version of it that was read (for a web page with no fixed
 // version, the date it was read), and the style the document limits what it
-// says to.
+// says to. The source of a stock progression has no style (StockEntry).
 type Source struct {
 	URL string
 	// Title names the document; the catalogue of associations needs it, as
