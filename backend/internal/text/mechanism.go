@@ -21,8 +21,8 @@ type Sentence struct {
 }
 
 // Fact names the label of a candidate or of a chord (ChordLabels) a sentence
-// states. A brief and the
-// mechanism of the same candidate that share a Fact state the same label.
+// states. A brief and the mechanism of the same candidate that share a Fact
+// state the same label.
 type Fact int
 
 // The labels of query.Candidate, then those only ChordLabels has. The zero

@@ -44,12 +44,15 @@ func nextCandidates(t *testing.T, key string, chords []string) []explained {
 }
 
 func progressionJSON(key string, chords []string) string {
-	slots := make([]string, 0, len(chords))
+	slots := make([]map[string]any, 0, len(chords))
 	for _, c := range chords {
-		b, _ := json.Marshal(c)
-		slots = append(slots, fmt.Sprintf(`{"chord": %s, "beats": 4}`, b))
+		slots = append(slots, map[string]any{"chord": c, "beats": 4})
 	}
-	return fmt.Sprintf(`{"key": %q, "slots": [%s]}`, key, strings.Join(slots, ", "))
+	b, err := json.Marshal(map[string]any{"key": key, "slots": slots})
+	if err != nil {
+		panic(err)
+	}
+	return string(b)
 }
 
 // school keeps the sentences of the school: those of the kind, the

@@ -65,17 +65,49 @@ func TestChordMechanismExamples(t *testing.T) {
 			chord: "D7(♭9)",
 			want: []string{
 				"G（V）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。",
-				"F♯・E♭ は調の外の音。",
+				"F♯、E♭ は調の外の音。",
 			},
 		},
 		// A chord read as facts only gets no name: its members take the place.
-		{chord: "B♯", want: []string{"B♯・D𝄪・F𝄪 でできている。", "B♯・D𝄪・F𝄪 は調の外の音。"}},
+		{chord: "B♯", want: []string{"B♯・D𝄪・F𝄪 でできている。", "B♯、D𝄪、F𝄪 は調の外の音。"}},
 	}
 	for _, tt := range tests {
 		l := labelsOf(t, tt.chord)
 		l.Resolution, l.Cadence = tt.resolution, tt.cadence
 		if got := texts(text.ChordMechanism(l)); !slices.Equal(got, tt.want) {
 			t.Errorf("%s: got %q, want %q", tt.chord, got, tt.want)
+		}
+	}
+}
+
+// A caution names the tension and the chord tone a half step below it, in the
+// spelling of the chord: one sentence each, in the order of the cautions.
+func TestCautionSentences(t *testing.T) {
+	tests := []struct {
+		key, chord string
+		want       []string
+	}{
+		{"C", "Em7(♭9,♭13)", []string{"F は E の半音上にあり、重ねると濁りやすい。", "C は B の半音上にあり、重ねると濁りやすい。"}},
+		{"E♭", "Gm7(♭9)", []string{"A♭ は G の半音上にあり、重ねると濁りやすい。"}},
+		{"C", "G7(11)", []string{"C は B の半音上にあり、重ねると濁りやすい。"}},
+		// A tension outside the key is no caution (theory-conventions, 5).
+		{"C", "C7(♭9)", nil},
+	}
+	for _, tt := range tests {
+		key := major(t, tt.key)
+		c := parse(t, tt.chord)
+		cautions, err := reading.TensionCautions(c, key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := text.Cautions(c, query.CautionsLabel{Cautions: cautions})
+		if !slices.Equal(texts(got), tt.want) {
+			t.Errorf("%s in %s: got %q, want %q", tt.chord, tt.key, texts(got), tt.want)
+		}
+		for _, s := range got {
+			if s.Basis != query.School || s.Fact != text.CautionFact {
+				t.Errorf("%q: basis %v, fact %v", s.Text, s.Basis, s.Fact)
+			}
 		}
 	}
 }

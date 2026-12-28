@@ -32,7 +32,7 @@ export interface paths {
     put?: never;
     /**
      * The reading of every slot of a progression
-     * @description Reads the progression in its key and answers with one reading per slot, in the order of the slots. Each label carries the kind of knowledge it rests on (basis). No sentences are returned.
+     * @description Reads the progression in its key and answers with one reading per slot, in the order of the slots. Each label carries the kind of knowledge it rests on (basis). A slot with a chord carries its explanation: the sentences made from its labels, each with its basis.
      */
     post: operations['readProgression'];
     delete?: never;
@@ -112,7 +112,7 @@ export interface paths {
     put?: never;
     /**
      * The variations of a chord
-     * @description Answers with the variations of the chord in the major key, as query.Variations gives them: the fixed list for the quality of its triad, on the root of the chord and with no bass. The bass of the chord is not looked at.
+     * @description Answers with the variations of the chord in the major key, as query.Variations gives them: the fixed list for the quality of its triad, on the root of the chord and with no bass. The bass of the chord is not looked at. Each variation carries its explanation: the sentences made from its labels, each with its basis.
      */
     post: operations['getVariations'];
     delete?: never;
@@ -192,7 +192,7 @@ export interface components {
       tensionCautions: components['schemas']['TensionCautionsLabel'];
       outOfKey?: components['schemas']['NotesLabel'];
       roleFit?: components['schemas']['RoleFitLabel'];
-      /** @description The sentences made from the labels of the slot. Its resolution sentence says how the chord of the slot before goes on to this one, as a candidate's does (from the resolution of the slot before); none when the slot before holds no chord. */
+      /** @description The sentences made from the labels of the slot. Its resolution sentence says how the chord of the slot before goes on to this one, as a candidate's does (from the resolution of the slot before); none for the first slot or when the slot before holds no chord. */
       explanation: components['schemas']['ChordExplanation'];
     };
     /** @description The labels of a slot with no chord: only the role fit, if any. Content is the slot's content as the request gave it. */
@@ -335,7 +335,7 @@ export interface components {
     };
     /** @description The sentences made from the labels of a chord that is not a candidate: the chord of a slot, or a variation (docs/architecture/explanations.md), in Japanese. It has no brief. */
     ChordExplanation: {
-      /** @description One sentence for each label that gives one, in this order: reading (the kind and the function; the members instead for a chord read as facts only), the resolution from the chord before, cadence, one for each tension caution, outOfKey. A variation has no resolution or cadence. No caution gives no sentence of a caution. Empty when no label gives one. */
+      /** @description One sentence for each label that gives one, in this order: reading (the kind and the function; the members instead for a chord read as facts only), the resolution from the chord before, cadence, one for each tension caution, outOfKey. A variation has no resolution or cadence. No caution gives no sentence of a caution. Every chord has at least the sentence of its kind or of its members. */
       mechanism: components['schemas']['Sentence'][];
     };
     /** @description A sentence of an explanation and the basis of the label it is made from. It ends in the way docs/architecture/explanations.md (根拠の種類ごとの言い方) allows for its basis. */

@@ -84,6 +84,9 @@ func TestCheckSentenceRefusesWhatTheBasisDoesNotAllow(t *testing.T) {
 		{Text: "前の和音から、根音が完全 4 度上へ動く。", Basis: query.Convention},
 		{Text: "クラシックでは、S から D への動きはよく使われる。", Basis: query.Basis(0)},
 		{Text: "このテンションは濁らないと呼ぶ。", Basis: query.School},
+		{Text: "A♭ は調の外の音。", Basis: query.School},
+		{Text: "F は E の半音上にあり、重ねると濁りやすい。", Basis: query.Computation},
+		{Text: "D・F・A でできている。", Basis: query.School},
 		{Text: "", Basis: query.School},
 	}
 	for _, s := range bad {

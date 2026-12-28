@@ -56,6 +56,14 @@ var theoryWords = []struct{ word, row string }{
 	{"トニックへ向かう緊張を作る", "ドミナント"},
 	{"よく使われる", "移り変わりの好み"},
 	{"より少ない", "移り変わりの好み"},
+	{"ドリアン", "教会旋法"},
+	{"フリジアン", "教会旋法"},
+	{"リディアン", "教会旋法"},
+	{"ミクソリディアン", "教会旋法"},
+	{"ロクリアン", "教会旋法"},
+	{"半音", "半音"},
+	{"重ねると濁りやすい", "テンションの注意"},
+	{"調の外の音", "調の外の音"},
 	{"T", "機能"},
 	{"S", "機能"},
 	{"D", "機能"},
@@ -76,7 +84,7 @@ var styleWords = map[string]string{"classical": "クラシック"}
 var notationToken = regexp.MustCompile(`[A-Za-z0-9♯♭𝄪𝄫()/+]+`)
 
 // TestSentencesSayOnlyWordsOfTheGlossary checks the words of every sentence
-// the next candidates carry, in each of the twelve major keys, with no chord
+// the next candidates carry (and those of the chords of chordSentences), in each of the twelve major keys, with no chord
 // before and after each candidate placed after I and IV (so that the
 // candidate ends a full phrase). Each theory word is in the glossary. A
 // sentence says nothing but these words, the plain words, chord names, Roman
@@ -170,13 +178,16 @@ func isMark() map[string]bool {
 	return out
 }
 
-// isNotation tells whether a token is a chord name, a Roman numeral or a
-// number, all of which the sentences write by notation.
+// isNotation tells whether a token is a chord name, a note name, a Roman
+// numeral or a number, all of which the sentences write by notation.
 func isNotation(tok string) bool {
 	if strings.Trim(tok, "0123456789") == "" {
 		return true
 	}
 	if _, err := notation.ParseChord(tok); err == nil {
+		return true
+	}
+	if _, err := notation.ParseNoteName(tok); err == nil {
 		return true
 	}
 	_, err := notation.ParseRoman(tok)
@@ -265,6 +276,13 @@ func candidateSentences(t *testing.T) map[styledSentence]string {
 				for _, c := range first {
 					inputs = append(inputs, []string{byNumeral["I"], byNumeral["IV"], c.Chord.Name})
 				}
+				for s, at := range chordSentences(t, handler, key, first, byNumeral) {
+					mu.Lock()
+					if _, ok := out[s]; !ok {
+						out[s] = at
+					}
+					mu.Unlock()
+				}
 				for _, chords := range inputs {
 					for _, c := range askNext(t, handler, key, chords) {
 						at := fmt.Sprintf("%s major, after %v, %s", key, chords, c.Chord.Name)
@@ -329,6 +347,71 @@ func askNext(t *testing.T, handler http.Handler, key string, chords []string) []
 	var out []explainedCandidate
 	for _, g := range got.Groups {
 		out = append(out, g.Candidates...)
+	}
+	return out
+}
+
+// chordSentences returns each sentence of the chords that are no candidates,
+// with where it was found: the variations of each first candidate, and the
+// slots of a progression of every first candidate, V7(11) and iiim7(♭9,♭13)
+// (whose tensions are a half step above a chord tone, so that the cautions
+// speak) and, in C, B♯ (read as facts only, so that its members speak).
+func chordSentences(t *testing.T, handler http.Handler, key string, first []explainedCandidate, byNumeral map[string]string) map[styledSentence]string {
+	t.Helper()
+	out := map[styledSentence]string{}
+	chords := make([]string, 0, len(first)+3)
+	for _, c := range first {
+		chords = append(chords, c.Chord.Name)
+		at := fmt.Sprintf("%s major, the variations of %s", key, c.Chord.Name)
+		for _, s := range askChords(t, handler, variationsPath, map[string]any{"key": key, "chord": c.Chord.Name}, "variations") {
+			out[styledSentence{"", s}] = at
+		}
+	}
+	chords = append(chords, byNumeral["V7"]+"(11)", byNumeral["iii7"]+"(♭9,♭13)")
+	if key == "C" {
+		chords = append(chords, "B♯")
+	}
+	slots := make([]map[string]any, 0, len(chords))
+	for _, c := range chords {
+		slots = append(slots, map[string]any{"chord": c, "beats": 4})
+	}
+	at := fmt.Sprintf("%s major, the readings of %v", key, chords)
+	for _, s := range askChords(t, handler, readingsPath, map[string]any{"key": key, "slots": slots}, "slots") {
+		out[styledSentence{"", s}] = at
+	}
+	return out
+}
+
+// askChords posts the body and returns the sentences of the mechanism of each
+// element of the list the answer holds under the name.
+func askChords(t *testing.T, handler http.Handler, path string, body map[string]any, list string) []string {
+	t.Helper()
+	b, err := json.Marshal(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, path, strings.NewReader(string(b)))
+	req.Header.Set("Content-Type", "application/json")
+	handler.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("%s %s: status = %d\n%s", path, b, rec.Code, rec.Body)
+	}
+	var got map[string][]struct {
+		Explanation struct {
+			Mechanism []struct {
+				Text string `json:"text"`
+			} `json:"mechanism"`
+		} `json:"explanation"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	var out []string
+	for _, e := range got[list] {
+		for _, s := range e.Explanation.Mechanism {
+			out = append(out, s.Text)
+		}
 	}
 	return out
 }

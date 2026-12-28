@@ -10,9 +10,9 @@ import (
 
 // ChordLabels are the labels of a chord that is not a candidate: the chord of
 // a slot of the progression, or a variation. Resolution is how the chord of the
-// slot before goes on to this one, as in query.Candidate; it and Cadence are
-// nil when they do not apply (a variation, a first slot, a slot after one with
-// no chord).
+// slot before goes on to this one, as in query.Candidate: nil for a variation,
+// a first slot and a slot after one with no chord. Cadence is nil for a
+// variation; NoCadence gives no sentence either.
 type ChordLabels struct {
 	Chord      material.Chord
 	Members    query.MembersLabel
@@ -86,7 +86,7 @@ func Cautions(c material.Chord, l query.CautionsLabel) []Sentence {
 }
 
 // OutOfKey returns the sentence of the members of the chord outside the key
-// (計算): 「A♭ は調の外の音。」, 「A♭・E♭ は調の外の音。」. No notes give none.
+// (計算): 「A♭ は調の外の音。」, 「A♭、E♭ は調の外の音。」. No notes give none.
 func OutOfKey(l query.OutOfKeyLabel) (Sentence, bool) {
 	if len(l.Notes) == 0 {
 		return Sentence{}, false
@@ -95,5 +95,5 @@ func OutOfKey(l query.OutOfKeyLabel) (Sentence, bool) {
 	for _, n := range l.Notes {
 		names = append(names, notation.FormatNoteName(n))
 	}
-	return Sentence{Text: strings.Join(names, "・") + " は調の外の音。", Basis: l.Basis(), Fact: OutOfKeyFact}, true
+	return Sentence{Text: strings.Join(names, "、") + " は調の外の音。", Basis: l.Basis(), Fact: OutOfKeyFact}, true
 }
