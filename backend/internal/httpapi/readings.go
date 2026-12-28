@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/hassaku63/chord-rambler/backend/internal/catalog"
 	"github.com/hassaku63/chord-rambler/backend/internal/material"
 	"github.com/hassaku63/chord-rambler/backend/internal/notation"
 	"github.com/hassaku63/chord-rambler/backend/internal/progression"
@@ -331,7 +332,7 @@ func (a *api) readings() http.HandlerFunc {
 			a.writeRequestError(w, err)
 			return
 		}
-		out, err := readProgression(p)
+		out, err := readProgression(p, a.associations)
 		if err != nil {
 			a.logger.Error("reading the progression failed", "error", err)
 			a.writeProblem(w, http.StatusInternalServerError, "")
@@ -354,8 +355,9 @@ func (a *api) writeRequestError(w http.ResponseWriter, err error) {
 	a.writeProblemIn(w, re.status, re.detail, re.slot)
 }
 
-// readProgression calls the engine and writes its answers as labels.
-func readProgression(p progression.Progression) (progressionReading, error) {
+// readProgression calls the engine and writes its answers as labels, with
+// the impressions of the catalogue of associations.
+func readProgression(p progression.Progression, as catalog.Associations) (progressionReading, error) {
 	read, err := reading.ReadProgression(p)
 	if err != nil {
 		return progressionReading{}, err
@@ -372,7 +374,7 @@ func readProgression(p progression.Progression) (progressionReading, error) {
 			if i > 0 && read[i-1].HasChord {
 				before = &read[i-1]
 			}
-			if out.Slots[i], err = chordLabels(c, p.Key(), read[i], before); err != nil {
+			if out.Slots[i], err = chordLabels(c, p.Key(), read[i], before, as); err != nil {
 				return progressionReading{}, fmt.Errorf("slot %d: %w", i, err)
 			}
 		}
@@ -387,8 +389,8 @@ func readProgression(p progression.Progression) (progressionReading, error) {
 // chordLabels writes the labels of the chord c of a slot read as r, and its
 // mechanism. before is the reading of the slot before when it holds a chord,
 // else nil: the mechanism says how that chord goes on to c, as a candidate's
-// does.
-func chordLabels(c material.Chord, key material.Scale, r reading.SlotReading, before *reading.SlotReading) (slotReading, error) {
+// does. as gives the impressions of its cadence.
+func chordLabels(c material.Chord, key material.Scale, r reading.SlotReading, before *reading.SlotReading, as catalog.Associations) (slotReading, error) {
 	name, err := chordNameOf(c)
 	if err != nil {
 		return slotReading{}, err
@@ -416,7 +418,7 @@ func chordLabels(c material.Chord, key material.Scale, r reading.SlotReading, be
 	if before != nil {
 		labels.Resolution = &query.ResolutionLabel{Resolution: before.Resolution}
 	}
-	explanation := chordExplanationOf(labels)
+	explanation := chordExplanationOf(labels, as)
 	return slotReading{
 		Chord:           name,
 		Roman:           roman,

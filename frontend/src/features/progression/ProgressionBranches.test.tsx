@@ -67,7 +67,10 @@ describe('ProgressionScreen with branches in the explore tab', () => {
         return {
           groups: answer.groups.map((group) => ({
             ...group,
-            candidates: group.candidates.map((c) => ({ ...c, explanation: { mechanism: [] } })),
+            candidates: group.candidates.map((c) => ({
+              ...c,
+              explanation: { mechanism: [], impression: [] },
+            })),
           })),
         };
       },
@@ -278,7 +281,7 @@ function after(
     chord: { basis: 'definition', name },
     roman: { basis: 'computation', numeral },
     members: { basis: 'definition', notes: [] },
-    explanation: { mechanism: [] },
+    explanation: { mechanism: [], impression: [] },
     reading: { basis: 'school', kind, function: fn, modes: [], fromParallelMinor: false },
     resolution: { basis: 'school', resolution: 'none' },
     ...(branch && { branch: { basis: 'school', ...branch } }),

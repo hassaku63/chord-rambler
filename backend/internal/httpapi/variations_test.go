@@ -39,7 +39,7 @@ func TestVariationsOfDmInC(t *testing.T) {
 		"members": {"basis": "definition", "notes": ["D", "F", "A"]},
 		"reading": {"basis": "school", "kind": "diatonic", "function": "subdominant", "modes": [], "fromParallelMinor": false},
 		"tensionCautions": {"basis": "school", "cautions": []}, "outOfKey": {"basis": "computation", "notes": []},
-		"explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、サブドミナントとして働き、動き出す。"}]}}`
+		"explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、サブドミナントとして働き、動き出す。"}], "impression": []}}`
 	if !sameJSON(t, string(got.Variations[0]), want) {
 		t.Errorf("first variation\n got: %s\nwant: %s", got.Variations[0], want)
 	}

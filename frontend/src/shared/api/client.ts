@@ -1,4 +1,6 @@
 import type { components } from './schema.gen';
+import type { Fields } from './fields';
+import { arrayAt, fieldsAt, labelAt, oneStringLabel, stringAt, UnexpectedBody } from './fields';
 
 /** The server's status and version, as the contract defines it. */
 export type Health = components['schemas']['Health'];
@@ -200,53 +202,6 @@ async function post(path: string, payload: unknown, signal?: AbortSignal) {
   return { ok: response.ok, body };
 }
 
-type Fields = Record<string, unknown>;
-
-function isFields(value: unknown): value is Fields {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-class UnexpectedBody extends Error {
-  constructor(where: string) {
-    super(`the server answered with an unexpected body (${where})`);
-  }
-}
-
-function fieldsAt(value: unknown, where: string): Fields {
-  if (!isFields(value)) {
-    throw new UnexpectedBody(where);
-  }
-  return value;
-}
-
-function stringAt(fields: Fields, name: string, where: string): string {
-  const value = fields[name];
-  if (typeof value !== 'string') {
-    throw new UnexpectedBody(`${where}.${name}`);
-  }
-  return value;
-}
-
-function arrayAt(fields: Fields, name: string, where: string): unknown[] {
-  const value = fields[name];
-  if (!Array.isArray(value)) {
-    throw new UnexpectedBody(`${where}.${name}`);
-  }
-  return value;
-}
-
-/** A label's fields and its basis, which every label carries. */
-function labelAt(value: unknown, where: string): { fields: Fields; basis: string } {
-  const fields = fieldsAt(value, where);
-  return { fields, basis: stringAt(fields, 'basis', where) };
-}
-
-/** A label whose one other field is a string: chord, roman, resolution, cadence, roleFit. */
-function oneStringLabel<N extends string>(value: unknown, name: N, where: string) {
-  const { fields, basis } = labelAt(value, where);
-  return { basis, [name]: stringAt(fields, name, where) } as { basis: string } & Record<N, string>;
-}
-
 function parseChordReadingLabel(value: unknown, where: string) {
   const { fields, basis } = labelAt(value, where);
   const modes = arrayAt(fields, 'modes', where).map((mode, i) => {
@@ -377,10 +332,31 @@ function parseCandidate(value: unknown, where: string): Candidate {
   return candidate;
 }
 
-/** The explanation of a slot's chord or of a variation: the mechanism only. */
+/** The explanation of a slot's chord or of a variation: the mechanism and the impressions. */
 function parseChordExplanation(value: unknown, where: string): Variation['explanation'] {
-  const mechanism = arrayAt(fieldsAt(value, where), 'mechanism', where);
-  return { mechanism: mechanism.map((s, i) => parseSentence(s, `${where}.mechanism[${i}]`)) };
+  const fields = fieldsAt(value, where);
+  const mechanism = arrayAt(fields, 'mechanism', where);
+  return {
+    mechanism: mechanism.map((s, i) => parseSentence(s, `${where}.mechanism[${i}]`)),
+    impression: arrayAt(fields, 'impression', where).map((s, i) =>
+      parseImpression(s, `${where}.impression[${i}]`),
+    ),
+  };
+}
+
+/** An impression: a sentence, the style it is said within, and its source. */
+function parseImpression(value: unknown, where: string) {
+  const { fields, basis } = labelAt(value, where);
+  const source = fieldsAt(fields.source, `${where}.source`);
+  return {
+    basis,
+    text: stringAt(fields, 'text', where),
+    style: stringAt(fields, 'style', where),
+    source: {
+      url: stringAt(source, 'url', `${where}.source`),
+      title: stringAt(source, 'title', `${where}.source`),
+    },
+  };
 }
 
 /** A sentence of an explanation: its text and the basis of the label it is made from. */
@@ -392,10 +368,10 @@ function parseSentence(value: unknown, where: string) {
 /** The explanation of a candidate: the mechanism, and the brief when there is one. */
 function parseExplanation(value: unknown, where: string): Candidate['explanation'] {
   const fields = fieldsAt(value, where);
-  const { mechanism } = parseChordExplanation(value, where);
+  const { mechanism, impression } = parseChordExplanation(value, where);
   return 'brief' in fields
-    ? { brief: parseSentence(fields.brief, `${where}.brief`), mechanism }
-    : { mechanism };
+    ? { brief: parseSentence(fields.brief, `${where}.brief`), mechanism, impression }
+    : { mechanism, impression };
 }
 
 function parseSlotCandidate(value: unknown, where: string): SlotCandidate {

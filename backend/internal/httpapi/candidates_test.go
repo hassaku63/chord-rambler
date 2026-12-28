@@ -18,15 +18,26 @@ const (
 	slotCandidatesPath = "/api/v1/progressions/slot-candidates"
 )
 
-// post sends the body to the path of a handler given the catalogue the server
-// loads when it starts, and returns what was written.
-func post(t *testing.T, path, body string) *httptest.ResponseRecorder {
+// serverDeps are the dependencies with the catalogues the server loads when
+// it starts.
+func serverDeps(t testing.TB) httpapi.Deps {
 	t.Helper()
 	transitions, err := catalog.LoadFunctionTransitions()
 	if err != nil {
 		t.Fatalf("loading the catalogue: %v", err)
 	}
-	handler := httpapi.NewHandler(httpapi.Deps{Logger: slog.New(slog.DiscardHandler), Transitions: transitions})
+	associations, err := catalog.LoadAssociations()
+	if err != nil {
+		t.Fatalf("loading the catalogue: %v", err)
+	}
+	return httpapi.Deps{Logger: slog.New(slog.DiscardHandler), Transitions: transitions, Associations: associations}
+}
+
+// post sends the body to the path of a handler given the catalogues the
+// server loads when it starts, and returns what was written.
+func post(t *testing.T, path, body string) *httptest.ResponseRecorder {
+	t.Helper()
+	handler := httpapi.NewHandler(serverDeps(t))
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, path, strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
@@ -113,7 +124,7 @@ func TestNextCandidatesAfterG7InC(t *testing.T) {
 			    {"basis": "school", "text": "前の和音が期待した先へ進み、この動きを解決と呼ぶ。"},
 			    {"basis": "computation", "text": "前の和音から、根音が完全 4 度上へ動く。"},
 			    {"basis": "computation", "text": "前の和音との共通音が 1 つある。"},
-			    {"basis": "convention", "text": "クラシックでは、D から T への動きはよく使われる。"}]}}`},
+			    {"basis": "convention", "text": "クラシックでは、D から T への動きはよく使われる。"}], "impression": []}}`},
 		{"secondary-dominant",
 			[]string{"A", "A7", "B", "B7", "C7", "D", "D7", "E", "E7"},
 			`{"chord": {"basis": "definition", "name": "A"}, "roman": {"basis": "school", "numeral": "V/ii"}, "members": {"basis": "definition", "notes": ["A", "C♯", "E"]},
@@ -125,7 +136,7 @@ func TestNextCandidatesAfterG7InC(t *testing.T) {
 			    {"basis": "school", "text": "Dm（ii）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。"},
 			    {"basis": "school", "text": "前の和音が期待した先と違う和音へ進み、この動きを変則と呼ぶ。"},
 			    {"basis": "computation", "text": "前の和音から、根音が長 2 度上へ動く。"},
-			    {"basis": "computation", "text": "前の和音との共通音はない。"}]}}`},
+			    {"basis": "computation", "text": "前の和音との共通音はない。"}], "impression": []}}`},
 		{"borrowed",
 			[]string{"E♭", "E♭maj7", "Fm", "Fm7", "A♭", "A♭maj7", "B♭", "B♭7"},
 			`{"chord": {"basis": "definition", "name": "E♭"}, "roman": {"basis": "computation", "numeral": "♭III"}, "members": {"basis": "definition", "notes": ["E♭", "G", "B♭"]},
@@ -137,7 +148,7 @@ func TestNextCandidatesAfterG7InC(t *testing.T) {
 			    {"basis": "school", "text": "同主短調から借りた和音で、借用和音と呼ぶ。"},
 			    {"basis": "school", "text": "前の和音が期待した先と違う和音へ進み、この動きを変則と呼ぶ。"},
 			    {"basis": "computation", "text": "前の和音から、根音が短 6 度上へ動く。"},
-			    {"basis": "computation", "text": "前の和音との共通音が 1 つある。"}]}}`},
+			    {"basis": "computation", "text": "前の和音との共通音が 1 つある。"}], "impression": []}}`},
 	})
 }
 
@@ -238,21 +249,21 @@ func TestSlotCandidatesToPrepareG7InC(t *testing.T) {
 			`{"chord": {"basis": "definition", "name": "Dm"}, "roman": {"basis": "computation", "numeral": "ii"}, "members": {"basis": "definition", "notes": ["D", "F", "A"]},
 			  "reading": {"basis": "school", "kind": "diatonic", "function": "subdominant", "modes": [], "fromParallelMinor": false},
 			  "explanation": {"brief": {"basis": "school", "text": "動き出す（サブドミナント）"}, "mechanism": [
-			    {"basis": "school", "text": "ダイアトニックの和音で、サブドミナントとして働き、動き出す。"}]},
+			    {"basis": "school", "text": "ダイアトニックの和音で、サブドミナントとして働き、動き出す。"}], "impression": []},
 			  "nextResolution": {"basis": "school", "resolution": "none"},
 			  "roleFit": {"basis": "school", "fit": "fits", "unmet": []}}`},
 		{"secondary-dominant", nil,
 			`{"chord": {"basis": "definition", "name": "A"}, "roman": {"basis": "school", "numeral": "V/ii"}, "members": {"basis": "definition", "notes": ["A", "C♯", "E"]},
 			  "reading": {"basis": "school", "kind": "secondary-dominant", "function": "none", "modes": [], "fromParallelMinor": false, "target": 2},
 			  "explanation": {"brief": {"basis": "school", "text": "Dm へ向かうドミナント"}, "mechanism": [
-			    {"basis": "school", "text": "Dm（ii）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。"}]},
+			    {"basis": "school", "text": "Dm（ii）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。"}], "impression": []},
 			  "nextResolution": {"basis": "school", "resolution": "irregular"},
 			  "roleFit": {"basis": "school", "fit": "misfits", "unmet": ["function"]}}`},
 		{"borrowed", nil,
 			`{"chord": {"basis": "definition", "name": "E♭"}, "roman": {"basis": "computation", "numeral": "♭III"}, "members": {"basis": "definition", "notes": ["E♭", "G", "B♭"]},
 			  "reading": {"basis": "school", "kind": "borrowed", "function": "none", "modes": ["dorian", "phrygian", "aeolian"], "fromParallelMinor": true},
 			  "explanation": {"brief": {"basis": "school", "text": "同主短調から借りた和音"}, "mechanism": [
-			    {"basis": "school", "text": "同主短調から借りた和音で、借用和音と呼ぶ。"}]},
+			    {"basis": "school", "text": "同主短調から借りた和音で、借用和音と呼ぶ。"}], "impression": []},
 			  "nextResolution": {"basis": "school", "resolution": "none"},
 			  "roleFit": {"basis": "school", "fit": "misfits", "unmet": ["function"]}}`},
 	})

@@ -24,7 +24,7 @@ const fm7: Extract<SlotReading, { content: 'chord' }> = {
   resolution: { basis: 'school', resolution: 'none' },
   cadence: { basis: 'school', cadence: 'none' },
   tensionCautions: { basis: 'school', cautions: [] },
-  explanation: { mechanism: [] },
+  explanation: { mechanism: [], impression: [] },
 };
 
 describe('labelRows', () => {
@@ -61,7 +61,7 @@ describe('variationMarks', () => {
     reading: fm7.reading,
     tensionCautions: { basis: 'school', cautions: [] },
     outOfKey: { basis: 'computation', notes: ['A♭', 'E♭'] },
-    explanation: { mechanism: [] },
+    explanation: { mechanism: [], impression: [] },
   };
 
   it('names the notes outside the key after the reading, joined as the detail joins them', () => {
@@ -99,7 +99,7 @@ describe('candidateRows', () => {
       roman: { basis: 'computation', numeral: 'I' },
       members: { basis: 'definition', notes: ['C', 'E', 'G'] },
       reading: { ...fm7.reading, kind: 'diatonic', function: 'tonic', modes: [] },
-      explanation: { mechanism: [] },
+      explanation: { mechanism: [], impression: [] },
     };
 
     expect(candidateRows(c)[0]).toEqual({ term: '構成音', word: 'C E G', basis: '定義' });
@@ -114,7 +114,7 @@ describe('footprintRows', () => {
       roman: { basis: 'computation', numeral: 'V7' },
       members: { basis: 'definition', notes: ['G', 'B', 'D', 'F'] },
       reading: { ...fm7.reading, kind: 'diatonic', function: 'dominant', modes: [] },
-      explanation: { mechanism: [] },
+      explanation: { mechanism: [], impression: [] },
       resolution: { basis: 'school', resolution: 'expected' },
     };
     const term = (rows: { term: string }[]) => rows.map((row) => row.term).at(-1);
@@ -141,6 +141,7 @@ describe('briefLine and mechanismLines', () => {
         { basis: 'computation', text: '前の和音から、根音が完全 5 度上へ動く。' },
         { basis: 'convention', text: 'クラシックでは、T から D への動きはより少ない。' },
       ],
+      impression: [],
     },
   };
 
@@ -157,7 +158,7 @@ describe('briefLine and mechanismLines', () => {
   });
 
   it('gives no brief and no sentences when the server gives none', () => {
-    const bare = { ...g, explanation: { mechanism: [] } };
+    const bare = { ...g, explanation: { mechanism: [], impression: [] } };
 
     expect(briefLine(bare)).toBeUndefined();
     expect(mechanismLines(bare)).toEqual([]);

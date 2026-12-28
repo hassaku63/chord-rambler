@@ -24,7 +24,7 @@ function candidate(name: string, numeral: string, kind = 'diatonic', branch = fa
     roman: { basis: 'computation', numeral },
     members: { basis: 'definition', notes: [] },
     reading: { basis: 'school', kind, function: 'none', modes: [], fromParallelMinor: false },
-    explanation: { mechanism: [] },
+    explanation: { mechanism: [], impression: [] },
     ...(branch ? { branch: { basis: 'school', index: 1, seat: kind } } : {}),
   };
 }
@@ -203,7 +203,7 @@ describe('the notes held from the chord before', () => {
     resolution: { basis: 'school', resolution: 'none' },
     cadence: { basis: 'school', cadence: 'none' },
     tensionCautions: { basis: 'school', cautions: [] },
-    explanation: { mechanism: [] },
+    explanation: { mechanism: [], impression: [] },
   });
   const progression = {
     key: 'C',

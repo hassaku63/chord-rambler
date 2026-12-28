@@ -29,6 +29,9 @@ const (
 	// such as how often one function moves to another. It is said as a
 	// frequency, never as right or wrong.
 	Convention
+	// Association is a link between an impression and a harmonic means that
+	// a catalogue holds with its source (連想), said as a tendency only.
+	Association
 )
 
 // String returns the name of the constant, for tests and logs. The words
@@ -43,6 +46,8 @@ func (b Basis) String() string {
 		return "School"
 	case Convention:
 		return "Convention"
+	case Association:
+		return "Association"
 	default:
 		return fmt.Sprintf("Basis(%d)", int(b))
 	}
@@ -58,9 +63,7 @@ func basisOfGrounds(g catalog.Grounds) Basis {
 	case catalog.Convention:
 		return Convention
 	case catalog.Association:
-		// No label of the queries rests on an association yet; #389 gives
-		// the impressions a basis of their own.
-		return 0
+		return Association
 	case 0:
 		return 0
 	}

@@ -15,6 +15,7 @@ export const TERMS = {
     computation: '計算',
     school: '流儀',
     convention: '慣習',
+    association: '連想',
   } satisfies Record<Schemas['Basis'], string>,
   /** What each basis means, for the hover on its mark (#375, as #377 words them). */
   basisMeaning: {
@@ -22,6 +23,7 @@ export const TERMS = {
     computation: '数えて言えること',
     school: 'このアプリが従う教え方の決まり',
     convention: 'よく使われるかどうか',
+    association: '出どころが結びつける響きの印象',
   } satisfies Record<Schemas['Basis'], string>,
   kind: {
     'facts-only': null,

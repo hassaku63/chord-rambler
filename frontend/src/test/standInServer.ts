@@ -93,8 +93,11 @@ function aloneExplanation(
   outside?: string,
 ): Schemas['ChordExplanation'] {
   return outside === undefined
-    ? { mechanism: [kind] }
-    : { mechanism: [kind, { basis: 'computation', text: `${outside} は調の外の音。` }] };
+    ? { mechanism: [kind], impression: [] }
+    : {
+        mechanism: [kind, { basis: 'computation', text: `${outside} は調の外の音。` }],
+        impression: [],
+      };
 }
 
 /** The members of each chord the stand-in server knows, from the root, as the contract writes them. */
@@ -195,22 +198,25 @@ const EXPLANATIONS: Record<string, Schemas['CandidateExplanation']> = {
     mechanism: [
       { basis: 'school', text: 'ダイアトニックの和音で、サブドミナントとして働き、動き出す。' },
     ],
+    impression: [],
   },
   D7: {
     brief: { basis: 'school', text: 'G へ向かうドミナント' },
     mechanism: [
       { basis: 'school', text: 'G（V）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。' },
     ],
+    impression: [],
   },
   Fm: {
     brief: { basis: 'school', text: '同主短調から借りた和音' },
     mechanism: [{ basis: 'school', text: '同主短調から借りた和音で、借用和音と呼ぶ。' }],
+    impression: [],
   },
 };
 
 /** The explanation of a candidate the stand-in server knows; no sentences for any other. */
 function explanationOf(name: string): Schemas['CandidateExplanation'] {
-  return EXPLANATIONS[name] ?? { mechanism: [] };
+  return EXPLANATIONS[name] ?? { mechanism: [], impression: [] };
 }
 
 /** The candidates after the last slot: one in each group, F with its labels after a chord. */

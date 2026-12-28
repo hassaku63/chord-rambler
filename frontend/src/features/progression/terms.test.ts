@@ -17,7 +17,7 @@ type Preference = Schemas['PreferenceLabel'];
 // Every enumeration of the readings in docs/api/openapi.yaml, written out. The
 // type checks below fail when the contract (through schema.gen.ts) adds a value
 // that is missing here.
-const basis = ['definition', 'computation', 'school', 'convention'] as const;
+const basis = ['definition', 'computation', 'school', 'convention', 'association'] as const;
 const kind = ['facts-only', 'diatonic', 'borrowed', 'secondary-dominant'] as const;
 const fn = ['none', 'tonic', 'subdominant', 'dominant'] as const;
 const mode = [
