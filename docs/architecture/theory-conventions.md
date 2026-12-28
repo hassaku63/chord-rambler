@@ -168,6 +168,32 @@
 - 役割を置いた枠（体験 B）の選び方（合う候補の中で席を立てる）は、枠を埋める候補の節（`docs/architecture/domain-model.md` の 7）と #203 の C2。この流儀の節は、末尾の次の候補の枝（上の 1〜5）を定める。
 - **出どころ**: なし（独自の規則）。所有者の判断（#203）: https://github.com/hassaku63/chord-rambler/issues/203#issuecomment-7010712173
 
+## 9. 定番の進行
+
+- **採る立場**: 名前の付いた定番の進行を、下の表の並びと一致したときだけ、その名前で呼ぶ。名前と並びは、進行の並びを述べる教材から取る。解説サイトや楽器店のブログは出どころにしない（#401 の所有者の判断 2）。
+- 並びは長調のローマ数字で書く。出どころはローマ数字をすべて大文字で書くので、短三和音を小文字に直した。
+
+| 名前 | 並び | 出どころが挙げた変形 |
+| --- | --- | --- |
+| 50s doo-wop | I – vi – IV – V | I – vi – ii – V。回し始めを変えた IV – V – I – vi |
+| Singer/Songwriter | vi – IV – I – V | 主音から回した I – V – vi – IV。偽終止で終わる IV – I – V – vi |
+| Pachelbel | I – V – vi – iii – IV – I – IV – V | 初めの 4 つだけの I – V – vi – iii（フレーズの始まり） |
+
+- 一致の規則（#401 の所有者の判断 3）:
+  - 枠の和音は、ダイアトニックの和音（1）を、度数と三和音の種類で見る。7 度、テンション、バスは見ない。そのため、C で Cmaj7 – Am7 – Fmaj7 – G7 も I – vi – IV – V と見る。転回形の版（Pachelbel の I – V6 – vi – iii6 …）も、同じ並びとして一致する。
+  - 見るのは、3 度のある三和音か七の和音だけ（7 の役割の判定と同じ見方）。sus の和音、6 の和音、借用和音、セカンダリー・ドミナント、事実だけの和音は、どの度数とも一致しない。
+  - 並びは、続いた枠の和音で見る。休み、空き、まだ選んでいない枠があれば、そこで切れる。フレーズの区切りはまたいでよい（Pachelbel は 8 つの和音で、1 小節ずつなら 2 フレーズになる）。同じ和音が続く枠は、まとめずに 1 つずつ数える。
+  - 表の並びと変形のほかは、名前を付けない。出どころは「回し始めを変えても現れる」とも述べるが、表に書いたもの以外の回しは、出どころが並びを書いていないので入れない。
+- 重なりの規則（**このプロジェクトの独自の規則**。教材に定めがない）: 枠を左から見て、そこから始まる一致のうち最も長いものを採り、その次の枠から見続ける。たとえば、I – V – vi – IV – I – V – vi – IV は、Singer/Songwriter（主音から回したもの）が 2 つになる。途中から始まる vi – IV – I – V は、重なるので採らない。
+- **別の立場**: Puff（I – III – IV …、フレーズの始まり）も、出どころは名前つきで挙げる。ただし、3 つの和音で、回す型でもないため、まず上の 3 つから始める（#401 の推奨）。
+- **出どころ**:
+  - Open Music Theory 第 1 版のソース（https://github.com/openmusictheory/openmusictheory.github.io 、コミット `a907aa0`。CC BY-SA 4.0）。並びは表として引き、説明の文は写さない。2026-12-28 に原文で読んだ。
+    - 「Harmony in pop/rock music」の「Schemata」（定番の進行を stock chord progressions と呼び、下の頁へつなぐ）: `popRockHarmony.md`
+    - 「The "50s doo-wop" progression」: `popRockHarmony-dooWop.md`
+    - 「The Singer/Songwriter chord progression」: `popRockHarmony-sscp.md`
+    - 「The Pachelbel progression」: `popRockHarmony-pachelbel.md`
+  - 所有者の判断: #401
+
 ## 確かめていないこと
 
 - ローマ数字の減の `°` と半減 7 の `ø7` の出どころ（開いた RomanText の論文は `o` と `/o`）。
@@ -175,3 +201,4 @@
 - Levine、Nettles & Graf、Berklee Book of Jazz Harmony の原文（書評と教材サイトの引用で読んだ）。
 - 構造の役割（7）の、ほかの教材での立場。Open Music Theory 第 1 版の「Harmonic syntax – prolongation」（機能の引き延ばしの詳細）は開いていない。
 - 枝の席と代表（8）の、ほかの教材での立場。
+- 日本語の定番の進行の名前（王道進行 IV – V – iii – vi、小室進行 vi – IV – V – I、カノン進行）の、教材の出どころ。2026-12-28 の検索では、解説サイトと楽器店のブログと Wikipedia しか見つからなかった。開けなかった大学の紀要が 1 つある（#402）。
