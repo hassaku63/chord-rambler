@@ -206,8 +206,9 @@ func TestVariationsInCMajor(t *testing.T) {
 		{"Bdim", chord("B", "m3 d5", ""), []variation{
 			{"B D F", true, dia(reading.Dominant), ""},
 			{"B D F A", false, dia(reading.Dominant), ""},
-			// A♭ and B together are in no church mode on C (#102, #105).
-			{"B D F A♭", false, facts, "A♭"},
+			// The leading-tone chord with its seventh lowered (vii°7) is read
+			// as dominant; A♭ stays outside the key (#397).
+			{"B D F A♭", false, dia(reading.Dominant), "A♭"},
 		}},
 		// Em(add9), Em9 and Em7(9,11) have F♯ and are the diatonic tonic all
 		// the same: the kind does not look at the tensions. The F♯ of Esus2 is the second,

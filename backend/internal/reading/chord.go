@@ -121,7 +121,9 @@ type ChordReading struct {
 //     (relation.SecondaryDominantShape);
 //  2. diatonic, when the scale of the key holds the notes judged
 //     (relation.JudgedNotes: the root, the second to the seventh members and
-//     a bass a minor seventh above the root) by spelling;
+//     a bass a minor seventh above the root) by spelling, or when the chord
+//     is the leading-tone seventh with its seventh lowered (vii°7, Bdim7 in
+//     C), which is read as dominant (#397);
 //  3. borrowed, when another mode on the tonic holds them by spelling;
 //  4. facts only, otherwise. A chord spelled enharmonically (A♯ or B♯ major
 //     in C) is read so, and so is a chord whose root has no position.
@@ -149,6 +151,10 @@ func readMain(c material.Chord, key material.Scale) (Reading, error) {
 		r.Kind, r.Target = SecondaryDominant, target
 		return r, nil
 	}
+	if isLeadingToneSeventh(c, key) {
+		r.Kind, r.Function = Diatonic, Dominant
+		return r, nil
+	}
 	modes := relation.ModesHolding(relation.JudgedNotes(c), key.Tonic())
 	if slices.Contains(modes, material.Ionian) {
 		pos, err := relation.PositionOf(c, key)
@@ -165,4 +171,40 @@ func readMain(c material.Chord, key material.Scale) (Reading, error) {
 		r.Kind, r.Modes = Borrowed, modes
 	}
 	return r, nil
+}
+
+// isLeadingToneSeventh reports whether the chord is the fully diminished
+// seventh on the leading tone of the major key (vii°7: Bdim7 in C), whose
+// other notes judged are all of the scale. Composers in major nearly always
+// lower the seventh of the leading-tone seventh chord, and it substitutes for
+// V7 (Open Music Theory v2, "Prolongation at Phrase Beginnings using the
+// Leading-Tone Chord"; the owner's call on #397 and #399). The lowered
+// seventh stays a note outside the key, as a fact.
+func isLeadingToneSeventh(c material.Chord, key material.Scale) bool {
+	scale := key.Notes()
+	if key.Mode() != material.Ionian || len(scale) != 7 || c.Root() != scale[6] {
+		return false
+	}
+	want := map[int]material.Quality{3: material.Minor, 5: material.Diminished, 7: material.Diminished}
+	notes := c.Notes()
+	var seventh material.NoteName
+	found := 0
+	for i, iv := range c.Intervals() {
+		q, ok := want[iv.Number()]
+		if !ok {
+			continue
+		}
+		if iv.Quality() != q {
+			return false
+		}
+		found++
+		if iv.Number() == 7 {
+			seventh = notes[i]
+		}
+	}
+	if found != len(want) {
+		return false
+	}
+	others := slices.DeleteFunc(relation.JudgedNotes(c), func(n material.NoteName) bool { return n == seventh })
+	return slices.Contains(relation.ModesHolding(others, key.Tonic()), material.Ionian)
 }

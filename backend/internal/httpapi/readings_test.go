@@ -336,6 +336,7 @@ func TestReadingsNameTheNotesOutsideTheKey(t *testing.T) {
 		{"G7(♭9)", []string{"A♭"}, "diatonic"},
 		{"G7", nil, "diatonic"},
 		{"Fm", []string{"A♭"}, "borrowed"},
+		{"Bdim7", []string{"A♭"}, "diatonic"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.chord, func(t *testing.T) {
@@ -453,5 +454,36 @@ func TestProgressionSlotsAreLimited(t *testing.T) {
 				t.Errorf("detail = %q, want %q", problem.Detail, want)
 			}
 		})
+	}
+}
+
+// The leading-tone chord with its seventh lowered (Bdim7 in C) says what
+// V7(♭9) says: the work of the dominant, and the note outside the key (#399).
+func TestReadingsOfTheLeadingToneSeventh(t *testing.T) {
+	mechanism := func(chord string) []string {
+		rec := postReadings(t, `{"key": "C", "slots": [{"chord": "`+chord+`", "beats": 4}]}`)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("status = %d\n%s", rec.Code, rec.Body)
+		}
+		body := decode[struct {
+			Slots []struct {
+				Explanation struct {
+					Mechanism []struct {
+						Text string `json:"text"`
+					} `json:"mechanism"`
+				} `json:"explanation"`
+			} `json:"slots"`
+		}](t, rec)
+		var out []string
+		for _, m := range body.Slots[0].Explanation.Mechanism {
+			out = append(out, m.Text)
+		}
+		return out
+	}
+	want := []string{"ダイアトニックの和音で、ドミナントとして働き、トニックへ向かう緊張を作る。", "A♭ は調の外の音。"}
+	for _, chord := range []string{"Bdim7", "G7(♭9)"} {
+		if got := mechanism(chord); !slices.Equal(got, want) {
+			t.Errorf("%s: %q, want %q", chord, got, want)
+		}
 	}
 }
