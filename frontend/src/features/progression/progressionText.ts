@@ -14,6 +14,12 @@ export function barName(slot: Sketch['progression']['slots'][number]): string {
   return slot.content === 'none' ? 'N.C.' : '空き';
 }
 
+/** A slot's name as it is read out: a rest says its plain word too (#375). */
+export function spokenBarName(slot: Sketch['progression']['slots'][number]): string {
+  const name = barName(slot);
+  return slot.content === 'none' ? `${name}（休み）` : name;
+}
+
 /**
  * The sketch as plain text to copy (#360): its name, key (as the screen
  * writes it, C major: #366) and tempo on the first line, then the bars four to a line between bar lines.

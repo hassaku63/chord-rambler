@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react';
 import { useEffect, useRef } from 'react';
 import type { ProgressionReading, Slot, SlotReading } from '@/shared/api/client';
 import { scrollToShow } from './keepInView';
-import { barName } from './progressionText';
+import { barName, spokenBarName } from './progressionText';
 import { TERMS, wordFor } from './terms';
 import type { ReadingState } from './useProgressionReading';
 import { FUNCTION_WORK } from './words';
@@ -95,8 +95,7 @@ function Tile(props: TileProps) {
   const { slot, index, reading, selected, sounding, followed, onSelect, onRemove } = props;
   const { fn, work, roman, kind, cadence, resolution } = wordsOf(reading, followed);
   const name = barName(slot);
-  // A rest is read out with its plain word too, as N.C. alone may not say it (#375).
-  const spoken = slot.content === 'none' ? `${name}（休み）` : name;
+  const spoken = spokenBarName(slot);
   return (
     <li className="sk-cell">
       <button
@@ -110,7 +109,7 @@ function Tile(props: TileProps) {
         <span className="sk-sr">{index + 1} 番目 </span>
         <span className="sk-tile-name">
           {name}
-          {spoken !== name && <span className="sk-sr">（休み）</span>}
+          {slot.content === 'none' && <span className="sk-sr">（休み）</span>}
         </span>
         <span className="sk-tile-roman">{roman}</span>
         <span className="sk-tile-work">
