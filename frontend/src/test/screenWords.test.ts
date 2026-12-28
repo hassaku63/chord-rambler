@@ -3,9 +3,10 @@ import glossary from '../../../docs/glossary.md?raw';
 import { describe, expect, it } from 'vitest';
 
 // The words of the screen (#414): every run of kanji and katakana of the fixed
-// strings of the screen is a word of docs/glossary.md. A word the glossary
-// does not hold fails, and so does a word of its section of screen words that
-// no string says, so the list never goes stale. Words come in only through the
+// strings of the screen is made of words of docs/glossary.md, a word of one
+// character only where it stands alone. A run the glossary does not cover
+// fails, and so does a word of its section of screen words that no string
+// says, so the list never goes stale. Words come in only through the
 // glossary, whose every change waits for the owner's OK (#411).
 
 // Every source file, by its path from the root of the project ('/src/...').
@@ -53,45 +54,15 @@ function wordsOf(cell: string): string[] {
     .filter((w) => w !== '' && w !== '—');
 }
 
-/** The module an import names: a static import or export, or a lazy import(). */
-function moduleOf(node: ts.Node): string | undefined {
-  if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier) {
-    return ts.isStringLiteral(node.moduleSpecifier) ? node.moduleSpecifier.text : undefined;
-  }
-  if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
-    const [arg] = node.arguments;
-    return arg !== undefined && ts.isStringLiteral(arg) ? arg.text : undefined;
-  }
-  return undefined;
-}
-
-/** The source files the screen is built from: those main.tsx imports, statically or lazily, at any depth. */
+/**
+ * The source files the screen is built from: every file of src but tests, the helpers of tests and
+ * generated types. Every file, not those main.tsx reaches, so that a screen moved behind a lazy
+ * import or a path the walk cannot follow is not left out without a word.
+ */
 function screenFiles(): string[] {
-  const seen = new Set<string>();
-  const find = (from: string, spec: string): string | undefined => {
-    const base = spec.startsWith('@/')
-      ? `/src/${spec.slice(2)}`
-      : spec.startsWith('.')
-        ? new URL(spec, `file://${from}`).pathname
-        : undefined;
-    if (base === undefined) return undefined;
-    return [base, `${base}.ts`, `${base}.tsx`].find((f) => f in sources);
-  };
-  const visit = (file: string) => {
-    if (seen.has(file) || file.endsWith('.gen.ts')) return;
-    seen.add(file);
-    const sf = ts.createSourceFile(file, sources[file] ?? '', ts.ScriptTarget.Latest, true);
-    const follow = (node: ts.Node) => {
-      const spec = moduleOf(node);
-      const next = spec === undefined ? undefined : find(file, spec);
-      if (next !== undefined) visit(next);
-      ts.forEachChild(node, follow);
-    };
-    follow(sf);
-  };
-  expect(sources, 'the entry of the screen').toHaveProperty(['/src/main.tsx']);
-  visit('/src/main.tsx');
-  return [...seen];
+  return Object.keys(sources).filter(
+    (f) => !/\.test\.tsx?$/.test(f) && !f.endsWith('.gen.ts') && !f.startsWith('/src/test/'),
+  );
 }
 
 /** The strings of a file: literals, the parts of templates, and the text of JSX. */
