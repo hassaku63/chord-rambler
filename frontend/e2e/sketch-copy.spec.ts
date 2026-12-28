@@ -173,6 +173,19 @@ test('the menu throws the sketch away as the button did, and it comes back', asy
   await expect(tiles(page)).toHaveCount(9);
 });
 
+test('a rest is written N.C. on its tile, as in the copied text, and read out with its plain word', async ({
+  page,
+}) => {
+  await seedSketch(page);
+  await openSketches(page);
+  const rest = tiles(page).nth(6);
+  await expect(rest.locator('.sk-tile-name')).toHaveText('N.C.（休み）');
+  await expect(rest).toHaveAccessibleName(/^7 番目 N\.C\. ?（休み）/);
+  await expect(rest.locator('.sk-tile-name .sk-sr')).toHaveText('（休み）');
+  await rest.click();
+  await expect(page.getByRole('button', { name: '7 番目の N.C.（休み） を消す' })).toBeVisible();
+});
+
 test('the copy keys copy the progression while nothing is chosen, and copy a field as ever', async ({
   page,
   context,

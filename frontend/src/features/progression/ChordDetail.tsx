@@ -60,7 +60,7 @@ export function ChordDetail({ subject }: { subject: DetailSubject | null }) {
                 {held.includes(note) ? (
                   <span className="sk-held">
                     {note}
-                    <span className="sk-sr">（前と同じ）</span>
+                    <span className="sk-sr">（共通音）</span>
                   </span>
                 ) : (
                   note
@@ -69,9 +69,9 @@ export function ChordDetail({ subject }: { subject: DetailSubject | null }) {
             ))}
           </span>
           {held.length > 0 && (
-            // The underline's key, for the eye; a reader hears 「前と同じ」 after each note.
+            // The underline's key, for the eye; a reader hears 「共通音」 after each note (#375).
             <small className="sk-held-key" aria-hidden="true">
-              下線は前と同じ
+              下線は共通音
             </small>
           )}
         </p>

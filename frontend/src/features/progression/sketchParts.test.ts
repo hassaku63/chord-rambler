@@ -11,6 +11,7 @@ import {
   commandOf,
   detailOf,
   heldFrom,
+  onScreen,
   pitchClassOf,
   soundingAt,
   stepped,
@@ -274,6 +275,29 @@ describe('the notes held from the chord before', () => {
   ])('holds $want for $what', ({ pad, index, read, want }) => {
     expect(detailOf(pad, index, progression, read, none)?.held).toEqual(want);
   });
+
+  it("names a rest N.C. with its plain word, and the rows in the sketch screen's words (#375)", () => {
+    expect(detailOf(null, 1, progression, reading, none)?.title).toBe('N.C.（休み）（2 番目）');
+    const outside = {
+      state: 'read',
+      reading: {
+        slots: [
+          chord(['A', 'C', 'E']),
+          { content: 'none' },
+          chord(['C', 'E', 'G']),
+          {
+            ...chord(['F', 'A', 'C']),
+            resolution: { basis: 'school', resolution: 'expected' },
+            outOfKey: { basis: 'computation', notes: ['A♭'] },
+          },
+        ],
+      },
+    } as unknown as ReadingState;
+    const terms = detailOf(null, 3, progression, outside, none)?.rows.map((r) => r.term) ?? [];
+    expect(terms).toEqual(expect.arrayContaining(['次のコードへ', 'ダイアトニックでない音']));
+    expect(terms).not.toEqual(expect.arrayContaining(['次の枠へ']));
+    expect(terms).not.toEqual(expect.arrayContaining(['調の外の音']));
+  });
 });
 
 describe('pitchClassOf', () => {
@@ -293,5 +317,19 @@ describe('pitchClassOf', () => {
     { note: '', want: null },
   ])('reads $note as $want', ({ note, want }) => {
     expect(pitchClassOf(note)).toBe(want);
+  });
+});
+
+describe('onScreen', () => {
+  it.each([
+    ['次の枠へ', '次のコードへ'],
+    ['調の外の音', 'ダイアトニックでない音'],
+    ['終止', '終止'],
+  ])('names the row %s as %s on the sketch screen (#375)', (term, want) => {
+    expect(onScreen({ term, word: 'w', basis: 'b' })).toEqual({
+      term: want,
+      word: 'w',
+      basis: 'b',
+    });
   });
 });

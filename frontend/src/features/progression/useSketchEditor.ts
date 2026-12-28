@@ -2,6 +2,8 @@ import type { KeyboardEvent } from 'react';
 import { useState } from 'react';
 import type { Progression } from '@/shared/api/client';
 import type { DetailSubject } from './ChordDetail';
+import type { LabelRow } from './labels';
+import { spokenBarName } from './progressionText';
 import { labelRows } from './labels';
 import type { PadChord, PaletteGroups, PaletteMode } from './Palette';
 import { arrange } from './Palette';
@@ -120,6 +122,21 @@ export function heldFrom(members: string[], before: string[] | null): string[] {
   });
 }
 
+/**
+ * The rows' names as the sketch screen says them (#375): the rows are shared
+ * with the earlier screen, which is frozen and keeps its words.
+ */
+const SCREEN_TERMS: Readonly<Record<string, string>> = {
+  次の枠へ: '次のコードへ',
+  調の外の音: 'ダイアトニックでない音',
+};
+
+/** A row with its name as the sketch screen says it. */
+export function onScreen(row: LabelRow): LabelRow {
+  const term = Object.hasOwn(SCREEN_TERMS, row.term) ? SCREEN_TERMS[row.term] : undefined;
+  return { ...row, term: term ?? row.term };
+}
+
 /** What the panel explains: the chord last heard on the palette, else the chord chosen. */
 export function detailOf(
   heard: PadChord | null,
@@ -148,7 +165,8 @@ export function detailOf(
     return null;
   }
   const slot = reading.state === 'read' ? reading.reading.slots[index] : undefined;
-  const name = progression.slots[index]?.chord ?? '';
+  const slotAt = progression.slots[index];
+  const name = slotAt?.chord ?? '';
   // The sentences of the chord where it is: those of the same chord as a candidate for its place.
   const same =
     inPlace.state === 'given'
@@ -156,11 +174,16 @@ export function detailOf(
       : undefined;
   const members = slot?.content === 'chord' ? slot.members.notes : [];
   return {
-    title: `${name}（${index + 1} 番目）`,
+    title: `${slotAt === undefined ? name : spokenBarName(slotAt)}（${index + 1} 番目）`,
     members,
     held: heldFrom(members, soundingAt(index - 1, progression, reading)),
     sentences: same?.explanation.mechanism ?? null,
-    rows: slot === undefined ? [] : labelRows(slot).filter((r) => r.term !== '構成音'),
+    rows:
+      slot === undefined
+        ? []
+        : labelRows(slot)
+            .filter((r) => r.term !== '構成音')
+            .map(onScreen),
   };
 }
 
@@ -184,11 +207,12 @@ export function useSketchEditor(
   const next = useNextCandidates(progression);
   const inPlace = useSlotCandidates(progression, index);
   const chosen = index === null ? null : (slots[index]?.chord ?? null);
+  const placed = index === null ? undefined : slots[index];
 
   const mode: PaletteMode =
     index === null
       ? { kind: 'add', at: slots.length }
-      : { kind: 'replace', index, name: chosen ?? '' };
+      : { kind: 'replace', index, name: placed === undefined ? '' : spokenBarName(placed) };
   const given = index === null ? next.candidates : inPlace.candidates;
   const groups: PaletteGroups | null = given.state === 'given' ? given.groups : null;
   // While the answer for the latest change is on its way, the pads shown are the last ones.
