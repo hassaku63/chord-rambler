@@ -30,6 +30,7 @@ describe('the impressions of an explanation', () => {
   it('accepts an impression with its style and its source', () => {
     const body = {
       slots: [{ ...d7, explanation: { ...d7.explanation, impression: [impression] } }],
+      stocks: [],
     };
 
     expect(parseProgressionReading(body)).toEqual(body);

@@ -27,6 +27,9 @@ type Deps struct {
 	// explanations come from, loaded once when the server starts. Its zero
 	// value gives no impression.
 	Associations catalog.Associations
+	// Stocks is the catalogue of stock progressions the readings name, loaded
+	// once when the server starts. Its zero value names none.
+	Stocks catalog.Stocks
 }
 
 // route is one operation of the API: a method, a path below APIPrefix and
@@ -52,13 +55,15 @@ type api struct {
 	logger       *slog.Logger
 	transitions  catalog.FunctionTransitions
 	associations catalog.Associations
+	stocks       catalog.Stocks
 	mux          *http.ServeMux
 }
 
 // NewHandler returns the API's handler with every route registered.
 func NewHandler(deps Deps) http.Handler {
 	a := &api{
-		logger: deps.Logger, transitions: deps.Transitions, associations: deps.Associations, mux: http.NewServeMux(),
+		logger: deps.Logger, transitions: deps.Transitions, associations: deps.Associations, stocks: deps.Stocks,
+		mux: http.NewServeMux(),
 	}
 	for _, r := range routes {
 		a.mux.HandleFunc(r.method+" "+APIPrefix+r.path, r.handler(a))

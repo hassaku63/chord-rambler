@@ -66,6 +66,7 @@ describe('parseProgressionReading', () => {
       { content: 'none' },
       { content: 'unchosen', roleFit: { basis: 'school', fit: 'undecided' } },
     ],
+    stocks: [],
   };
 
   it('accepts the body the contract describes, leaving out what is absent', () => {
@@ -79,7 +80,10 @@ describe('parseProgressionReading', () => {
   });
 
   it('keeps an identifier the contract does not list yet', () => {
-    const body = { slots: [{ ...d7, cadence: { basis: 'hunch', cadence: 'picardy' } }] };
+    const body = {
+      slots: [{ ...d7, cadence: { basis: 'hunch', cadence: 'picardy' } }],
+      stocks: [],
+    };
 
     expect(parseProgressionReading(body)).toEqual(body);
   });

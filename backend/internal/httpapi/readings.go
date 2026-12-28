@@ -272,7 +272,18 @@ func decodeSlot(sb slotBody) (progression.Slot, error) {
 // with no chord (none, unchosen) has only the role fit, if any.
 type (
 	progressionReading struct {
-		Slots []slotReading `json:"slots"`
+		Slots  []slotReading `json:"slots"`
+		Stocks []stockLabel  `json:"stocks"`
+	}
+	// stockLabel is the contract's StockLabel: a run of slots that matches a
+	// stock progression, by the indexes of its first and last slots.
+	stockLabel struct {
+		Basis   string           `json:"basis"`
+		First   int              `json:"first"`
+		Last    int              `json:"last"`
+		Name    string           `json:"name"`
+		Variant bool             `json:"variant"`
+		Source  impressionSource `json:"source"`
 	}
 	slotReading struct {
 		Content         string                `json:"content"`
@@ -332,7 +343,7 @@ func (a *api) readings() http.HandlerFunc {
 			a.writeRequestError(w, err)
 			return
 		}
-		out, err := readProgression(p, a.associations)
+		out, err := readProgression(p, a.associations, a.stocks)
 		if err != nil {
 			a.logger.Error("reading the progression failed", "error", err)
 			a.writeProblem(w, http.StatusInternalServerError, "")
@@ -356,8 +367,9 @@ func (a *api) writeRequestError(w http.ResponseWriter, err error) {
 }
 
 // readProgression calls the engine and writes its answers as labels, with
-// the impressions of the catalogue of associations.
-func readProgression(p progression.Progression, as catalog.Associations) (progressionReading, error) {
+// the impressions of the catalogue of associations and the stock progressions
+// of their catalogue found in the progression.
+func readProgression(p progression.Progression, as catalog.Associations, st catalog.Stocks) (progressionReading, error) {
 	read, err := reading.ReadProgression(p)
 	if err != nil {
 		return progressionReading{}, err
@@ -381,6 +393,26 @@ func readProgression(p progression.Progression, as catalog.Associations) (progre
 		out.Slots[i].Content = contentID(s.Content())
 		if id := roleFitID(fits[i]); id != "" {
 			out.Slots[i].RoleFit = &roleFitLabel{Basis: basisID(query.School), Fit: id}
+		}
+	}
+	if out.Stocks, err = stocksOf(p, st); err != nil {
+		return progressionReading{}, err
+	}
+	return out, nil
+}
+
+// stocksOf writes the stock progressions found in the progression, an empty
+// list (not null) when there is none.
+func stocksOf(p progression.Progression, st catalog.Stocks) ([]stockLabel, error) {
+	found, err := query.Stocks(p, st)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]stockLabel, len(found))
+	for i, m := range found {
+		out[i] = stockLabel{
+			Basis: basisID(m.Basis), First: m.First, Last: m.Last, Name: m.Name, Variant: m.Variant,
+			Source: impressionSource{URL: m.Source.URL, Title: m.Source.Title},
 		}
 	}
 	return out, nil

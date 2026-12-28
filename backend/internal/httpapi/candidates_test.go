@@ -30,7 +30,13 @@ func serverDeps(t testing.TB) httpapi.Deps {
 	if err != nil {
 		t.Fatalf("loading the catalogue: %v", err)
 	}
-	return httpapi.Deps{Logger: slog.New(slog.DiscardHandler), Transitions: transitions, Associations: associations}
+	stocks, err := catalog.LoadStocks()
+	if err != nil {
+		t.Fatalf("loading the catalogue: %v", err)
+	}
+	return httpapi.Deps{
+		Logger: slog.New(slog.DiscardHandler), Transitions: transitions, Associations: associations, Stocks: stocks,
+	}
 }
 
 // post sends the body to the path of a handler given the catalogues the

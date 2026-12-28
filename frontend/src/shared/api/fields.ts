@@ -49,3 +49,11 @@ export function oneStringLabel<N extends string>(value: unknown, name: N, where:
   const { fields, basis } = labelAt(value, where);
   return { basis, [name]: stringAt(fields, name, where) } as { basis: string } & Record<N, string>;
 }
+
+export function integerAt(fields: Fields, name: string, where: string): number {
+  const value = fields[name];
+  if (typeof value !== 'number' || !Number.isInteger(value)) {
+    throw new UnexpectedBody(`${where}.${name}`);
+  }
+  return value;
+}

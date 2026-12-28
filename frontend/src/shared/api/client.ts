@@ -1,6 +1,15 @@
 import type { components } from './schema.gen';
-import type { Fields } from './fields';
-import { arrayAt, fieldsAt, labelAt, oneStringLabel, stringAt, UnexpectedBody } from './fields';
+import {
+  arrayAt,
+  fieldsAt,
+  integerAt,
+  labelAt,
+  oneStringLabel,
+  stringAt,
+  UnexpectedBody,
+} from './fields';
+import type { StockLabel } from './stock';
+import { parseStock } from './stock';
 
 /** The server's status and version, as the contract defines it. */
 export type Health = components['schemas']['Health'];
@@ -65,9 +74,14 @@ type OpenTagged<T, Tag extends keyof T> = T extends unknown
 export type SlotReading = OpenTagged<components['schemas']['SlotReading'], 'content'>;
 /** The labels of a slot with a chord: the chord's labels are always there. */
 type ChordSlotReading = Extract<SlotReading, { content: 'chord' }>;
-/** The readings of a progression's slots, in the order of the slots. */
-export type ProgressionReading = Omit<components['schemas']['ProgressionReading'], 'slots'> & {
+export type { StockLabel } from './stock';
+/** The readings of a progression's slots, in the order of the slots, and its stock progressions. */
+export type ProgressionReading = Omit<
+  components['schemas']['ProgressionReading'],
+  'slots' | 'stocks'
+> & {
   slots: SlotReading[];
+  stocks: StockLabel[];
 };
 /** A problem document (RFC 9457). */
 export type Problem = components['schemas']['Problem'];
@@ -283,6 +297,7 @@ export function parseProgressionReading(body: unknown): ProgressionReading {
   const fields = fieldsAt(body, 'body');
   return {
     slots: arrayAt(fields, 'slots', 'body').map((slot, i) => parseSlotReading(slot, `slots[${i}]`)),
+    stocks: arrayAt(fields, 'stocks', 'body').map((s, i) => parseStock(s, `stocks[${i}]`)),
   };
 }
 
@@ -460,14 +475,6 @@ export function parseVariations(body: unknown): Variation[] {
       explanation: parseChordExplanation(variation.explanation, at('explanation')),
     };
   });
-}
-
-function integerAt(fields: Fields, name: string, where: string): number {
-  const value = fields[name];
-  if (typeof value !== 'number' || !Number.isInteger(value)) {
-    throw new UnexpectedBody(`${where}.${name}`);
-  }
-  return value;
 }
 
 /** Turns an unknown body into the notes of a progression, or throws. */

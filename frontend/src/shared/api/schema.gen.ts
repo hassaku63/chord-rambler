@@ -31,8 +31,8 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * The reading of every slot of a progression
-     * @description Reads the progression in its key and answers with one reading per slot, in the order of the slots. Each label carries the kind of knowledge it rests on (basis). A slot with a chord carries its explanation: the sentences made from its labels, each with its basis.
+     * The reading of every slot of a progression, and the stock progressions in it
+     * @description Reads the progression in its key and answers with one reading per slot, in the order of the slots, and the stock progressions found in it (stocks). Each label carries the kind of knowledge it rests on (basis). A slot with a chord carries its explanation: the sentences made from its labels, each with its basis.
      */
     post: operations['readProgression'];
     delete?: never;
@@ -172,6 +172,21 @@ export interface components {
     ProgressionReading: {
       /** @description One reading per slot, in the order of the slots. */
       slots: components['schemas']['SlotReading'][];
+      /** @description The stock progressions found in the progression (docs/architecture/theory-conventions.md, 9), from the left, without overlaps. Empty when there is none. */
+      stocks: components['schemas']['StockLabel'][];
+    };
+    /** @description A run of slots whose chords match a stock progression of the catalogue: by degree and triad, sevenths and tensions not looked at. The name is said without a style (docs/architecture/explanations.md). Its basis is convention. */
+    StockLabel: {
+      basis: components['schemas']['Basis'];
+      /** @description The index of the first slot of the run, in the order of the slots. */
+      first: number;
+      /** @description The index of the last slot of the run; never less than first. */
+      last: number;
+      /** @description The name of the stock progression, as the source writes it. */
+      name: string;
+      /** @description Whether the run matches a variant the source writes out, not the progression itself. */
+      variant: boolean;
+      source: components['schemas']['ImpressionSource'];
     };
     /** @description The labels of one slot, in one of two shapes told apart by content: a slot with a chord, or a slot with no chord (none sounds nothing, unchosen has no chord chosen yet). */
     SlotReading:
@@ -347,7 +362,7 @@ export interface components {
       basis: components['schemas']['Basis'];
       text: string;
     };
-    /** @description A sentence of the expected impression (docs/architecture/explanations.md, 連想), said as a tendency within the style of the entry it is made from, with the source of that entry. Its basis is association. */
+    /** @description A sentence of the expected impression (docs/architecture/explanations.md, 連想), said as a tendency within the style of the entry it is made from, with the source of that entry. The sentence is in words of its own, not copied from the source. Its basis is association. */
     Impression: {
       basis: components['schemas']['Basis'];
       text: string;
@@ -358,7 +373,7 @@ export interface components {
       style: 'classical';
       source: components['schemas']['ImpressionSource'];
     };
-    /** @description The document the entry comes from. The sentence is in words of its own, not copied from it. */
+    /** @description The document the entry of a catalogue comes from, for an impression or a stock progression. */
     ImpressionSource: {
       /** Format: uri */
       url: string;
@@ -512,7 +527,7 @@ export interface operations {
       };
     };
     responses: {
-      /** @description The readings of the slots. */
+      /** @description The readings of the slots and the stock progressions found. */
       200: {
         headers: {
           [name: string]: unknown;
