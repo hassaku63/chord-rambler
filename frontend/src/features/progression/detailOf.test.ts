@@ -49,8 +49,8 @@ const inPlace = {
       candidates: [
         {
           chord: { basis: 'definition', name: 'C' },
-          explanation: { mechanism: [say('C の候補の文。')] },
-        } as Candidate,
+          explanation: { mechanism: [say('C の候補の文。')], impression: [] },
+        } as unknown as Candidate,
       ],
     },
   ],
@@ -88,7 +88,7 @@ describe('a variation heard (#382)', () => {
   const variation = {
     chord: { basis: 'definition', name: 'C6' },
     members: { basis: 'definition', notes: ['C', 'E', 'G', 'A'] },
-    explanation: { mechanism: [say('C6 の変形の文。')] },
+    explanation: { mechanism: [say('C6 の変形の文。')], impression: [] },
   } as unknown as Variation;
 
   it('is explained where it would go, in place of the chord chosen', () => {

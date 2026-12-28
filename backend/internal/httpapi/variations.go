@@ -62,7 +62,7 @@ func (a *api) variations() http.HandlerFunc {
 				OutOfKey:        notesOf(v.OutOfKey.Basis(), v.OutOfKey.Notes),
 				Explanation: chordExplanationOf(text.ChordLabels{
 					Chord: v.Chord, Members: v.Members, Reading: v.Reading, Cautions: v.Cautions, OutOfKey: v.OutOfKey,
-				}),
+				}, a.associations),
 			})
 		}
 		return out, nil

@@ -25,6 +25,7 @@ var endings = map[query.Basis][]string{
 	query.Computation: {"へ動く。", "と同じ。", "つある。", "はない。", "は調の外の音。"},
 	query.School:      {"と呼ぶ。", "落ち着く。", "動き出す。", "緊張を作る。", "重ねると濁りやすい。"},
 	query.Convention:  {"はよく使われる。", "はより少ない。"},
+	query.Association: {"と感じられやすい。", "に感じられやすい。"},
 }
 
 // forbidden are the words no sentence says (誤り 3 and "ユーザーの選択への言葉" in
@@ -87,6 +88,8 @@ func TestCheckSentenceRefusesWhatTheBasisDoesNotAllow(t *testing.T) {
 		{Text: "A♭ は調の外の音。", Basis: query.School},
 		{Text: "F は E の半音上にあり、重ねると濁りやすい。", Basis: query.Computation},
 		{Text: "D・F・A でできている。", Basis: query.School},
+		{Text: "クラシックでは、正格終止は、終わったと感じられやすい。", Basis: query.School},
+		{Text: "正格終止は終わった感じを生む。", Basis: query.Association},
 		{Text: "", Basis: query.School},
 	}
 	for _, s := range bad {

@@ -23,6 +23,10 @@ type Deps struct {
 	// Transitions is the catalogue of function transitions the candidates
 	// are ordered by, loaded once when the server starts.
 	Transitions catalog.FunctionTransitions
+	// Associations is the catalogue of associations the impressions of the
+	// explanations come from, loaded once when the server starts. Its zero
+	// value gives no impression.
+	Associations catalog.Associations
 }
 
 // route is one operation of the API: a method, a path below APIPrefix and
@@ -45,14 +49,17 @@ var routes = []route{
 }
 
 type api struct {
-	logger      *slog.Logger
-	transitions catalog.FunctionTransitions
-	mux         *http.ServeMux
+	logger       *slog.Logger
+	transitions  catalog.FunctionTransitions
+	associations catalog.Associations
+	mux          *http.ServeMux
 }
 
 // NewHandler returns the API's handler with every route registered.
 func NewHandler(deps Deps) http.Handler {
-	a := &api{logger: deps.Logger, transitions: deps.Transitions, mux: http.NewServeMux()}
+	a := &api{
+		logger: deps.Logger, transitions: deps.Transitions, associations: deps.Associations, mux: http.NewServeMux(),
+	}
 	for _, r := range routes {
 		a.mux.HandleFunc(r.method+" "+APIPrefix+r.path, r.handler(a))
 	}

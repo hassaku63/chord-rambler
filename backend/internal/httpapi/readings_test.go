@@ -15,10 +15,11 @@ import (
 
 const readingsPath = "/api/v1/progressions/readings"
 
-// postReadings sends the body to the readings and returns what was written.
+// postReadings sends the body to the readings of a handler given the
+// catalogues the server loads, and returns what was written.
 func postReadings(t *testing.T, body string) *httptest.ResponseRecorder {
 	t.Helper()
-	handler := httpapi.NewHandler(httpapi.Deps{Logger: slog.New(slog.DiscardHandler)})
+	handler := httpapi.NewHandler(serverDeps(t))
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, readingsPath, strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
@@ -62,19 +63,19 @@ func TestReadingsOfFourBarsInC(t *testing.T) {
 				{"content": "chord", "chord": {"basis": "definition", "name": "Dm7"}, "roman": {"basis": "computation", "numeral": "ii7"}, "members": {"basis": "definition", "notes": ["D", "F", "A", "C"]},
 				 "reading": {"basis": "school", "kind": "diatonic", "function": "subdominant", "modes": [], "fromParallelMinor": false},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []}, "roleFit": {"basis": "school", "fit": "fits"},
-				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、サブドミナントとして働き、動き出す。"}]}},
+				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、サブドミナントとして働き、動き出す。"}], "impression": []}},
 				{"content": "chord", "chord": {"basis": "definition", "name": "G7"}, "roman": {"basis": "computation", "numeral": "V7"}, "members": {"basis": "definition", "notes": ["G", "B", "D", "F"]},
 				 "reading": {"basis": "school", "kind": "diatonic", "function": "dominant", "modes": [], "fromParallelMinor": false},
 				 "resolution": {"basis": "school", "resolution": "expected"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []}, "roleFit": {"basis": "school", "fit": "fits"},
-				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、ドミナントとして働き、トニックへ向かう緊張を作る。"}]}},
+				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、ドミナントとして働き、トニックへ向かう緊張を作る。"}], "impression": []}},
 				{"content": "chord", "chord": {"basis": "definition", "name": "C"}, "roman": {"basis": "computation", "numeral": "I"}, "members": {"basis": "definition", "notes": ["C", "E", "G"]},
 				 "reading": {"basis": "school", "kind": "diatonic", "function": "tonic", "modes": [], "fromParallelMinor": false},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []}, "roleFit": {"basis": "school", "fit": "fits"},
-				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、トニックとして働き、落ち着く。"}, {"basis": "school", "text": "前の和音が期待した先へ進み、この動きを解決と呼ぶ。"}]}},
+				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、トニックとして働き、落ち着く。"}, {"basis": "school", "text": "前の和音が期待した先へ進み、この動きを解決と呼ぶ。"}], "impression": []}},
 				{"content": "chord", "chord": {"basis": "definition", "name": "C"}, "roman": {"basis": "computation", "numeral": "I"}, "members": {"basis": "definition", "notes": ["C", "E", "G"]},
 				 "reading": {"basis": "school", "kind": "diatonic", "function": "tonic", "modes": [], "fromParallelMinor": false},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []}, "roleFit": {"basis": "school", "fit": "misfits"},
-				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、トニックとして働き、落ち着く。"}]}}]}`,
+				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、トニックとして働き、落ち着く。"}], "impression": []}}]}`,
 		},
 		{
 			// A secondary dominant (D7, written V7/V on the school), a borrowed
@@ -91,21 +92,23 @@ func TestReadingsOfFourBarsInC(t *testing.T) {
 				{"content": "chord", "chord": {"basis": "definition", "name": "C"}, "roman": {"basis": "computation", "numeral": "I"}, "members": {"basis": "definition", "notes": ["C", "E", "G"]},
 				 "reading": {"basis": "school", "kind": "diatonic", "function": "tonic", "modes": [], "fromParallelMinor": false},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []},
-				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、トニックとして働き、落ち着く。"}]}},
+				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、トニックとして働き、落ち着く。"}], "impression": []}},
 				{"content": "chord", "chord": {"basis": "definition", "name": "D7"}, "roman": {"basis": "school", "numeral": "V7/V"}, "members": {"basis": "definition", "notes": ["D", "F♯", "A", "C"]},
 				 "reading": {"basis": "school", "kind": "secondary-dominant", "function": "none", "modes": [], "fromParallelMinor": false, "target": 5},
 				 "resolution": {"basis": "school", "resolution": "irregular"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []},
 				 "outOfKey": {"basis": "computation", "notes": ["F♯"]},
-				 "explanation": {"mechanism": [{"basis": "school", "text": "G（V）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。"}, {"basis": "computation", "text": "F♯ は調の外の音。"}]}},
+				 "explanation": {"mechanism": [{"basis": "school", "text": "G（V）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。"}, {"basis": "computation", "text": "F♯ は調の外の音。"}], "impression": []}},
 				{"content": "chord", "chord": {"basis": "definition", "name": "Fm"}, "roman": {"basis": "computation", "numeral": "iv"}, "members": {"basis": "definition", "notes": ["F", "A♭", "C"]},
 				 "reading": {"basis": "school", "kind": "borrowed", "function": "none", "modes": ["phrygian", "aeolian", "locrian"], "fromParallelMinor": true},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []},
 				 "outOfKey": {"basis": "computation", "notes": ["A♭"]},
-				 "explanation": {"mechanism": [{"basis": "school", "text": "同主短調から借りた和音で、借用和音と呼ぶ。"}, {"basis": "school", "text": "前の和音が期待した先と違う和音へ進み、この動きを変則と呼ぶ。"}, {"basis": "computation", "text": "A♭ は調の外の音。"}]}},
+				 "explanation": {"mechanism": [{"basis": "school", "text": "同主短調から借りた和音で、借用和音と呼ぶ。"}, {"basis": "school", "text": "前の和音が期待した先と違う和音へ進み、この動きを変則と呼ぶ。"}, {"basis": "computation", "text": "A♭ は調の外の音。"}], "impression": []}},
 				{"content": "chord", "chord": {"basis": "definition", "name": "G/B"}, "roman": {"basis": "computation", "numeral": "V"}, "members": {"basis": "definition", "notes": ["G", "B", "D"]},
 				 "reading": {"basis": "school", "kind": "diatonic", "function": "dominant", "modes": [], "fromParallelMinor": false},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "half"}, "tensionCautions": {"basis": "school", "cautions": []},
-				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、ドミナントとして働き、トニックへ向かう緊張を作る。"}, {"basis": "school", "text": "フレーズの終わりのこの動きを、半終止と呼ぶ。"}]}}]}`,
+				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、ドミナントとして働き、トニックへ向かう緊張を作る。"}, {"basis": "school", "text": "フレーズの終わりのこの動きを、半終止と呼ぶ。"}], "impression": [
+				   {"basis": "association", "text": "クラシックでは、半終止は、まだ終わっていないと感じられやすい。", "style": "classical",
+				    "source": {"url": "https://viva.pressbooks.pub/openmusictheory/chapter/intro-to-harmony/", "title": "Open Music Theory v2, Introduction to Harmony, Cadences, and Phrase Endings"}}]}}]}`,
 		},
 		{
 			// Slots with no chord: one that sounds nothing, and one not chosen
@@ -121,13 +124,15 @@ func TestReadingsOfFourBarsInC(t *testing.T) {
 				{"content": "chord", "chord": {"basis": "definition", "name": "C"}, "roman": {"basis": "computation", "numeral": "I"}, "members": {"basis": "definition", "notes": ["C", "E", "G"]},
 				 "reading": {"basis": "school", "kind": "diatonic", "function": "tonic", "modes": [], "fromParallelMinor": false},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []}, "roleFit": {"basis": "school", "fit": "fits"},
-				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、トニックとして働き、落ち着く。"}]}},
+				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、トニックとして働き、落ち着く。"}], "impression": []}},
 				{"content": "none"},
 				{"content": "unchosen", "roleFit": {"basis": "school", "fit": "undecided"}},
 				{"content": "chord", "chord": {"basis": "definition", "name": "G7(11)"}, "roman": {"basis": "computation", "numeral": "V7(11)"}, "members": {"basis": "definition", "notes": ["G", "B", "D", "F", "C"]},
 				 "reading": {"basis": "school", "kind": "diatonic", "function": "dominant", "modes": [], "fromParallelMinor": false},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "half"}, "tensionCautions": {"basis": "school", "cautions": [{"tension": "P11", "chordTone": "M3"}]},
-				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、ドミナントとして働き、トニックへ向かう緊張を作る。"}, {"basis": "school", "text": "フレーズの終わりのこの動きを、半終止と呼ぶ。"}, {"basis": "school", "text": "C は B の半音上にあり、重ねると濁りやすい。"}]}}]}`,
+				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、ドミナントとして働き、トニックへ向かう緊張を作る。"}, {"basis": "school", "text": "フレーズの終わりのこの動きを、半終止と呼ぶ。"}, {"basis": "school", "text": "C は B の半音上にあり、重ねると濁りやすい。"}], "impression": [
+				   {"basis": "association", "text": "クラシックでは、半終止は、まだ終わっていないと感じられやすい。", "style": "classical",
+				    "source": {"url": "https://viva.pressbooks.pub/openmusictheory/chapter/intro-to-harmony/", "title": "Open Music Theory v2, Introduction to Harmony, Cadences, and Phrase Endings"}}]}}]}`,
 		},
 		{name: "no slots", body: `{"key": "F♯", "slots": []}`, want: `{"slots": []}`},
 	}

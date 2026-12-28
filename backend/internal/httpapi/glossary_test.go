@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
-	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -15,7 +14,6 @@ import (
 	"testing"
 	"unicode"
 
-	"github.com/hassaku63/chord-rambler/backend/internal/catalog"
 	"github.com/hassaku63/chord-rambler/backend/internal/httpapi"
 	"github.com/hassaku63/chord-rambler/backend/internal/notation"
 )
@@ -72,11 +70,12 @@ var theoryWords = []struct{ word, row string }{
 // plainWords are the words of the sentences that are not words of music
 // theory, so the glossary does not hold them: everyday words, and 和音, which
 // every definition of the glossary is written with.
-var plainWords = []string{"和音", "前", "期待", "先", "進", "違", "動", "呼", "働", "同", "上", "借", "向", "終"}
+var plainWords = []string{"和音", "前", "期待", "先", "進", "違", "動", "呼", "働", "同", "上", "借", "向", "終", "感", "厳", "宗教的"}
 
 // styleWords are the words of the styles, by the contract's identifier, as a
-// sentence says them. A sentence says a style only from the preference label
-// of its candidate (止め方 3 in docs/architecture/explanations.md).
+// sentence says them. A sentence of the mechanism says a style only from the
+// preference label of its candidate, and an impression only from its own
+// style (止め方 3 in docs/architecture/explanations.md).
 var styleWords = map[string]string{"classical": "クラシック"}
 
 // notationToken is a run of the characters chord names, Roman numerals, marks
@@ -244,7 +243,15 @@ type explainedCandidate struct {
 		Mechanism []struct {
 			Text string `json:"text"`
 		} `json:"mechanism"`
+		Impression []styledImpression `json:"impression"`
 	} `json:"explanation"`
+}
+
+// styledImpression is the part of an impression the sentences are checked
+// with.
+type styledImpression struct {
+	Text  string `json:"text"`
+	Style string `json:"style"`
 }
 
 // styledSentence is a sentence and the style of its candidate's preference
@@ -256,11 +263,7 @@ type styledSentence struct{ style, text string }
 // first found. The keys are asked in parallel.
 func candidateSentences(t *testing.T) map[styledSentence]string {
 	t.Helper()
-	transitions, err := catalog.LoadFunctionTransitions()
-	if err != nil {
-		t.Fatalf("loading the catalogue: %v", err)
-	}
-	handler := httpapi.NewHandler(httpapi.Deps{Logger: slog.New(slog.DiscardHandler), Transitions: transitions})
+	handler := httpapi.NewHandler(serverDeps(t))
 	var mu sync.Mutex
 	out := map[styledSentence]string{}
 	t.Run("keys", func(t *testing.T) {
@@ -301,7 +304,8 @@ func candidateSentences(t *testing.T) map[styledSentence]string {
 	return out
 }
 
-// sentences returns the brief and the mechanism of the candidate.
+// sentences returns the brief, the mechanism and the impressions of the
+// candidate, an impression with its own style.
 func (c explainedCandidate) sentences() []styledSentence {
 	style := ""
 	if c.Preference != nil {
@@ -313,6 +317,9 @@ func (c explainedCandidate) sentences() []styledSentence {
 	}
 	for _, s := range c.Explanation.Mechanism {
 		out = append(out, styledSentence{style, s.Text})
+	}
+	for _, i := range c.Explanation.Impression {
+		out = append(out, styledSentence{i.Style, i.Text})
 	}
 	return out
 }
@@ -364,7 +371,7 @@ func chordSentences(t *testing.T, handler http.Handler, key string, first []expl
 		chords = append(chords, c.Chord.Name)
 		at := fmt.Sprintf("%s major, the variations of %s", key, c.Chord.Name)
 		for _, s := range askChords(t, handler, variationsPath, map[string]any{"key": key, "chord": c.Chord.Name}, "variations") {
-			out[styledSentence{"", s}] = at
+			out[s] = at
 		}
 	}
 	chords = append(chords, byNumeral["V7"]+"(11)", byNumeral["iii7"]+"(♭9,♭13)")
@@ -377,14 +384,15 @@ func chordSentences(t *testing.T, handler http.Handler, key string, first []expl
 	}
 	at := fmt.Sprintf("%s major, the readings of %v", key, chords)
 	for _, s := range askChords(t, handler, readingsPath, map[string]any{"key": key, "slots": slots}, "slots") {
-		out[styledSentence{"", s}] = at
+		out[s] = at
 	}
 	return out
 }
 
-// askChords posts the body and returns the sentences of the mechanism of each
-// element of the list the answer holds under the name.
-func askChords(t *testing.T, handler http.Handler, path string, body map[string]any, list string) []string {
+// askChords posts the body and returns the sentences of the mechanism (with
+// no style) and the impressions (with their own) of each element of the list
+// the answer holds under the name.
+func askChords(t *testing.T, handler http.Handler, path string, body map[string]any, list string) []styledSentence {
 	t.Helper()
 	b, err := json.Marshal(body)
 	if err != nil {
@@ -402,15 +410,19 @@ func askChords(t *testing.T, handler http.Handler, path string, body map[string]
 			Mechanism []struct {
 				Text string `json:"text"`
 			} `json:"mechanism"`
+			Impression []styledImpression `json:"impression"`
 		} `json:"explanation"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	var out []string
+	var out []styledSentence
 	for _, e := range got[list] {
 		for _, s := range e.Explanation.Mechanism {
-			out = append(out, s.Text)
+			out = append(out, styledSentence{"", s.Text})
+		}
+		for _, i := range e.Explanation.Impression {
+			out = append(out, styledSentence{i.Style, i.Text})
 		}
 	}
 	return out

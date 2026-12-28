@@ -50,6 +50,7 @@ describe('parseProgressionReading', () => {
         { basis: 'school', text: 'G（V）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。' },
         { basis: 'school', text: 'G は F♯ の半音上にあり、重ねると濁りやすい。' },
       ],
+      impression: [],
     },
   };
   const d7 = {
@@ -78,7 +79,7 @@ describe('parseProgressionReading', () => {
   });
 
   it('keeps an identifier the contract does not list yet', () => {
-    const body = { slots: [{ ...d7, cadence: { basis: 'association', cadence: 'picardy' } }] };
+    const body = { slots: [{ ...d7, cadence: { basis: 'hunch', cadence: 'picardy' } }] };
 
     expect(parseProgressionReading(body)).toEqual(body);
   });
@@ -208,7 +209,7 @@ describe('parseCandidateGroups', () => {
       modes: [],
       fromParallelMinor: false,
     },
-    explanation: { mechanism: [] },
+    explanation: { mechanism: [], impression: [] },
   };
   const explanation = {
     brief: { basis: 'school', text: '動き出す（サブドミナント）' },
@@ -216,6 +217,7 @@ describe('parseCandidateGroups', () => {
       { basis: 'school', text: 'ダイアトニックの和音で、サブドミナントとして働き、動き出す。' },
       { basis: 'computation', text: '前の和音から、根音が完全 4 度上へ動く。' },
     ],
+    impression: [],
   };
   const full = {
     ...bare,
@@ -256,7 +258,7 @@ describe('parseCandidateGroups', () => {
       name: 'a sentence without basis',
       body: bodyOf({
         ...bare,
-        explanation: { mechanism: [{ text: '前の和音との共通音はない。' }] },
+        explanation: { mechanism: [{ text: '前の和音との共通音はない。' }], impression: [] },
       }),
     },
     {
@@ -308,6 +310,7 @@ describe('parseVariations', () => {
           text: 'ダイアトニックの和音で、ドミナントとして働き、トニックへ向かう緊張を作る。',
         },
       ],
+      impression: [],
     },
   };
 
@@ -326,7 +329,9 @@ describe('parseVariations', () => {
     { name: 'no explanation', body: { variations: [{ ...g, explanation: undefined }] } },
     {
       name: 'a sentence without text',
-      body: { variations: [{ ...g, explanation: { mechanism: [{ basis: 'school' }] } }] },
+      body: {
+        variations: [{ ...g, explanation: { mechanism: [{ basis: 'school' }], impression: [] } }],
+      },
     },
   ])('rejects $name', ({ body }) => {
     expect(() => parseVariations(body)).toThrow('unexpected body');
@@ -350,6 +355,7 @@ describe('parseSlotCandidateGroups', () => {
       mechanism: [
         { basis: 'school', text: 'ダイアトニックの和音で、サブドミナントとして働き、動き出す。' },
       ],
+      impression: [],
     },
   };
   const full = {

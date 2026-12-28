@@ -165,10 +165,10 @@ export interface components {
       | 'wistful'
       | 'linger';
     /**
-     * @description The kind of knowledge a label rests on.
+     * @description The kind of knowledge a label rests on. association is only that of an impression.
      * @enum {string}
      */
-    Basis: 'definition' | 'computation' | 'school' | 'convention';
+    Basis: 'definition' | 'computation' | 'school' | 'convention' | 'association';
     ProgressionReading: {
       /** @description One reading per slot, in the order of the slots. */
       slots: components['schemas']['SlotReading'][];
@@ -332,16 +332,37 @@ export interface components {
       brief?: components['schemas']['Sentence'];
       /** @description One sentence for each label that gives one, in this order: reading (the kind and the function), resolution, cadence, rootMotion, commonTones, preference. The other labels give none. Empty when no label gives one. */
       mechanism: components['schemas']['Sentence'][];
+      /** @description The expected impression, apart from the mechanism: one sentence for each entry of the catalogue of associations for the cadence of the candidate, in the order of the catalogue. Empty when the candidate makes no cadence or the cadence has no entry; never a sentence with no entry behind it. */
+      impression: components['schemas']['Impression'][];
     };
     /** @description The sentences made from the labels of a chord that is not a candidate: the chord of a slot, or a variation (docs/architecture/explanations.md), in Japanese. It has no brief. */
     ChordExplanation: {
       /** @description One sentence for each label that gives one, in this order: reading (the kind and the function; the members instead for a chord read as facts only), the resolution from the chord before, cadence, one for each tension caution, outOfKey. A variation has no resolution or cadence. No caution gives no sentence of a caution. Every chord has at least the sentence of its kind or of its members. */
       mechanism: components['schemas']['Sentence'][];
+      /** @description The expected impression, apart from the mechanism: one sentence for each entry of the catalogue of associations for the cadence of the slot, in the order of the catalogue. Empty when the slot makes no cadence or the cadence has no entry. Always empty for a variation, which has no cadence. */
+      impression: components['schemas']['Impression'][];
     };
     /** @description A sentence of an explanation and the basis of the label it is made from. It ends in the way docs/architecture/explanations.md (根拠の種類ごとの言い方) allows for its basis. */
     Sentence: {
       basis: components['schemas']['Basis'];
       text: string;
+    };
+    /** @description A sentence of the expected impression (docs/architecture/explanations.md, 連想), said as a tendency within the style of the entry it is made from, with the source of that entry. Its basis is association. */
+    Impression: {
+      basis: components['schemas']['Basis'];
+      text: string;
+      /**
+       * @description The style the source limits the impression to.
+       * @enum {string}
+       */
+      style: 'classical';
+      source: components['schemas']['ImpressionSource'];
+    };
+    /** @description The document the entry comes from. The sentence is in words of its own, not copied from it. */
+    ImpressionSource: {
+      /** Format: uri */
+      url: string;
+      title: string;
     };
     /** @description That the candidate is a branch chosen from the next candidates (docs/architecture/theory-conventions.md, 8). Absent when the candidate is not a branch. Present only on next-candidates for now; slot-candidates leave it out until the experience-B slice. */
     BranchLabel: {

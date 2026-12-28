@@ -60,7 +60,7 @@ func TestEveryValueHasAnIdentifier(t *testing.T) {
 		}, []string{"", "stable", "link", "prepare", "rise", "resolve", "close", "spread", "float", "wistful", "linger"}},
 		{"Basis", func(t *testing.T) []string {
 			return idsOf(t, valuesOf(query.Definition), basisID)
-		}, []string{"definition", "computation", "school", "convention"}},
+		}, []string{"definition", "computation", "school", "convention", "association"}},
 		{"Kind", func(t *testing.T) []string {
 			return idsOf(t, valuesOf(reading.FactsOnly), kindID)
 		}, []string{"facts-only", "diatonic", "borrowed", "secondary-dominant"}},
