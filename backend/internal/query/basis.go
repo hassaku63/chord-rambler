@@ -57,6 +57,10 @@ func basisOfGrounds(g catalog.Grounds) Basis {
 	switch g {
 	case catalog.Convention:
 		return Convention
+	case catalog.Association:
+		// No label of the queries rests on an association yet; #389 gives
+		// the impressions a basis of their own.
+		return 0
 	case 0:
 		return 0
 	}

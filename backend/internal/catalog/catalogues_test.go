@@ -17,6 +17,7 @@ var catalogueFiles embed.FS
 // loaders loads every catalogue, by the file it embeds. A new catalogue adds
 // its file and its loader here.
 var loaders = map[string]func() error{
+	"associations.json":         func() error { _, err := catalog.LoadAssociations(); return err },
 	"function_transitions.json": func() error { _, err := catalog.LoadFunctionTransitions(); return err },
 }
 
