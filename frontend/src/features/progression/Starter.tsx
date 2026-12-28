@@ -51,7 +51,7 @@ export function Starter({ initialKey, onStart, onPreview, playing, onStop, onRol
         </select>
       </label>
 
-      <h3>型から始める</h3>
+      <h3>例から始める</h3>
       {playing && (
         <button type="button" className="sk-stop-preview" onClick={onStop}>
           ■ 止める
@@ -81,7 +81,7 @@ export function Starter({ initialKey, onStart, onPreview, playing, onStop, onRol
                   disabled={!ready || rolling}
                   onClick={() => onStart(key, list)}
                 >
-                  この型で始める<span className="sk-sr">（{list.join(' ')}）</span>
+                  この例で始める<span className="sk-sr">（{list.join(' ')}）</span>
                 </button>
               </div>
             </li>

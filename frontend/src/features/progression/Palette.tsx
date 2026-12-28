@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Candidate, SlotCandidate } from '@/shared/api/client';
-import { TERMS, wordFor } from './terms';
+import { TERMS, basisTitle, wordFor } from './terms';
 import type { TypedNote } from './useTypedChord';
 import { KEY_TRIADS, OUTSIDE_KINDS } from './words';
 
@@ -36,13 +36,23 @@ export function arrange(groups: PaletteGroups): {
  * chords (docs/architecture/theory-conventions.md, 8): "S の代表". Only the
  * seats of a function have one; the screen adds no reason of its own (#332).
  */
-export function representativeOf(chord: PadChord): string | null {
+export function representativeOf(chord: PadChord): Representative | null {
   const seat = chord.branch?.seat;
   // Only the seats of a function have a mark; wordFor would pass any other seat through.
   const marks: Readonly<Record<string, string | null>> = TERMS.functionMark;
   const mark = seat !== undefined && Object.hasOwn(marks, seat) ? marks[seat] : null;
-  return mark === null || mark === undefined ? null : `${mark} の代表`;
+  if (seat === undefined || mark === null || mark === undefined) {
+    return null;
+  }
+  // The word shown stays (#321); the hover and the reader say what it means (#375).
+  return {
+    label: `${mark} の代表`,
+    meaning: `エンジンが${wordFor(TERMS.function, seat) ?? seat}の中から選んだ 1 つ`,
+  };
 }
+
+/** The mark of a pad the engine chose for a function, and what the mark means. */
+export type Representative = { label: string; meaning: string };
 
 /** Whether the palette adds a chord after the last, or puts one in place of a chord. */
 export type PaletteMode =
@@ -56,7 +66,9 @@ function Brief({ brief }: { brief: PadChord['explanation']['brief'] }) {
   return (
     <span className="sk-pad-brief">
       {brief.text}
-      <span className="sk-basis">{wordFor(TERMS.basis, brief.basis) ?? brief.basis}</span>
+      <span className="sk-basis" title={basisTitle(brief.basis)}>
+        {wordFor(TERMS.basis, brief.basis) ?? brief.basis}
+      </span>
     </span>
   );
 }
@@ -64,7 +76,7 @@ function Brief({ brief }: { brief: PadChord['explanation']['brief'] }) {
 type PadProps = {
   chord: PadChord;
   /** The engine's choice for a function, shown only on the seven chords of the key. */
-  representative: string | null;
+  representative: Representative | null;
   digit?: number | undefined;
   take: string;
   trying: boolean;
@@ -90,7 +102,14 @@ function Pad({ chord, representative, digit, take, trying, onTry, onTake }: PadP
         <span className="sk-pad-name">{name}</span>
         <span className="sk-pad-roman">{chord.roman.numeral}</span>
         <Brief brief={chord.explanation.brief} />
-        {representative !== null && <span className="sk-pad-rep">{representative}</span>}
+        {representative !== null && (
+          <>
+            <span className="sk-pad-rep" title={representative.meaning}>
+              {representative.label}
+            </span>
+            <span className="sk-sr">（{representative.meaning}）</span>
+          </>
+        )}
         <span className="sk-sr">を聴く</span>
       </button>
       <button type="button" className="sk-pad-take" onClick={() => onTake(chord)}>

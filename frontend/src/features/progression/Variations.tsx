@@ -17,7 +17,7 @@ export function Variations({ variations, onTry, onTake }: VariationsProps) {
   }
   return (
     <section className="sk-variations" aria-labelledby="sk-var-heading">
-      <h2 id="sk-var-heading">ひと味変える</h2>
+      <h2 id="sk-var-heading">コードタイプを変える</h2>
       <ul>
         {others.map((v) => (
           <li key={v.chord.name}>

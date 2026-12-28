@@ -129,6 +129,7 @@ export function heldFrom(members: string[], before: string[] | null): string[] {
 const SCREEN_TERMS: Readonly<Record<string, string>> = {
   次の枠へ: '次のコードへ',
   調の外の音: 'ダイアトニックでない音',
+  借り先: '借用元',
 };
 
 /** A row with its name as the sketch screen says it. */
