@@ -2,7 +2,6 @@ package catalog
 
 import (
 	_ "embed" // the catalogue is embedded in the binary
-	"errors"
 	"fmt"
 	"strings"
 
@@ -110,14 +109,17 @@ func parseAssociations(data []byte) (Associations, error) {
 		if !ok {
 			return Associations{}, fmt.Errorf("entry %d: unknown cadence %q", n, e.Means.Cadence)
 		}
-		if strings.TrimSpace(e.Impression) == "" {
-			return Associations{}, fmt.Errorf("entry %d: no impression", n)
+		if !endsInAParticle(e.Impression) {
+			return Associations{}, fmt.Errorf("entry %d: the impression %q is not a phrase that ends in と or に", n, e.Impression)
 		}
 		if e.Grounds != "association" {
 			return Associations{}, fmt.Errorf("entry %d: unknown grounds %q", n, e.Grounds)
 		}
-		if e.Source == nil || strings.TrimSpace(e.Source.Title) == "" {
-			return Associations{}, fmt.Errorf("entry %d: %w", n, errors.New("the source needs a title"))
+		if e.Source == nil {
+			return Associations{}, fmt.Errorf("entry %d: no source", n)
+		}
+		if strings.TrimSpace(e.Source.Title) == "" {
+			return Associations{}, fmt.Errorf("entry %d: the source needs a title", n)
 		}
 		source, err := parseSource(&e.Source.sourceDoc)
 		if err != nil {
@@ -134,4 +136,14 @@ func parseAssociations(data []byte) (Associations, error) {
 		})
 	}
 	return out, nil
+}
+
+// endsInAParticle tells whether the impression is a phrase followed by the
+// particle that joins it to 「感じられやすい」: 「終わったと」, 「宗教的に」.
+func endsInAParticle(impression string) bool {
+	phrase, ok := strings.CutSuffix(impression, "と")
+	if !ok {
+		phrase, ok = strings.CutSuffix(impression, "に")
+	}
+	return ok && strings.TrimSpace(phrase) != ""
 }
