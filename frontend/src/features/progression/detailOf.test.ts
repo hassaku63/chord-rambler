@@ -113,3 +113,65 @@ describe('a variation heard (#382)', () => {
     expect(detailOf(variation, 1, progression, before, inPlace)?.held).toEqual(['C', 'E', 'G']);
   });
 });
+
+describe('the impressions of the chord explained (#390)', () => {
+  const felt = (text: string) => ({
+    basis: 'association',
+    text,
+    style: 'classical',
+    source: { url: 'https://example.org/', title: 'A source' },
+  });
+  const ending = {
+    state: 'read',
+    reading: {
+      slots: [
+        slotOf('C', []),
+        {
+          ...slotOf('C6', []),
+          explanation: { mechanism: [], impression: [felt('C6 の読みの印象。')] },
+        },
+      ],
+    },
+  } as unknown as ReadingState;
+  const asCandidate = {
+    state: 'given',
+    groups: [
+      {
+        kind: 'diatonic',
+        candidates: [
+          {
+            chord: { basis: 'definition', name: 'C6' },
+            explanation: { mechanism: [], impression: [felt('C6 の候補の印象。')] },
+          },
+        ],
+      },
+    ],
+  } as unknown as SlotCandidatesState;
+
+  it('come with the sentences: from the candidate when the chord is one, else from its reading', () => {
+    expect(detailOf(null, 1, progression, ending, asCandidate)?.impressions).toEqual([
+      felt('C6 の候補の印象。'),
+    ]);
+    expect(detailOf(null, 1, progression, ending, inPlace)?.impressions).toEqual([
+      felt('C6 の読みの印象。'),
+    ]);
+  });
+
+  it('are those of the chord heard', () => {
+    const heard = {
+      chord: { basis: 'definition', name: 'G' },
+      members: { basis: 'definition', notes: [] },
+      explanation: { mechanism: [], impression: [felt('G の印象。')] },
+    } as unknown as Variation;
+
+    expect(detailOf(heard, null, progression, ending, inPlace)?.impressions).toEqual([
+      felt('G の印象。'),
+    ]);
+  });
+
+  it('are none while the reading is on its way', () => {
+    const notRead = { state: 'waiting' } as unknown as ReadingState;
+
+    expect(detailOf(null, 1, progression, notRead, inPlace)?.impressions).toEqual([]);
+  });
+});
