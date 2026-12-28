@@ -111,11 +111,7 @@ function SketchEditor({ sketch, book, playback, reading, started }: EditorProps)
           <ChordDetail subject={editor.subject} />
           {index !== null && (
             <>
-              <Variations
-                variations={variations}
-                onTry={(chord) => playback.tryIn(index, chord)}
-                onTake={editor.take}
-              />
+              <Variations variations={variations} onTry={editor.hear} onTake={editor.take} />
               {/* Keys only: an input that cannot hover (a touch screen) has no Esc or Delete (#343). */}
               <p className="sk-hint sk-keys">
                 Esc で＋を選ぶと、末尾に足すに戻ります。Delete で消します。

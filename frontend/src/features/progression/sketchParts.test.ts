@@ -203,6 +203,7 @@ describe('the notes held from the chord before', () => {
     resolution: { basis: 'school', resolution: 'none' },
     cadence: { basis: 'school', cadence: 'none' },
     tensionCautions: { basis: 'school', cautions: [] },
+    explanation: { mechanism: [] },
   });
   const progression = {
     key: 'C',
