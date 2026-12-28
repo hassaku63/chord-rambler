@@ -67,10 +67,12 @@ var theoryWords = []struct{ word, row string }{
 	{"D", "機能"},
 }
 
-// plainWords are the words of the sentences that are not words of music
-// theory, so the glossary does not hold them: everyday words, and 和音, which
-// every definition of the glossary is written with.
-var plainWords = []string{"和音", "前", "期待", "先", "進", "違", "動", "呼", "働", "同", "上", "借", "向", "終", "感", "厳", "宗教的"}
+// plainSection is the section of the glossary that lists the words of the
+// sentences that are not words of music theory: everyday words, and 和音,
+// which every definition of the glossary is written with. The list lives in
+// the glossary, not here, so that a word is added only by changing the
+// glossary, which waits for the owner's OK (#411).
+const plainSection = "## 文に使う平易な語"
 
 // styleWords are the words of the styles, by the contract's identifier, as a
 // sentence says them. A sentence of the mechanism says a style only from the
@@ -95,6 +97,7 @@ var notationToken = regexp.MustCompile(`[A-Za-z0-9♯♭𝄪𝄫()/+]+`)
 // they are not asked.
 func TestSentencesSayOnlyWordsOfTheGlossary(t *testing.T) {
 	rows := glossaryRows(t)
+	plain := plainWordsOf(t)
 	for _, w := range theoryWords {
 		row, ok := rows[w.row]
 		if !ok {
@@ -108,7 +111,7 @@ func TestSentencesSayOnlyWordsOfTheGlossary(t *testing.T) {
 
 	used := map[string]bool{}
 	for s, at := range candidateSentences(t) {
-		for _, p := range leftOver(s.text, s.style, used) {
+		for _, p := range leftOver(s.text, s.style, plain, used) {
 			t.Errorf("%s: %q: %s", at, s.text, p)
 		}
 	}
@@ -117,9 +120,9 @@ func TestSentencesSayOnlyWordsOfTheGlossary(t *testing.T) {
 			t.Errorf("no sentence says the theory word %q; take it out of the list", w.word)
 		}
 	}
-	for _, w := range plainWords {
+	for _, w := range plain {
 		if !used[w] {
-			t.Errorf("no sentence says the plain word %q; take it out of the list", w)
+			t.Errorf("no sentence says the plain word %q; take it out of %q in the glossary", w, plainSection)
 		}
 	}
 }
@@ -128,7 +131,7 @@ func TestSentencesSayOnlyWordsOfTheGlossary(t *testing.T) {
 // style given (its candidate's preference label, or an impression's own; ""
 // for none), and marks
 // the words it says in used.
-func leftOver(s, style string, used map[string]bool) []string {
+func leftOver(s, style string, plainWords []string, used map[string]bool) []string {
 	var out []string
 	if w, ok := styleWords[style]; ok && strings.Contains(s, w) {
 		used[w] = true
@@ -197,6 +200,34 @@ func isNotation(tok string) bool {
 
 // glossaryRows maps the term of each row of the tables of docs/glossary.md
 // (its first cell, and that cell without what it adds in （）) to the row.
+// plainWordsOf reads the words of the section of plain words of the glossary:
+// the first cell of each row of its table.
+func plainWordsOf(t *testing.T) []string {
+	t.Helper()
+	data, err := os.ReadFile(glossaryPath)
+	if err != nil {
+		t.Fatalf("reading the glossary: %v", err)
+	}
+	_, section, ok := strings.Cut(string(data), "\n"+plainSection+"\n")
+	if !ok {
+		t.Fatalf("the glossary has no section %q", plainSection)
+	}
+	if next := strings.Index(section, "\n## "); next >= 0 {
+		section = section[:next]
+	}
+	var out []string
+	for _, line := range strings.Split(section, "\n") {
+		if !strings.HasPrefix(line, "| ") || strings.HasPrefix(line, "| 語 |") || strings.HasPrefix(line, "| ---") {
+			continue
+		}
+		out = append(out, strings.TrimSpace(strings.Split(line, "|")[1]))
+	}
+	if len(out) == 0 {
+		t.Fatalf("no words found in %q of the glossary", plainSection)
+	}
+	return out
+}
+
 func glossaryRows(t *testing.T) map[string]string {
 	t.Helper()
 	f, err := os.Open(glossaryPath)
