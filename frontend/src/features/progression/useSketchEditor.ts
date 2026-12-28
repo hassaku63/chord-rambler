@@ -138,9 +138,18 @@ export function onScreen(row: LabelRow): LabelRow {
   return { ...row, term: term ?? row.term };
 }
 
-/** What the panel explains: the chord last heard on the palette, else the chord chosen. */
+/** A chord heard to try it: a pad of the palette, or a variation of the chord chosen. */
+export type HeardChord = Pick<PadChord, 'chord' | 'members'> & {
+  explanation: Pick<PadChord['explanation'], 'mechanism'>;
+};
+
+/**
+ * What the panel explains: the chord last heard (a pad or a variation), else
+ * the chord chosen. The chord chosen says what it says as a candidate for its
+ * place when it is one, else what its reading says (#382).
+ */
 export function detailOf(
-  heard: PadChord | null,
+  heard: HeardChord | null,
   index: number | null,
   progression: Progression,
   reading: ReadingState,
@@ -162,23 +171,32 @@ export function detailOf(
       rows: [],
     };
   }
-  if (index === null) {
-    return null;
-  }
+  return index === null ? null : chosenOf(index, progression, reading, inPlace);
+}
+
+/** The chord chosen at the index, as detailOf explains it. */
+function chosenOf(
+  index: number,
+  progression: Progression,
+  reading: ReadingState,
+  inPlace: SlotCandidatesState,
+): DetailSubject {
   const slot = reading.state === 'read' ? reading.reading.slots[index] : undefined;
   const slotAt = progression.slots[index];
   const name = slotAt?.chord ?? '';
-  // The sentences of the chord where it is: those of the same chord as a candidate for its place.
+  // The sentences of the chord where it is: those of the same chord as a candidate for its
+  // place, which say more (the root motion, the common tones), else those of its reading.
   const same =
     inPlace.state === 'given'
       ? inPlace.groups.flatMap((g) => g.candidates).find((c) => c.chord.name === name)
       : undefined;
-  const members = slot?.content === 'chord' ? slot.members.notes : [];
+  const chord = slot?.content === 'chord' ? slot : undefined;
+  const members = chord?.members.notes ?? [];
   return {
     title: `${slotAt === undefined ? name : spokenBarName(slotAt)}（${index + 1} 番目）`,
     members,
     held: heldFrom(members, soundingAt(index - 1, progression, reading)),
-    sentences: same?.explanation.mechanism ?? null,
+    sentences: same?.explanation.mechanism ?? chord?.explanation.mechanism ?? null,
     rows:
       slot === undefined
         ? []
@@ -201,7 +219,7 @@ export function useSketchEditor(
 ) {
   const [selected, setSelected] = useState<number | null>(null);
   // The pad last heard, with the progression it was heard in: its sentences hold only there.
-  const [heardIn, setHeard] = useState<{ chord: PadChord; in: Progression } | null>(null);
+  const [heardIn, setHeard] = useState<{ chord: HeardChord; in: Progression } | null>(null);
   const heard = heardIn !== null && heardIn.in === progression ? heardIn.chord : null;
   const { slots } = progression;
   const index = selected !== null && selected < slots.length ? selected : null;
@@ -300,7 +318,8 @@ export function useSketchEditor(
       command({ kind: 'remove' });
       select(null);
     },
-    hear: (chord: PadChord) => {
+    /** Plays a pad or a variation where it would go, and explains it in the panel. */
+    hear: (chord: HeardChord) => {
       tryChord(chord.chord.name);
       setHeard({ chord, in: progression });
     },

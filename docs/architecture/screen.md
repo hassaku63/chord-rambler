@@ -17,8 +17,10 @@
 
 - 画面は文を作らない。文は API の explanation をそのまま出す。
 - パッドの一言と解説の文は、next-candidates の候補の explanation（brief と mechanism）。
-- 選んだコードの文は、slot-candidates のその位置の候補から、同じコード名の候補の mechanism を使う。readings の枠の explanation（#383）は、画面ではまだ使わない（#384）。
-- 候補にないコード（コード名で入れたものなど）は、文を作らず、札を語で出す。
+- 選んだコードの文は、slot-candidates のその位置の候補から、同じコード名の候補の mechanism を使う。根音の動きと共通音の文まであるため。
+- 候補にないコード（コードタイプを変えたもの、コード名で入れたものなど）の文は、readings の枠の explanation の mechanism（#382）。候補が届くまでも、これを出す。
+- 聴いた変形の文は、variations の変形の explanation の mechanism。
+- 札を語で並べた行は、読みが届いていないときだけ出す。
 
 ### 型に名前を付けない
 

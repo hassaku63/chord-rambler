@@ -1,8 +1,10 @@
+import type { Variation } from '@/shared/api/client';
 import type { VariationsState } from './useVariations';
 
 type VariationsProps = {
   variations: VariationsState;
-  onTry: (chord: string) => void;
+  /** Plays the variation in the place of the chord chosen, and explains it. */
+  onTry: (variation: Variation) => void;
   onTake: (chord: string) => void;
 };
 
@@ -21,7 +23,7 @@ export function Variations({ variations, onTry, onTake }: VariationsProps) {
       <ul>
         {others.map((v) => (
           <li key={v.chord.name}>
-            <button type="button" onClick={() => onTry(v.chord.name)}>
+            <button type="button" onClick={() => onTry(v)}>
               {v.chord.name}
               <span className="sk-sr"> を聴く</span>
             </button>
