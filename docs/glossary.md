@@ -57,7 +57,7 @@
 | 旋法 | mode | 音階の種類（長調、自然短音階、ミクソリディアン、ドリアンなど） |
 | 教会旋法 | church modes（Ionian、Dorian、Phrygian、Lydian、Mixolydian、Aeolian、Locrian） | 7 つの旋法。イオニアン（長調）、ドリアン、フリジアン、リディアン、ミクソリディアン、エオリアン（自然短音階）、ロクリアン。借用和音の借り先を言うときに使う |
 | 自然短音階 | natural minor scale（旋法は Aeolian） | 旋法としてはエオリアン。借用和音の借り先がこれを含むとき、「同主短調から」と言う |
-| 和声的短音階 | harmonic minor scale | 自然短音階の 7 度を半音上げた音階。エンジンは持たないので、借り先にならない（C で Bdim7 は事実だけ） |
+| 和声的短音階 | harmonic minor scale | 自然短音階の 7 度を半音上げた音階。エンジンは持たないので、借り先にならない。長調の vii°7（C で Bdim7）は借用和音でなく、7 度を下げた導音の和音として読む（`docs/architecture/theory-conventions.md` の 1） |
 | 同主旋法 | parallel modes | 主音が同じ旋法。借り先は、和音を綴りで含む同主旋法の集合 |
 | 調の外の音 | notes outside the key（契約は outOfKey） | 構成音のうち、綴りが調の音階にない音。テンションを含み、バスは見ない。根拠は計算 |
 | 幹音 | natural note（letter） | 変化記号の付かない音名（C D E F G A B） |
@@ -80,7 +80,7 @@
 | ローマ数字 | Roman numeral | 和音を、主音から見た度数と種類で書いたもの（ii7、V7/V）。転回形は書かない。書き方は `docs/architecture/theory-conventions.md` の 6。タイルでは、マウスを載せるとこのことを言う（#394） |
 | 度数 | scale degree | 主音から数えた音階上の位置。ローマ数字で書く（ii7）。音程の大きさには使わない |
 | 度 | interval number | 音程の大きさを数える語（3 度、長 3 度）。文書でまとめて指すときは「音程の数」 |
-| ダイアトニック | diatonic | 和音を作る音（根音と 2〜7 度の構成音）と 7 度のバスが、綴りで調の音階の音だけでできていること。テンションとほかのバスは見ない |
+| ダイアトニック | diatonic | 和音を作る音（根音と 2〜7 度の構成音）と 7 度のバスが、綴りで調の音階の音だけでできていること。テンションとほかのバスは見ない。例外は長調の vii°7 で、下げた 7 度を調の外の音のまま、ダイアトニックと読む（`docs/architecture/theory-conventions.md` の 1） |
 | 機能 | harmonic function | 調の中での和音の働き。トニック（T）、サブドミナント（S）、ドミナント（D）の 3 つ |
 | トニック | tonic | 落ち着く働き。I と、その仲間の iii・vi |
 | サブドミナント | subdominant | トニックとドミナントのあいだで、動き出す働き。IV と ii |

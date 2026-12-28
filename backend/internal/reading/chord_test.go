@@ -254,9 +254,9 @@ func TestSecondaryDominantsInCMajor(t *testing.T) {
 
 // Chords given no name (#101, D1; #89). B♯ major (♯VII) sounds as C, A♯ major
 // (♯VI) as B♭ and F♭m (♭iv) as Em, but no mode on C spells A♯, B♯ or F♭
-// (the owner's call on #102). Bdim7 (B D F A♭, vii°7 of the harmonic minor)
-// is facts only as well: no church mode on C has both B and A♭ (#102; the
-// harmonic minor is weighed in #105). E♭ in F♯ major and C𝄪 major in C have
+// (the owner's call on #102). C♯dim7 in C (C♯ E G B♭) holds no mode on C
+// either; only the diminished seventh on the leading tone is read (#397).
+// E♭ in F♯ major and C𝄪 major in C have
 // no position: their roots are two half steps from the degree (E♯ and C), so
 // they are read as facts only too (#102).
 func TestFactsOnly(t *testing.T) {
@@ -264,7 +264,7 @@ func TestFactsOnly(t *testing.T) {
 	check(t, major(cNat), []row{
 		{"B♯ in C", chord(note(material.B, sharp), maj, ""), none},
 		{"A♯ in C", chord(note(material.A, sharp), maj, ""), none},
-		{"Bdim7 in C", chord(bNat, "m3 d5 d7", ""), none},
+		{"C♯dim7 in C", chord(note(material.C, sharp), "m3 d5 d7", ""), none},
 		{"F♭m in C", chord(note(material.F, flat), minTriad, ""), none},
 		{"C𝄪 in C", chord(note(material.C, 2), maj, ""), none},
 	})
@@ -300,6 +300,37 @@ func TestDominantSeventhInMajorKeys(t *testing.T) {
 				want{kind: reading.Diatonic, function: reading.Dominant}},
 		})
 	}
+}
+
+// The fully diminished seventh on the leading tone (vii°7) is diatonic and
+// dominant in each of the twelve major keys: composers in major lower the
+// seventh of the leading-tone chord, which substitutes for an inversion of V7
+// (Open Music Theory v2, "Prolongation at Phrase Beginnings using the
+// Leading-Tone Chord"; #397, #399). The same chord on another degree, or one
+// with another member outside the scale, is not.
+func TestLeadingToneSeventhInMajorKeys(t *testing.T) {
+	dim7 := "m3 d5 d7"
+	dominant := want{kind: reading.Diatonic, function: reading.Dominant}
+	for _, tonic := range []material.NoteName{
+		cNat, gNat, dNat, aNat, eNat, bNat, note(material.F, sharp),
+		dFlat, aFlat, eFlat, bFlat, fNat,
+	} {
+		key := major(tonic)
+		leading := key.Notes()[6]
+		check(t, key, []row{
+			{tonic.String() + ": " + leading.String() + "dim7", chord(leading, dim7, ""), dominant},
+			{tonic.String() + ": " + leading.String() + "dim7 over its third", chord(leading, dim7, "m3"), dominant},
+		})
+	}
+	check(t, major(cNat), []row{
+		// The half-diminished seventh and the triad were diatonic already.
+		{"Bm7(♭5) in C", chord(bNat, "m3 d5 m7", ""), dominant},
+		{"Bdim in C", chord(bNat, "m3 d5", ""), dominant},
+		// On another degree: E is no leading tone of C.
+		{"Edim7 in C", chord(eNat, dim7, ""), want{kind: reading.FactsOnly}},
+		// Another member outside the scale (the ♭11, E♭) keeps it facts only.
+		{"Bdim7 with a fourth of E♭ in C", chord(bNat, "m3 d4 d5 d7", ""), want{kind: reading.FactsOnly}},
+	})
 }
 
 // The modes are compared by the interval from the tonic, so a mode that cannot
