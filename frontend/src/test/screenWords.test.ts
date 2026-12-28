@@ -53,7 +53,19 @@ function wordsOf(cell: string): string[] {
     .filter((w) => w !== '' && w !== '—');
 }
 
-/** The source files the screen is built from: those main.tsx imports, statically, at any depth. */
+/** The module an import names: a static import or export, or a lazy import(). */
+function moduleOf(node: ts.Node): string | undefined {
+  if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier) {
+    return ts.isStringLiteral(node.moduleSpecifier) ? node.moduleSpecifier.text : undefined;
+  }
+  if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+    const [arg] = node.arguments;
+    return arg !== undefined && ts.isStringLiteral(arg) ? arg.text : undefined;
+  }
+  return undefined;
+}
+
+/** The source files the screen is built from: those main.tsx imports, statically or lazily, at any depth. */
 function screenFiles(): string[] {
   const seen = new Set<string>();
   const find = (from: string, spec: string): string | undefined => {
@@ -69,13 +81,13 @@ function screenFiles(): string[] {
     if (seen.has(file) || file.endsWith('.gen.ts')) return;
     seen.add(file);
     const sf = ts.createSourceFile(file, sources[file] ?? '', ts.ScriptTarget.Latest, true);
-    for (const st of sf.statements) {
-      if ((ts.isImportDeclaration(st) || ts.isExportDeclaration(st)) && st.moduleSpecifier) {
-        const spec = st.moduleSpecifier;
-        const next = ts.isStringLiteral(spec) ? find(file, spec.text) : undefined;
-        if (next !== undefined) visit(next);
-      }
-    }
+    const follow = (node: ts.Node) => {
+      const spec = moduleOf(node);
+      const next = spec === undefined ? undefined : find(file, spec);
+      if (next !== undefined) visit(next);
+      ts.forEachChild(node, follow);
+    };
+    follow(sf);
   };
   expect(sources, 'the entry of the screen').toHaveProperty(['/src/main.tsx']);
   visit('/src/main.tsx');
@@ -97,7 +109,8 @@ function stringsOf(file: string): string[] {
   return out;
 }
 
-const run = /[\p{Script=Han}\p{Script=Katakana}]+/gu;
+// A run of kanji and katakana; ー and 々 belong to the words they stand in.
+const run = /[\p{Script=Han}\p{Script=Katakana}ー々]+/gu;
 
 describe('the words of the screen', () => {
   const sections = glossarySections();
@@ -109,6 +122,10 @@ describe('the words of the screen', () => {
     ),
     ...screenWords,
   ].sort((a, b) => b.length - a.length);
+  // A word of one character, 前 or 押, stands for a word with its kana (前の、押す), so it covers
+  // only a run of its own: 試 and 聴 do not make 試聴, which needs a row of its own.
+  const longWords = words.filter((w) => w.length > 1);
+  const oneCharacter = new Set(words.filter((w) => w.length === 1));
 
   it('has a section of screen words, each of a known kind', () => {
     expect(screenRows.length).toBeGreaterThan(0);
@@ -137,14 +154,18 @@ describe('the words of the screen', () => {
     const left: string[] = [];
     for (const file of screenFiles()) {
       for (let s of stringsOf(file)) {
-        for (const w of words) {
+        for (const w of longWords) {
           if (s.includes(w)) {
             used.add(w);
             s = s.split(w).join(' ');
           }
         }
         for (const m of s.match(run) ?? []) {
-          left.push(`${file}: ${m}`);
+          if (oneCharacter.has(m)) {
+            used.add(m);
+          } else {
+            left.push(`${file}: ${m}`);
+          }
         }
       }
     }
