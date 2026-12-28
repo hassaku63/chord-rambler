@@ -352,7 +352,10 @@ function parseImpression(value: unknown, where: string) {
     basis,
     text: stringAt(fields, 'text', where),
     style: stringAt(fields, 'style', where),
-    source: { url: stringAt(source, 'url', where), title: stringAt(source, 'title', where) },
+    source: {
+      url: stringAt(source, 'url', `${where}.source`),
+      title: stringAt(source, 'title', `${where}.source`),
+    },
   };
 }
 

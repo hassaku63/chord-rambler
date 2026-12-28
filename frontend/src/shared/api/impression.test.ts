@@ -58,6 +58,14 @@ describe('the impressions of an explanation', () => {
     );
   });
 
+  it('names the field of the source that is missing', () => {
+    const explanation = { mechanism: [], impression: [{ ...impression, source: { title: 'T' } }] };
+
+    expect(() => parseProgressionReading({ slots: [{ ...d7, explanation }] })).toThrow(
+      'slots[0].explanation.impression[0].source.url',
+    );
+  });
+
   it('rejects a candidate and a variation without impression', () => {
     const labels = {
       chord: d7.chord,

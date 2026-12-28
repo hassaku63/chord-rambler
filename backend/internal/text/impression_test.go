@@ -56,9 +56,8 @@ func TestImpressionsOfEveryCadence(t *testing.T) {
 	}
 }
 
-// The words of a style and of a source come only from the entry: the
-// impressions of an empty catalogue are none, so the type writes none of its
-// own.
+// An impression needs an entry: an empty catalogue gives none, and a sentence
+// does not name its source.
 func TestImpressionsComeOnlyFromTheCatalogue(t *testing.T) {
 	l := query.CadenceLabel{Cadence: reading.AuthenticCadence}
 	if got := text.Impressions(&l, catalog.Associations{}); len(got) != 0 {

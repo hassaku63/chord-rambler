@@ -88,8 +88,9 @@ var notationToken = regexp.MustCompile(`[A-Za-z0-9♯♭𝄪𝄫()/+]+`)
 // candidate ends a full phrase). Each theory word is in the glossary. A
 // sentence says nothing but these words, the plain words, chord names, Roman
 // numerals and numbers (as notation reads them), and the style of its
-// candidate's preference label: a word the glossary does not hold, a style not
-// from a label, or the name of a source is left over and fails. The
+// candidate's preference label (for an impression, its own style): a word the
+// glossary does not hold, a style not from a label, or the name of a source is
+// left over and fails. The
 // candidates for a slot to fill carry sentences made of the same labels, so
 // they are not asked.
 func TestSentencesSayOnlyWordsOfTheGlossary(t *testing.T) {
@@ -123,8 +124,9 @@ func TestSentencesSayOnlyWordsOfTheGlossary(t *testing.T) {
 	}
 }
 
-// leftOver returns what is wrong with the words of a sentence whose
-// candidate's preference label has the style given ("" for none), and marks
+// leftOver returns what is wrong with the words of a sentence said within the
+// style given (its candidate's preference label, or an impression's own; ""
+// for none), and marks
 // the words it says in used.
 func leftOver(s, style string, used map[string]bool) []string {
 	var out []string
