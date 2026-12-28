@@ -83,7 +83,9 @@ export function ChordDetail({ subject }: { subject: DetailSubject | null }) {
               <dt>{row.term}</dt>
               <dd>
                 {row.word}
-                <span className="sk-basis">{row.basis}</span>
+                <span className="sk-basis" title={basisTitle(row.basis)}>
+                  {row.basis}
+                </span>
               </dd>
             </div>
           ))}

@@ -198,6 +198,7 @@ describe('basisTitle', () => {
     ['computation', '根拠: 計算（数えて言えること）'],
     ['convention', '根拠: 慣習（よく使われるかどうか）'],
     ['unknown', '根拠: unknown'],
+    ['流儀', '根拠: 流儀（このアプリが従う教え方の決まり）'],
   ])('says what %s means (#375)', (basis, want) => {
     expect(basisTitle(basis)).toBe(want);
   });

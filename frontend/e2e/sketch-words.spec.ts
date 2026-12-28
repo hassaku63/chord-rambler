@@ -30,6 +30,12 @@ test('the sketch screen says what each part holds, and what its marks mean', asy
     'title',
     /^エンジンが(トニック|サブドミナント|ドミナント)の中から選んだ 1 つ$/,
   );
+  // A reader hears what the mark means, in the pad's name.
+  await expect(
+    pads
+      .getByRole('button', { name: /[TSD] の代表 ?（エンジンが.+の中から選んだ 1 つ） ?を聴く$/ })
+      .first(),
+  ).toBeVisible();
   // The basis marks say what they mean on hover.
   await expect(pads.locator('.sk-basis').first()).toHaveAttribute('title', /^根拠: .+（.+）$/);
 

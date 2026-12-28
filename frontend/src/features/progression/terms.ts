@@ -16,7 +16,7 @@ export const TERMS = {
     school: '流儀',
     convention: '慣習',
   } satisfies Record<Schemas['Basis'], string>,
-  /** What each basis means, for the hover on its mark (#375); from docs/glossary.md. */
+  /** What each basis means, for the hover on its mark (#375, as #377 words them). */
   basisMeaning: {
     definition: '音の決まりから言えること',
     computation: '数えて言えること',
@@ -215,8 +215,12 @@ export function shortenedNotice(slots: readonly Schemas['Slot'][]): string {
   return `${each.join('、')}縮めました（フレーズをまたぐため）。`;
 }
 
-/** The hover on a basis mark: the word, and what it means (#375). */
-export function basisTitle(basis: string): string {
+/**
+ * The hover on a basis mark: the word, and what it means (#375). It takes the
+ * basis or its word, as the rows carry the word already.
+ */
+export function basisTitle(basisOrWord: string): string {
+  const basis = Object.entries(TERMS.basis).find(([, w]) => w === basisOrWord)?.[0] ?? basisOrWord;
   const word = wordFor(TERMS.basis, basis) ?? basis;
   const meaning = wordFor(TERMS.basisMeaning, basis);
   return meaning === null || meaning === basis ? `根拠: ${word}` : `根拠: ${word}（${meaning}）`;
