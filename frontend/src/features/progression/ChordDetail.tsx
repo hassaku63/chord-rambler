@@ -5,7 +5,7 @@ import { TERMS, basisTitle, wordFor } from './terms';
 
 type Sentence = Candidate['explanation']['mechanism'][number];
 
-/** What the panel explains: a chord with the engine's sentences, or with its labels only. */
+/** What the panel explains: a chord with the engine's sentences, or, before they come, its labels. */
 export type DetailSubject = {
   /** The chord and where it is: 「Am（2 番目）」, 「G（足すなら 5 番目）」. */
   title: string;
@@ -13,7 +13,7 @@ export type DetailSubject = {
   /** The members of a pitch class the chord before sounds too (#348). */
   held: string[];
   sentences: Sentence[] | null;
-  /** The labels to show when the engine gives no sentences for the chord. */
+  /** The labels to show while the engine's sentences are not there (a rest's role fit). */
   rows: LabelRow[];
 };
 
@@ -32,8 +32,9 @@ function Said({ sentence }: { sentence: Sentence }) {
 /**
  * The panel beside the palette: how the chord works where it is. The
  * sentences are the engine's (docs/architecture/explanations.md); the screen
- * writes none. Those about the chord's work show first; the facts of the move
- * (root motion, common tones, how common it is) open below.
+ * writes none. Those about the chord's work show first; the other facts (the
+ * root motion, the common tones, how common it is, the notes outside the key)
+ * open below.
  */
 export function ChordDetail({ subject }: { subject: DetailSubject | null }) {
   if (subject === null) {

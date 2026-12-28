@@ -98,4 +98,18 @@ describe('a variation heard (#382)', () => {
     expect(subject?.members).toEqual(['C', 'E', 'G', 'A']);
     expect(subject?.sentences).toEqual([say('C6 の変形の文。')]);
   });
+
+  it('underlines the notes the tile before the chosen one sounds too', () => {
+    const before = {
+      state: 'read',
+      reading: {
+        slots: [
+          { ...slotOf('C', []), members: { basis: 'definition', notes: ['C', 'E', 'G'] } },
+          slotOf('C6', []),
+        ],
+      },
+    } as unknown as ReadingState;
+
+    expect(detailOf(variation, 1, progression, before, inPlace)?.held).toEqual(['C', 'E', 'G']);
+  });
 });

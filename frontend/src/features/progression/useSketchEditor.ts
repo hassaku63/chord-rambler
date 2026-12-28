@@ -218,7 +218,8 @@ export function useSketchEditor(
   playback: LoopPlayback,
 ) {
   const [selected, setSelected] = useState<number | null>(null);
-  // The pad last heard, with the progression it was heard in: its sentences hold only there.
+  // The pad or variation last heard, with the progression it was heard in: its sentences hold
+  // only there.
   const [heardIn, setHeard] = useState<{ chord: HeardChord; in: Progression } | null>(null);
   const heard = heardIn !== null && heardIn.in === progression ? heardIn.chord : null;
   const { slots } = progression;
@@ -285,6 +286,8 @@ export function useSketchEditor(
     }
     book.removeChord(index);
     setSelected(index > 0 ? index - 1 : null);
+    // Heard in place of the chord taken out, it would come back, put one place off, on undo.
+    setHeard(null);
     return true;
   };
 
