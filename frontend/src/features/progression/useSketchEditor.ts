@@ -2,6 +2,7 @@ import type { KeyboardEvent } from 'react';
 import { useState } from 'react';
 import type { Progression } from '@/shared/api/client';
 import type { DetailSubject } from './ChordDetail';
+import type { LabelRow } from './labels';
 import { labelRows } from './labels';
 import type { PadChord, PaletteGroups, PaletteMode } from './Palette';
 import { arrange } from './Palette';
@@ -121,6 +122,20 @@ export function heldFrom(members: string[], before: string[] | null): string[] {
 }
 
 /** What the panel explains: the chord last heard on the palette, else the chord chosen. */
+/**
+ * The rows' names as the sketch screen says them (#375): the rows are shared
+ * with the earlier screen, which is frozen and keeps its words.
+ */
+const SCREEN_TERMS: Readonly<Record<string, string>> = {
+  次の枠へ: '次のコードへ',
+  調の外の音: 'ダイアトニックでない音',
+};
+
+/** A row with its name as the sketch screen says it. */
+export function onScreen(row: LabelRow): LabelRow {
+  return { ...row, term: SCREEN_TERMS[row.term] ?? row.term };
+}
+
 export function detailOf(
   heard: PadChord | null,
   index: number | null,
@@ -160,7 +175,12 @@ export function detailOf(
     members,
     held: heldFrom(members, soundingAt(index - 1, progression, reading)),
     sentences: same?.explanation.mechanism ?? null,
-    rows: slot === undefined ? [] : labelRows(slot).filter((r) => r.term !== '構成音'),
+    rows:
+      slot === undefined
+        ? []
+        : labelRows(slot)
+            .filter((r) => r.term !== '構成音')
+            .map(onScreen),
   };
 }
 

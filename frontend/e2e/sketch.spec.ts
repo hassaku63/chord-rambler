@@ -43,7 +43,7 @@ const keysHint = (page: Page) =>
   page.getByText('Esc で＋を選ぶと、末尾に足すに戻ります。Delete で消します。');
 
 const startHint = (page: Page) =>
-  page.getByText('タイルを押して選ぶと、パレットでそのコードを替えられます。');
+  page.getByText('並べたコードを押して選ぶと、下でそのコードを替えられます。');
 
 test('a sketch starts from a pattern, reads its chords and takes more from the palette', async ({
   page,
@@ -189,21 +189,21 @@ test('the panel marks the notes held from the chord before', async ({ page }) =>
   // F after Am: A and C sound in both (#348).
   await tiles(page).nth(3).click();
   await expect(panel).toContainText('構成音');
-  await expect(held).toHaveText(['A（前と同じ）', 'C（前と同じ）']);
-  await expect(panel.getByText('下線は前と同じ')).toBeVisible();
+  await expect(held).toHaveText(['A（共通音）', 'C（共通音）']);
+  await expect(panel.getByText('下線は共通音')).toBeVisible();
   expect(await violations(page)).toEqual([]);
 
   // The first chord has none before it.
   await tiles(page).first().click();
   await expect(panel).toContainText('構成音 C E G');
   await expect(held).toHaveCount(0);
-  await expect(panel.getByText('下線は前と同じ')).toBeHidden();
+  await expect(panel.getByText('下線は共通音')).toBeHidden();
 
   // A pad heard to add follows the last chord: Dm after F holds F and A.
   await page.keyboard.press('Escape');
   const pads = await palette(page);
   await pads.getByRole('button', { name: /^Dm ii .*を聴く$/ }).click();
-  await expect(held).toHaveText(['F（前と同じ）', 'A（前と同じ）']);
+  await expect(held).toHaveText(['F（共通音）', 'A（共通音）']);
 });
 
 test('a typed chord name goes in as the engine writes it, and one it cannot read stays in the field', async ({
@@ -242,7 +242,7 @@ test('a typed chord name goes in as the engine writes it, and one it cannot read
   await last().click();
   const members = page.getByRole('region', { name: 'しくみ' }).locator('.sk-members > span');
   await expect
-    .poll(async () => (await members.textContent())?.replaceAll('（前と同じ）', ''))
+    .poll(async () => (await members.textContent())?.replaceAll('（共通音）', ''))
     .toBe('G B D F A E');
   await page.keyboard.press('Escape');
 
@@ -304,7 +304,7 @@ test('on a narrow screen the chord row stays at the top as a strip while the pal
   };
 
   // Down the palette, then at its end, the ＋ after nine chords and the heading stay in sight (#342).
-  await page.getByRole('heading', { name: 'キーの外' }).scrollIntoViewIfNeeded();
+  await page.getByRole('heading', { name: 'ダイアトニックでない' }).scrollIntoViewIfNeeded();
   await together('つぎのコード（10 番目に足す）', '＋');
   await field.scrollIntoViewIfNeeded();
   await together('つぎのコード（10 番目に足す）', '＋');

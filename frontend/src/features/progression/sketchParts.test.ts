@@ -11,6 +11,7 @@ import {
   commandOf,
   detailOf,
   heldFrom,
+  onScreen,
   pitchClassOf,
   soundingAt,
   stepped,
@@ -293,5 +294,19 @@ describe('pitchClassOf', () => {
     { note: '', want: null },
   ])('reads $note as $want', ({ note, want }) => {
     expect(pitchClassOf(note)).toBe(want);
+  });
+});
+
+describe('onScreen', () => {
+  it.each([
+    ['次の枠へ', '次のコードへ'],
+    ['調の外の音', 'ダイアトニックでない音'],
+    ['終止', '終止'],
+  ])('names the row %s as %s on the sketch screen (#375)', (term, want) => {
+    expect(onScreen({ term, word: 'w', basis: 'b' })).toEqual({
+      term: want,
+      word: 'w',
+      basis: 'b',
+    });
   });
 });

@@ -89,11 +89,11 @@ function SketchEditor({ sketch, book, playback, reading, started }: EditorProps)
       )}
       {progression.slots.length === 0 && (
         <p className="sk-hint">
-          下のパレットでコードを押すと聴けます。「足す」か数字キー 1〜7 で並べます。
+          下に並ぶコードを押すと聴けます。「足す」か数字キー 1〜7 で並べます。
         </p>
       )}
       {hinting && (
-        <p className="sk-hint">タイルを押して選ぶと、パレットでそのコードを替えられます。</p>
+        <p className="sk-hint">並べたコードを押して選ぶと、下でそのコードを替えられます。</p>
       )}
       <div className="sk-lower">
         <Palette

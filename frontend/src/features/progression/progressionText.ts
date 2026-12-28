@@ -4,10 +4,10 @@ import type { Sketch } from './sketchbook';
 const BARS_PER_LINE = 4;
 
 /**
- * What a slot is written as in the copied text: a chord as the tile shows it,
- * a rest as N.C. (no chord), an empty slot as the tile's word (#360).
+ * What a slot is written as, on the tiles and in the copied text: a chord by
+ * its name, a rest as N.C. (no chord: #360, #375), an empty slot as 空き.
  */
-function bar(slot: Sketch['progression']['slots'][number]): string {
+export function barName(slot: Sketch['progression']['slots'][number]): string {
   if (slot.chord !== undefined) {
     return slot.chord;
   }
@@ -20,7 +20,7 @@ function bar(slot: Sketch['progression']['slots'][number]): string {
  */
 export function progressionText(sketch: Pick<Sketch, 'name' | 'progression' | 'tempo'>): string {
   const lines = [`${sketch.name}（キー ${sketch.progression.key} major、テンポ ${sketch.tempo}）`];
-  const bars = sketch.progression.slots.map(bar);
+  const bars = sketch.progression.slots.map(barName);
   for (let i = 0; i < bars.length; i += BARS_PER_LINE) {
     lines.push(`| ${bars.slice(i, i + BARS_PER_LINE).join(' | ')} |`);
   }

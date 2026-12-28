@@ -173,13 +173,13 @@ export function Palette({
         <p className="sk-note">コードを読み込んでいます。</p>
       ) : (
         <>
-          <h3>キーの中</h3>
+          <h3>ダイアトニック</h3>
           <ul className="sk-pads sk-pads-key">
             {inKey.map((chord, i) => (chord === null ? null : pad(chord, i + 1)))}
           </ul>
           {outside.length > 0 && (
             <>
-              <h3>キーの外</h3>
+              <h3>ダイアトニックでない</h3>
               <ul className="sk-pads">{outside.map((chord) => pad(chord))}</ul>
             </>
           )}
