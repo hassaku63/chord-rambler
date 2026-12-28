@@ -63,6 +63,7 @@ Issue のラベル、`ready` の Issue の書き方、次の Issue の選び方�
 - 音楽理論の立場（`docs/architecture/theory-conventions.md`）や、説明の文の規則（`docs/architecture/explanations.md`）を変える。
 - 別のセッションや人が開いた PR。
 - PR の大きさの予算が警告を出す（`make pr-size`）。
+- 用語集（`docs/glossary.md`）を変える。誤字の直しも含む。画面と文書の語は用語集から入るので、足す語を所有者が見る（#411）。`make pr-size` と CI が警告を出す。
 - 当たるかどうか迷う。
 
 エージェントがマージしたら、PR に、エージェントがマージしたことと、上の条件に当たる理由を 1 行で書く。
