@@ -26,32 +26,50 @@ describe('the stock progressions of a reading', () => {
       body: { slots: [], stocks: ['x'] },
       where: 'stocks[0]',
     },
+    { name: 'no basis', stock: { ...stock, basis: undefined }, where: 'stocks[0].basis' },
     {
       name: 'a first that is not an integer',
-      body: { slots: [], stocks: [{ ...stock, first: 0.5 }] },
+      stock: { ...stock, first: 0.5 },
+      where: 'stocks[0].first',
+    },
+    {
+      name: 'a first before the first slot',
+      stock: { ...stock, first: -1 },
       where: 'stocks[0].first',
     },
     {
       name: 'a last that is missing',
-      body: { slots: [], stocks: [{ ...stock, last: undefined }] },
+      stock: { ...stock, last: undefined },
+      where: 'stocks[0].last',
+    },
+    {
+      name: 'a last before the first',
+      stock: { ...stock, first: 4, last: 3 },
       where: 'stocks[0].last',
     },
     {
       name: 'a variant that is not a boolean',
-      body: { slots: [], stocks: [{ ...stock, variant: 'no' }] },
+      stock: { ...stock, variant: 'no' },
       where: 'stocks[0].variant',
     },
+    { name: 'a name that is not a string', stock: { ...stock, name: 1 }, where: 'stocks[0].name' },
     {
-      name: 'a name that is not a string',
-      body: { slots: [], stocks: [{ ...stock, name: 1 }] },
-      where: 'stocks[0].name',
+      name: 'a source that is not an object',
+      stock: { ...stock, source: 'x' },
+      where: 'stocks[0].source',
+    },
+    {
+      name: 'a source without a url',
+      stock: { ...stock, source: { title: 'T' } },
+      where: 'stocks[0].source.url',
     },
     {
       name: 'a source without a title',
-      body: { slots: [], stocks: [{ ...stock, source: { url: 'https://example.org/' } }] },
+      stock: { ...stock, source: { url: 'https://example.org/' } },
       where: 'stocks[0].source.title',
     },
-  ])('refuses $name', ({ body, where }) => {
-    expect(() => parseProgressionReading(body)).toThrow(where);
+  ])('refuses $name', ({ body, stock: s, where }) => {
+    // The whole place is matched, so that a mistake deeper in the stock does not pass.
+    expect(() => parseProgressionReading(body ?? { slots: [], stocks: [s] })).toThrow(`(${where})`);
   });
 });

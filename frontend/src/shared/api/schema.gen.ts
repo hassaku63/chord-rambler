@@ -31,8 +31,8 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * The reading of every slot of a progression
-     * @description Reads the progression in its key and answers with one reading per slot, in the order of the slots. Each label carries the kind of knowledge it rests on (basis). A slot with a chord carries its explanation: the sentences made from its labels, each with its basis.
+     * The reading of every slot of a progression, and the stock progressions in it
+     * @description Reads the progression in its key and answers with one reading per slot, in the order of the slots, and the stock progressions found in it (stocks). Each label carries the kind of knowledge it rests on (basis). A slot with a chord carries its explanation: the sentences made from its labels, each with its basis.
      */
     post: operations['readProgression'];
     delete?: never;
@@ -362,7 +362,7 @@ export interface components {
       basis: components['schemas']['Basis'];
       text: string;
     };
-    /** @description A sentence of the expected impression (docs/architecture/explanations.md, 連想), said as a tendency within the style of the entry it is made from, with the source of that entry. Its basis is association. */
+    /** @description A sentence of the expected impression (docs/architecture/explanations.md, 連想), said as a tendency within the style of the entry it is made from, with the source of that entry. The sentence is in words of its own, not copied from the source. Its basis is association. */
     Impression: {
       basis: components['schemas']['Basis'];
       text: string;
@@ -373,7 +373,7 @@ export interface components {
       style: 'classical';
       source: components['schemas']['ImpressionSource'];
     };
-    /** @description The document the entry of a catalogue comes from, for an impression or a stock progression. The sentence is in words of its own, not copied from it. */
+    /** @description The document the entry of a catalogue comes from, for an impression or a stock progression. */
     ImpressionSource: {
       /** Format: uri */
       url: string;
@@ -527,7 +527,7 @@ export interface operations {
       };
     };
     responses: {
-      /** @description The readings of the slots. */
+      /** @description The readings of the slots and the stock progressions found. */
       200: {
         headers: {
           [name: string]: unknown;

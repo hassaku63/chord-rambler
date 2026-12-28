@@ -11,11 +11,21 @@ export function parseStock(value: unknown, where: string): StockLabel {
   if (typeof variant !== 'boolean') {
     throw new UnexpectedBody(`${where}.variant`);
   }
+  const first = integerAt(fields, 'first', where);
+  const last = integerAt(fields, 'last', where);
+  // The indexes say where a run is drawn: never before the first slot, and the
+  // last never before the first.
+  if (first < 0) {
+    throw new UnexpectedBody(`${where}.first`);
+  }
+  if (last < first) {
+    throw new UnexpectedBody(`${where}.last`);
+  }
   const source = fieldsAt(fields.source, `${where}.source`);
   return {
     basis,
-    first: integerAt(fields, 'first', where),
-    last: integerAt(fields, 'last', where),
+    first,
+    last,
     name: stringAt(fields, 'name', where),
     variant,
     source: {
