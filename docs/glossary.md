@@ -104,6 +104,7 @@
 | 変格終止 | plagal cadence | IV → I で終わる終止 |
 | 偽終止 | deceptive cadence | V から I 以外へ進んで終わる終止 |
 | テンション | tension | 七の和音の上に重ねる 9 度・11 度・13 度の音 |
+| 定番の進行 | stock chord progression（Open Music Theory 第 1 版の語。schemata とも呼ぶ） | 名前の付いた、繰り返して使われる和音の並び（50s doo-wop、Pachelbel など）。名前は、並びが一致したときだけ付ける（`docs/architecture/theory-conventions.md` の 9） |
 | テンションの注意 | tension caution（契約は tensionCautions） | 和音の音の半音上にあるテンションは、重ねると濁りやすい、という注意。禁止はしない（`docs/architecture/theory-conventions.md` の 5） |
 | sus | suspended（sus4、sus2） | 3 度を 4 度（sus4）か 2 度（sus2）に置き換えた和音 |
 | add9 | add9 | 三和音に 9 度を足した和音。7 度を含まない。短三和音に足したものは m(add9) |
