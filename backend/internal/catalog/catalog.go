@@ -62,8 +62,9 @@ func (s Style) String() string {
 }
 
 // Source is where the data of a catalogue comes from: the address of the
-// document, the version of it that was read, and the style the document
-// limits what it says to.
+// document, the version of it that was read (for a web page with no fixed
+// version, the date it was read), and the style the document limits what it
+// says to.
 type Source struct {
 	URL string
 	// Title names the document; the catalogue of associations needs it, as
