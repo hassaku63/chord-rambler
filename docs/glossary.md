@@ -37,6 +37,7 @@
   - 変格終止 plagal cadence: ブリタニカ国際大百科事典 小項目事典。https://kotobank.jp/word/変格終止
   - 三和音 triad、転回形 inversion、属七の和音 dominant seventh chord、和声的短音階 harmonic minor scale、教会旋法 church mode: 音楽用語ダス。https://kotobank.jp/word/三和音 、https://kotobank.jp/word/転回形 、https://kotobank.jp/word/属七の和音 、https://kotobank.jp/word/和声的短音階 、https://kotobank.jp/word/教会旋法 。三和音に長三和音・短三和音・増三和音・減三和音の別があることは、同じ「三和音」の項の精選版 日本国語大辞典
   - 同主調（日本語の意味だけ。「ハ長調とハ短調（同主調）」）: 音楽用語ダス「近親調」。https://kotobank.jp/word/近親調
+  - 拍 beat: ブリタニカ国際大百科事典 小項目事典（「音楽の時間的継続を分割する基本的単位」）、音楽用語ダス（「拍子の単位」）。https://kotobank.jp/word/拍 （2026-12-28 に取得）
 - 英語の語を、`docs/architecture/theory-conventions.md` が挙げる出どころで確かめたもの。日本語との対は、定義が一致することによる:
   - authentic cadence、half cadence、plagal cadence、deceptive cadence: Hutchinson（4 の「定義」）
   - mode mixture、parallel minor、borrowed chord: Hutchinson（3）
@@ -101,6 +102,7 @@
 | 変則 | irregular resolution | 解決の値の 1 つ。次の和音が期待した先でないこと | 未確認 |
 | 根音の動き | root motion | 前の和音の根音から次の和音の根音への、上向きの音程（C から F は完全 4 度上） | 未確認 |
 | 共通音 | common tones | 前の和音と次の和音の両方で鳴る音 | 未確認 |
+| 拍 | beat | 音楽の時間を分ける基本の単位。拍が集まって拍子を作る | 辞典・教材（コトバンク。上の「英語との対の出どころ」） |
 | フレーズ | phrase | 進行のひと区切り。既定では 4 小節ごと | 未確認 |
 | 終止 | cadence | フレーズの終わりの和音の動き。正格終止、半終止、変格終止、偽終止 | 所有者の判断（#6） |
 | 正格終止 | authentic cadence | V → I で終わる終止 | 未確認 |
@@ -256,7 +258,7 @@
 | 余韻 | 定義の行 | 色合いの役割 |
 | 落ち着く | 定義の行 | トニック |
 | 緊張 | 定義の行 | ドミナント |
-| 拍 | 定義の行 | 枠 |
+| 拍 | 定義の行 | 拍 |
 | 根拠 | UI の語 | |
 | 好み | 旧画面の語 | |
 | クラシック | 定義の行 | `Preference` |
