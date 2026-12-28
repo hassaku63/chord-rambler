@@ -608,7 +608,7 @@ components:
             $ref: "#/components/schemas/Impression"
     Sentence:
       type: object
-      description: "A sentence of an explanation and the basis of the label it is made from. It ends in the way docs/architecture/explanations.md (根拠の種類ごとの言い方) allows for its basis."
+      description: "A sentence of an explanation and the basis of the label it is made from. It ends in the way docs/architecture/explanations.md (`Basis` ごとの言い方) allows for its basis."
       required: [basis, text]
       properties:
         basis:
