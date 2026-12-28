@@ -14,7 +14,7 @@ import (
 )
 
 // endings is how a sentence of each basis may end
-// (docs/architecture/explanations.md, "根拠の種類ごとの言い方"): a definition or
+// (docs/architecture/explanations.md, "`Basis` ごとの言い方"): a definition or
 // a computation is said outright; a rule of the school as a name or as the
 // work of a function, in the words of the glossary; a convention as a
 // frequency; a tension caution as one, and no more (誤り 3: "濁りやすい", not

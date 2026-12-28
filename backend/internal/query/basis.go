@@ -6,7 +6,7 @@ import (
 	"github.com/hassaku63/chord-rambler/backend/internal/catalog"
 )
 
-// Basis is the kind of knowledge a fact rests on (根拠の種類 in
+// Basis is the kind of knowledge a fact rests on (`Basis` in
 // docs/glossary.md). The text says a fact in the words its basis allows
 // (docs/architecture/explanations.md). The zero value is none of them: a
 // label that never set its basis shows as Basis(0).
