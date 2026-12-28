@@ -19,6 +19,7 @@ var catalogueFiles embed.FS
 var loaders = map[string]func() error{
 	"associations.json":         func() error { _, err := catalog.LoadAssociations(); return err },
 	"function_transitions.json": func() error { _, err := catalog.LoadFunctionTransitions(); return err },
+	"stocks.json":               func() error { _, err := catalog.LoadStocks(); return err },
 }
 
 // TestEveryCatalogueLoads loads and checks every catalogue embedded in the

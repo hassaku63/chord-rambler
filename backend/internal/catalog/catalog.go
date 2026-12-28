@@ -42,7 +42,8 @@ func (g Grounds) String() string {
 }
 
 // Style is the range of music a source limits what it says to. The zero
-// value is never returned by a loader.
+// value is never returned by a loader, but for the source of a stock
+// progression, whose name is said without a style (StockEntry).
 type Style int
 
 // The styles a source may be limited to.
