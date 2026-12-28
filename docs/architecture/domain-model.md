@@ -66,7 +66,7 @@
 
 ### 定番の進行
 
-名前の付いた定番の進行と、その並び（`backend/internal/catalog/stocks.json`）。名前、並び、変形、一致と重なりの規則は、`docs/architecture/theory-conventions.md` の 9 にある。カタログはその表を写したもので、一致と重なりの規則は問い合わせ（7）が持つ。
+名前の付いた定番の進行と、その並び（`backend/internal/catalog/stocks.json`）。名前、並び、変形、一致と重なりの規則は、`docs/architecture/theory-conventions.md` の 9 にある。カタログはその表を写したもので、一致と重なりの規則は `query.Stocks` が持つ。
 
 - 項目は、名前、並び（初めが進行そのもの、残りが出どころの挙げた変形）、フレーズの始まりでだけ一致する変形（`openings`）、根拠の種類（慣習）、出どころを持つ。同じ並びは、カタログに 1 度しか書けない。
 - 並びは、長音階の三和音のローマ数字（`I`、`vi`、`vii°` など）で書く。7 度や調の外の和音は書けない。
