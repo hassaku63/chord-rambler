@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Candidate, Progression, Variation } from '@/shared/api/client';
 import type { ReadingState } from './useProgressionReading';
 import type { SlotCandidatesState } from './useSlotCandidates';
+import type { HeardChord } from './useSketchEditor';
 import { detailOf } from './useSketchEditor';
 
 type Sentence = Candidate['explanation']['mechanism'][number];
@@ -157,12 +158,12 @@ describe('the impressions of the chord explained (#390)', () => {
     ]);
   });
 
-  it('are those of the chord heard', () => {
+  it('are those of the pad heard', () => {
     const heard = {
       chord: { basis: 'definition', name: 'G' },
       members: { basis: 'definition', notes: [] },
       explanation: { mechanism: [], impression: [felt('G の印象。')] },
-    } as unknown as Variation;
+    } as unknown as HeardChord;
 
     expect(detailOf(heard, null, progression, ending, inPlace)?.impressions).toEqual([
       felt('G の印象。'),

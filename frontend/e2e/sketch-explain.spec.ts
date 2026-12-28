@@ -35,7 +35,7 @@ test('a chord that is no candidate, and a variation heard, are explained in sent
 });
 
 // The impression of a cadence shows apart, with its source; a chord in the middle has none (#390).
-test('a chord that ends the phrase with a half cadence shows its impression and its source', async ({
+test('a chord that ends the phrase with an authentic cadence shows its impression and its source', async ({
   page,
 }) => {
   await page.goto('/');
@@ -46,6 +46,8 @@ test('a chord that ends the phrase with a half cadence shows its impression and 
   const tiles = page.getByRole('group', { name: 'コードの並び' }).locator('.sk-tile');
   const detail = page.getByRole('region', { name: '解説' });
   const pads = page.locator('.sk-palette');
+  const felt = detail.getByRole('list', { name: '響きの印象' });
+  const authentic = 'クラシックでは、正格終止は、終わったと感じられやすい。';
 
   // G in the middle makes no cadence.
   await tiles.nth(1).click();
@@ -53,19 +55,25 @@ test('a chord that ends the phrase with a half cadence shows its impression and 
   await expect(detail.locator('.sk-sentences').first()).toContainText('ドミナントとして働き');
   await expect(detail.getByRole('heading', { name: '響きの印象' })).toHaveCount(0);
 
-  // Heard in place of the last chord, G ends the phrase with a half cadence.
+  // With G third, C heard in place of the last chord ends the phrase with an authentic cadence.
+  await tiles.nth(2).click();
+  await expect(pads).toHaveAttribute('aria-busy', 'false');
+  await pads.getByRole('button', { name: /^G を ?替える$/ }).click();
   await tiles.nth(3).click();
   await expect(pads).toHaveAttribute('aria-busy', 'false');
-  await pads.getByRole('button', { name: /^G V .*を聴く$/ }).click();
+  await pads.getByRole('button', { name: /^C I .*を聴く$/ }).click();
   await expect(detail.getByRole('heading', { level: 2 })).toHaveText(
-    'G（4 番目に替えるなら） の解説',
+    'C（4 番目に替えるなら） の解説',
   );
-  const felt = detail.getByRole('list', { name: '響きの印象' });
-  await expect(felt).toContainText(
-    'クラシックでは、半終止は、まだ終わっていないと感じられやすい。',
-  );
+  await expect(felt).toContainText(authentic);
   await expect(felt.getByText('連想', { exact: true })).toBeVisible();
   const source = felt.getByRole('link', { name: /Open Music Theory/ });
   await expect(source).toHaveAttribute('target', '_blank');
   await expect(source).toHaveAttribute('href', /^https:\/\/viva\.pressbooks\.pub\//);
+
+  // Put in place, the chord chosen says the same.
+  await pads.getByRole('button', { name: /^C を ?替える$/ }).click();
+  await expect(pads).toHaveAttribute('aria-busy', 'false');
+  await expect(detail.getByRole('heading', { level: 2 })).toHaveText('C（4 番目） の解説');
+  await expect(felt).toContainText(authentic);
 });

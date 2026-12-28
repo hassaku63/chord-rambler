@@ -28,7 +28,7 @@ describe('the impressions in the panel (#390)', () => {
     expect(within(list).getByText(/終わったと感じられやすい/)).toBeInTheDocument();
     expect(within(list).getByText('連想')).toHaveAttribute(
       'title',
-      expect.stringContaining('連想'),
+      '根拠: 連想（出どころが結びつける響きの印象）',
     );
     const link = within(list).getByRole('link', { name: /Cadences/ });
     expect(link).toHaveAttribute('href', 'https://example.org/cadences');

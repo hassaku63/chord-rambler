@@ -138,7 +138,7 @@ export function ChordDetail({ subject }: { subject: DetailSubject | null }) {
               <h3 id={feltId}>響きの印象</h3>
               <ul className="sk-sentences" aria-labelledby={feltId}>
                 {impressions.map((i) => (
-                  <Felt key={i.text} impression={i} />
+                  <Felt key={`${i.text} ${i.source.url}`} impression={i} />
                 ))}
               </ul>
             </>
