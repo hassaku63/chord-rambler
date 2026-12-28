@@ -218,6 +218,13 @@ export function shortenedNotice(slots: readonly Schemas['Slot'][]): string {
 }
 
 /**
+ * The hover on a tile's Roman numeral (#394): the numerals write no inversion,
+ * so I6 is a sixth chord, not the first inversion it is in harmonic analysis.
+ * The same words for every tile: the screen does not look at the chord.
+ */
+export const ROMAN_MEANING = 'ローマ数字。転回形は書かない（I6 は 6 の和音）';
+
+/**
  * The hover on a basis mark: the word, and what it means (#375). It takes the
  * basis or its word, as the rows carry the word already.
  */

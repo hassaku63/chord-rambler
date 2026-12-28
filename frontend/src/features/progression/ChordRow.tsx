@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import type { ProgressionReading, Slot, SlotReading } from '@/shared/api/client';
 import { scrollToShow } from './keepInView';
 import { barName, spokenBarName } from './progressionText';
-import { TERMS, wordFor } from './terms';
+import { ROMAN_MEANING, TERMS, wordFor } from './terms';
 import type { ReadingState } from './useProgressionReading';
 import { FUNCTION_WORK } from './words';
 
@@ -111,7 +111,9 @@ function Tile(props: TileProps) {
           {name}
           {slot.content === 'none' && <span className="sk-sr">（休み）</span>}
         </span>
-        <span className="sk-tile-roman">{roman}</span>
+        <span className="sk-tile-roman" title={roman === '' ? undefined : ROMAN_MEANING}>
+          {roman}
+        </span>
         <span className="sk-tile-work">
           {work}
           {work !== null && <small>{wordFor(TERMS.function, fn)}</small>}
