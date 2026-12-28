@@ -78,10 +78,12 @@ func TestStocksInC(t *testing.T) {
 		{"borrowed", []string{"C", "A♭", "F", "G"}, ""},
 		{"a secondary dominant", []string{"C", "A7", "F", "G"}, ""},
 		{"another quality", []string{"C", "A", "F", "G"}, ""},
+		{"a letter of the key, outside it", []string{"C", "A♭m", "F", "G"}, ""},
+		{"a minor-seventh bass", []string{"C/B♭", "Am", "F", "G"}, ""},
 		// A rest or a slot not chosen yet breaks a run; a repeated chord is
 		// counted as it is.
 		{"a rest", []string{"C", "Am", "-", "F", "G"}, ""},
-		{"not chosen", []string{"C", "Am", "?", "G"}, ""},
+		{"not chosen", []string{"C", "Am", "?", "F", "G"}, ""},
 		{"a repeated chord", []string{"C", "C", "Am", "F", "G"}, "1-4 50s doo-wop"},
 		{"not a run", []string{"C", "Am", "F", "F", "G"}, ""},
 		// From the left, the longest, without overlaps.
@@ -107,6 +109,25 @@ func TestStocksInC(t *testing.T) {
 	}
 }
 
+// The longest match is taken whatever the order of the catalogue.
+func TestStocksTakeTheLongest(t *testing.T) {
+	const source = `"grounds": "convention", "source": {"url": "https://example.org/", "title": "T", "version": "v"}`
+	c, err := catalog.ParseStocks([]byte(`{"stocks": [
+		{"name": "short", "sequences": [["I", "V"]], ` + source + `},
+		{"name": "long", "sequences": [["I", "V", "vi"]], ` + source + `}
+	]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := query.Stocks(withRests("C", "G", "Am", "C", "G"), c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s := matches(got); s != "0-2 long, 3-4 short" {
+		t.Errorf("%q, want the long one first", s)
+	}
+}
+
 // Each match carries the source and the basis of its entry.
 func TestStocksCarryTheSource(t *testing.T) {
 	got, err := query.Stocks(withRests("C", "Am", "F", "G"), stocks(t))
@@ -117,7 +138,8 @@ func TestStocksCarryTheSource(t *testing.T) {
 		t.Fatalf("%d matches, want 1", len(got))
 	}
 	m := got[0]
-	if m.Basis != query.Convention || m.Source.URL != "https://openmusictheory.github.io/popRockHarmony-dooWop.html" {
+	if m.Basis != query.Convention || m.Source.URL != "https://openmusictheory.github.io/popRockHarmony-dooWop.html" ||
+		m.Source.Title != `Open Music Theory, The "50s doo-wop" progression` || m.Source.Version == "" || m.Variant {
 		t.Errorf("%+v", m)
 	}
 }

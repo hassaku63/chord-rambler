@@ -2,6 +2,7 @@ package catalog
 
 import (
 	_ "embed" // the catalogue is embedded in the binary
+	"errors"
 	"fmt"
 	"strings"
 
@@ -34,9 +35,17 @@ type Stocks struct {
 	entries []StockEntry
 }
 
-// Entries returns the entries in the order of the catalogue.
+// Entries returns a copy of the entries, in the order of the catalogue.
 func (c Stocks) Entries() []StockEntry {
-	return append([]StockEntry(nil), c.entries...)
+	out := make([]StockEntry, len(c.entries))
+	for i, e := range c.entries {
+		e.Sequences = make([][]Step, len(e.Sequences))
+		for j, s := range c.entries[i].Sequences {
+			e.Sequences[j] = append([]Step(nil), s...)
+		}
+		out[i] = e
+	}
+	return out
 }
 
 //go:embed stocks.json
@@ -77,7 +86,8 @@ var stocksNames = []string{"stocks", "name", "sequences", "grounds", "source", "
 
 // ParseStocks parses a catalogue of stock progressions and checks it: every
 // entry has a name no other entry has, at least one sequence, each of at
-// least two numerals of the triads of the major scale, the grounds
+// least two numerals of the triads of the major scale and found in no other
+// place of the catalogue (so that a run is given one name only), the grounds
 // convention, and a source with an address, a title and a version. Names of
 // members are matched exactly. Every error wraps ErrInvalid, and only
 // ErrInvalid.
@@ -95,6 +105,7 @@ func parseStocks(data []byte) (Stocks, error) {
 		return Stocks{}, err
 	}
 	seen := map[string]bool{}
+	sequenceOf := map[string]string{} // the name that has each sequence
 	var out Stocks
 	for n, e := range doc.Stocks {
 		if strings.TrimSpace(e.Name) == "" {
@@ -104,16 +115,9 @@ func parseStocks(data []byte) (Stocks, error) {
 			return Stocks{}, fmt.Errorf("entry %d: the name %q appears twice", n, e.Name)
 		}
 		seen[e.Name] = true
-		if len(e.Sequences) == 0 {
-			return Stocks{}, fmt.Errorf("entry %d: no sequence", n)
-		}
-		sequences := make([][]Step, len(e.Sequences))
-		for i, words := range e.Sequences {
-			steps, err := parseSequence(words)
-			if err != nil {
-				return Stocks{}, fmt.Errorf("entry %d, sequence %d: %w", n, i, err)
-			}
-			sequences[i] = steps
+		sequences, err := parseSequences(e.Name, e.Sequences, sequenceOf)
+		if err != nil {
+			return Stocks{}, fmt.Errorf("entry %d: %w", n, err)
 		}
 		if e.Grounds != "convention" {
 			return Stocks{}, fmt.Errorf("entry %d: unknown grounds %q", n, e.Grounds)
@@ -126,6 +130,28 @@ func parseStocks(data []byte) (Stocks, error) {
 			Name: e.Name, Sequences: sequences, Grounds: Convention,
 			Source: Source{URL: s.URL, Title: s.Title, Version: s.Version},
 		})
+	}
+	return out, nil
+}
+
+// parseSequences parses the sequences of the entry named name, and records
+// each in sequenceOf, refusing one that another entry has.
+func parseSequences(name string, words [][]string, sequenceOf map[string]string) ([][]Step, error) {
+	if len(words) == 0 {
+		return nil, errors.New("no sequence")
+	}
+	out := make([][]Step, len(words))
+	for i, w := range words {
+		steps, err := parseSequence(w)
+		if err != nil {
+			return nil, fmt.Errorf("sequence %d: %w", i, err)
+		}
+		k := strings.Join(w, " ")
+		if other, ok := sequenceOf[k]; ok {
+			return nil, fmt.Errorf("the sequence %s is %q's already", k, other)
+		}
+		sequenceOf[k] = name
+		out[i] = steps
 	}
 	return out, nil
 }

@@ -29,7 +29,7 @@ func numerals(steps []catalog.Step) string {
 // The embedded catalogue holds the three stock progressions of
 // docs/architecture/theory-conventions.md, 9, each with the variants its
 // source writes out and that source (Open Music Theory 1st edition, read at
-// commit a907aa0).
+// commit a907aa0, written in full).
 func TestEmbeddedStocks(t *testing.T) {
 	c, err := catalog.LoadStocks()
 	if err != nil {
@@ -56,7 +56,7 @@ func TestEmbeddedStocks(t *testing.T) {
 		if e.Name != w.name || e.Grounds != catalog.Convention {
 			t.Errorf("entry %d: %q (%v), want %q (Convention)", i, e.Name, e.Grounds, w.name)
 		}
-		if e.Source.URL != w.url || e.Source.Title != w.title || e.Source.Version != "a907aa0" {
+		if e.Source.URL != w.url || e.Source.Title != w.title || e.Source.Version != "a907aa015f7ec54b925ddb070d2d36aecd0dc705" {
 			t.Errorf("%s: source %+v", w.name, e.Source)
 		}
 		var seqs []string
@@ -96,6 +96,8 @@ func TestParseStocksRefuses(t *testing.T) {
 		"a style":          `{"name": "N", "sequences": [["I", "V"]], "grounds": "convention", "source": {"url": "https://example.org/", "title": "T", "version": "v", "style": "classical"}}`,
 		"unknown name":     `{"name": "N", "sequences": [["I", "V"]], "grounds": "convention", "mood": "x", ` + source + `}`,
 		"twice":            ok + ", " + ok,
+		"a sequence twice": ok + `, {"name": "M", "sequences": [["I", "V"]], "grounds": "convention", ` + source + `}`,
+		"no url":           `{"name": "N", "sequences": [["I", "V"]], "grounds": "convention", "source": {"url": " ", "title": "T", "version": "v"}}`,
 	}
 	for name, fields := range tests {
 		_, err := catalog.ParseStocks([]byte(entry(fields)))

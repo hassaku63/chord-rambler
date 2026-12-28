@@ -28,12 +28,13 @@ type StockMatch struct {
 // Stocks finds the stock progressions of the catalogue in the progression
 // (theory-conventions, 9). A slot matches a step when its chord is read as
 // diatonic, is a triad with a third or a seventh chord (reading.Tertian), and
-// is on the degree of the step with its kind of triad; sevenths, tensions and
-// the bass are not looked at. A run is of consecutive slots, across phrases;
+// is on the degree of the step with its kind of triad; sevenths and tensions
+// are not looked at, nor the bass, but a bass a minor seventh above the root,
+// which keeps a chord from being diatonic (C/B♭ in C). A run is of consecutive slots, across phrases;
 // a slot with no chord, or none chosen yet, breaks it. The slots are looked
-// at from the left: the longest match that starts at a slot is taken, the one
-// first in the catalogue among those as long, and the search goes on after
-// it, so the matches never overlap.
+// at from the left: the longest match that starts at a slot is taken, and the
+// search goes on after it, so the matches never overlap. Two matches as long
+// cannot start at one slot: no sequence is in the catalogue twice.
 //
 // It fails for a key other than Ionian (relation.ErrNotMajor).
 func Stocks(p progression.Progression, c catalog.Stocks) ([]StockMatch, error) {
@@ -96,7 +97,7 @@ func longestAt(steps []catalog.Step, i int, c catalog.Stocks) (StockMatch, bool)
 			if end > len(steps) || !slices.Equal(steps[i:end], seq) {
 				continue
 			}
-			if found && end-1 <= best.Last {
+			if found && end-1 < best.Last {
 				continue
 			}
 			best = StockMatch{
