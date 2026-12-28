@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { components } from '@/shared/api/schema.gen';
 import {
+  basisTitle,
   ROLE_GROUPS,
   TERMS,
   rootMotionWord,
@@ -187,5 +188,17 @@ describe('seatmatesWord', () => {
     expect(seatmatesWord('secondary-dominant')).toBe('ほかのセカンダリー・ドミナント');
     expect(seatmatesWord('borrowed')).toBe('ほかの借用和音');
     expect(seatmatesWord('modal')).toBe('ほかのmodal');
+  });
+});
+
+describe('basisTitle', () => {
+  it.each([
+    ['school', '根拠: 流儀（このアプリが従う教え方の決まり）'],
+    ['definition', '根拠: 定義（音の決まりから言えること）'],
+    ['computation', '根拠: 計算（数えて言えること）'],
+    ['convention', '根拠: 慣習（よく使われるかどうか）'],
+    ['unknown', '根拠: unknown'],
+  ])('says what %s means (#375)', (basis, want) => {
+    expect(basisTitle(basis)).toBe(want);
   });
 });

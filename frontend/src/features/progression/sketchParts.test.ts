@@ -70,9 +70,18 @@ describe('representativeOf', () => {
   });
 
   it('marks the chord the engine chose for a function', () => {
-    expect(representativeOf(seated('tonic'))).toBe('T の代表');
-    expect(representativeOf(seated('subdominant'))).toBe('S の代表');
-    expect(representativeOf(seated('dominant'))).toBe('D の代表');
+    expect(representativeOf(seated('tonic'))).toEqual({
+      label: 'T の代表',
+      meaning: 'エンジンがトニックの中から選んだ 1 つ',
+    });
+    expect(representativeOf(seated('subdominant'))).toEqual({
+      label: 'S の代表',
+      meaning: 'エンジンがサブドミナントの中から選んだ 1 つ',
+    });
+    expect(representativeOf(seated('dominant'))).toEqual({
+      label: 'D の代表',
+      meaning: 'エンジンがドミナントの中から選んだ 1 つ',
+    });
   });
 
   it('marks no chord outside a seat of a function, nor one the engine did not choose', () => {
@@ -324,6 +333,7 @@ describe('onScreen', () => {
   it.each([
     ['次の枠へ', '次のコードへ'],
     ['調の外の音', 'ダイアトニックでない音'],
+    ['借り先', '借用元'],
     ['終止', '終止'],
   ])('names the row %s as %s on the sketch screen (#375)', (term, want) => {
     expect(onScreen({ term, word: 'w', basis: 'b' })).toEqual({

@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import type { Candidate } from '@/shared/api/client';
 import type { LabelRow } from './labels';
-import { TERMS, wordFor } from './terms';
+import { TERMS, basisTitle, wordFor } from './terms';
 
 type Sentence = Candidate['explanation']['mechanism'][number];
 
@@ -22,7 +22,7 @@ function Said({ sentence }: { sentence: Sentence }) {
   return (
     <li>
       {sentence.text}
-      <span className="sk-basis" title={`根拠: ${basis}`}>
+      <span className="sk-basis" title={basisTitle(sentence.basis)}>
         {basis}
       </span>
     </li>
@@ -38,9 +38,9 @@ function Said({ sentence }: { sentence: Sentence }) {
 export function ChordDetail({ subject }: { subject: DetailSubject | null }) {
   if (subject === null) {
     return (
-      <section className="sk-detail" aria-label="しくみ">
-        <h2>しくみ</h2>
-        <p className="sk-note">コードを押すと、ここにそのコードのしくみが出ます。</p>
+      <section className="sk-detail" aria-label="解説">
+        <h2>解説</h2>
+        <p className="sk-note">コードを押すと、ここにそのコードの解説が出ます。</p>
       </section>
     );
   }
@@ -48,8 +48,8 @@ export function ChordDetail({ subject }: { subject: DetailSubject | null }) {
   const first = sentences?.filter((s) => s.basis === 'school' || s.basis === 'definition') ?? [];
   const rest = sentences?.filter((s) => !first.includes(s)) ?? [];
   return (
-    <section className="sk-detail" aria-label="しくみ">
-      <h2>{title} のしくみ</h2>
+    <section className="sk-detail" aria-label="解説">
+      <h2>{title} の解説</h2>
       {members.length > 0 && (
         <p className="sk-members">
           構成音{' '}
