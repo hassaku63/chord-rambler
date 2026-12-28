@@ -774,6 +774,17 @@
   max-width: 40em;
 }
 
+.sk-source {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+}
+
+.sk-source a {
+  color: inherit;
+}
+
 .sk-basis {
   margin-left: 0.4rem;
   padding: 0 0.3rem;

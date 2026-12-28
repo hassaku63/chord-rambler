@@ -140,7 +140,7 @@ export function onScreen(row: LabelRow): LabelRow {
 
 /** A chord heard to try it: a pad of the palette, or a variation of the chord chosen. */
 export type HeardChord = Pick<PadChord, 'chord' | 'members'> & {
-  explanation: Pick<PadChord['explanation'], 'mechanism'>;
+  explanation: Pick<PadChord['explanation'], 'mechanism' | 'impression'>;
 };
 
 /**
@@ -168,10 +168,27 @@ export function detailOf(
       members: heard.members.notes,
       held: heldFrom(heard.members.notes, before),
       sentences: heard.explanation.mechanism,
+      impressions: heard.explanation.impression,
       rows: [],
     };
   }
   return index === null ? null : chosenOf(index, progression, reading, inPlace);
+}
+
+/**
+ * The sentences of the chord where it is: those of the same chord as a candidate for its
+ * place, which say more (the root motion, the common tones), else those of its reading.
+ */
+function explanationAt(
+  name: string,
+  chord: { explanation: HeardChord['explanation'] } | undefined,
+  inPlace: SlotCandidatesState,
+): HeardChord['explanation'] | undefined {
+  const same =
+    inPlace.state === 'given'
+      ? inPlace.groups.flatMap((g) => g.candidates).find((c) => c.chord.name === name)
+      : undefined;
+  return same?.explanation ?? chord?.explanation;
 }
 
 /** The chord chosen at the index, as detailOf explains it. */
@@ -184,19 +201,15 @@ function chosenOf(
   const slot = reading.state === 'read' ? reading.reading.slots[index] : undefined;
   const slotAt = progression.slots[index];
   const name = slotAt?.chord ?? '';
-  // The sentences of the chord where it is: those of the same chord as a candidate for its
-  // place, which say more (the root motion, the common tones), else those of its reading.
-  const same =
-    inPlace.state === 'given'
-      ? inPlace.groups.flatMap((g) => g.candidates).find((c) => c.chord.name === name)
-      : undefined;
   const chord = slot?.content === 'chord' ? slot : undefined;
+  const explanation = explanationAt(name, chord, inPlace);
   const members = chord?.members.notes ?? [];
   return {
     title: `${slotAt === undefined ? name : spokenBarName(slotAt)}（${index + 1} 番目）`,
     members,
     held: heldFrom(members, soundingAt(index - 1, progression, reading)),
-    sentences: same?.explanation.mechanism ?? chord?.explanation.mechanism ?? null,
+    sentences: explanation?.mechanism ?? null,
+    impressions: explanation?.impression ?? [],
     rows:
       slot === undefined
         ? []

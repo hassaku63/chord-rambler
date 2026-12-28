@@ -1,9 +1,10 @@
-import { Fragment } from 'react';
+import { Fragment, useId } from 'react';
 import type { Candidate } from '@/shared/api/client';
 import type { LabelRow } from './labels';
 import { TERMS, basisTitle, wordFor } from './terms';
 
 type Sentence = Candidate['explanation']['mechanism'][number];
+type Impression = Candidate['explanation']['impression'][number];
 
 /** What the panel explains: a chord with the engine's sentences, or, before they come, its labels. */
 export type DetailSubject = {
@@ -13,6 +14,8 @@ export type DetailSubject = {
   /** The members of a pitch class the chord before sounds too (#348). */
   held: string[];
   sentences: Sentence[] | null;
+  /** The expected impressions, apart from the sentences of how it works (#390). */
+  impressions: Impression[];
   /** The labels to show while the engine's sentences are not there (a rest's role fit). */
   rows: LabelRow[];
 };
@@ -29,14 +32,36 @@ function Said({ sentence }: { sentence: Sentence }) {
   );
 }
 
+/** An impression: its sentence, its basis, and the source it comes from, as a link. */
+function Felt({ impression }: { impression: Impression }) {
+  const basis = wordFor(TERMS.basis, impression.basis) ?? impression.basis;
+  return (
+    <li>
+      {impression.text}
+      <span className="sk-basis" title={basisTitle(impression.basis)}>
+        {basis}
+      </span>
+      <small className="sk-source">
+        出どころ{' '}
+        <a href={impression.source.url} target="_blank" rel="noopener noreferrer">
+          {impression.source.title}
+          <span className="sk-sr">（新しいタブで開く）</span>
+        </a>
+      </small>
+    </li>
+  );
+}
+
 /**
  * The panel beside the palette: how the chord works where it is. The
  * sentences are the engine's (docs/architecture/explanations.md); the screen
  * writes none. Those about the chord's work show first; the other facts (the
  * root motion, the common tones, how common it is, the notes outside the key)
- * open below.
+ * open below. The expected impressions, when the chord has one, show apart
+ * under 響きの印象, each with its source.
  */
 export function ChordDetail({ subject }: { subject: DetailSubject | null }) {
+  const feltId = useId();
   if (subject === null) {
     return (
       <section className="sk-detail" aria-label="解説">
@@ -45,7 +70,7 @@ export function ChordDetail({ subject }: { subject: DetailSubject | null }) {
       </section>
     );
   }
-  const { title, members, held, sentences, rows } = subject;
+  const { title, members, held, sentences, impressions, rows } = subject;
   const first = sentences?.filter((s) => s.basis === 'school' || s.basis === 'definition') ?? [];
   const rest = sentences?.filter((s) => !first.includes(s)) ?? [];
   return (
@@ -107,6 +132,16 @@ export function ChordDetail({ subject }: { subject: DetailSubject | null }) {
                 ))}
               </ul>
             </details>
+          )}
+          {impressions.length > 0 && (
+            <>
+              <h3 id={feltId}>響きの印象</h3>
+              <ul className="sk-sentences" aria-labelledby={feltId}>
+                {impressions.map((i) => (
+                  <Felt key={`${i.text} ${i.source.url}`} impression={i} />
+                ))}
+              </ul>
+            </>
           )}
         </>
       )}
