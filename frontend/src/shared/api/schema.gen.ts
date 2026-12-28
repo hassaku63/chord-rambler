@@ -357,7 +357,7 @@ export interface components {
       /** @description The expected impression, apart from the mechanism: one sentence for each entry of the catalogue of associations for the cadence of the slot, in the order of the catalogue. Empty when the slot makes no cadence or the cadence has no entry. Always empty for a variation, which has no cadence. */
       impression: components['schemas']['Impression'][];
     };
-    /** @description A sentence of an explanation and the basis of the label it is made from. It ends in the way docs/architecture/explanations.md (根拠の種類ごとの言い方) allows for its basis. */
+    /** @description A sentence of an explanation and the basis of the label it is made from. It ends in the way docs/architecture/explanations.md (`Basis` ごとの言い方) allows for its basis. */
     Sentence: {
       basis: components['schemas']['Basis'];
       text: string;

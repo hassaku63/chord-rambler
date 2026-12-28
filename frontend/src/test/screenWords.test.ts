@@ -100,7 +100,7 @@ describe('the words of the screen', () => {
 
   it('has a section of screen words, each of a known kind', () => {
     expect(screenRows.length).toBeGreaterThan(0);
-    const kinds = ['定義の行', 'UI の語', '平易な語'];
+    const kinds = ['定義の行', 'UI の語', '旧画面の語', '平易な語'];
     expect(screenRows.filter((r) => !kinds.includes(r.cells[1] ?? '')).map((r) => r.line)).toEqual(
       [],
     );

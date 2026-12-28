@@ -12,7 +12,7 @@ import (
 
 // Sentence is one sentence of an explanation, the basis of the label it is
 // made from and which label that is. It ends in the way
-// docs/architecture/explanations.md ("根拠の種類ごとの言い方") allows for the
+// docs/architecture/explanations.md ("`Basis` ごとの言い方") allows for the
 // basis.
 type Sentence struct {
 	Text  string

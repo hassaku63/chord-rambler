@@ -5,7 +5,7 @@
 ## 札の語
 
 - 語は `docs/glossary.md` の語だけを使う。新しい語が要るときは、先に用語集に足す。
-- 詳しい札は、語と根拠の種類の印で出し、文にしない（#110 の B1）。説明の文を足すときは `docs/architecture/explanations.md` に従う。
+- 詳しい札は、語と根拠の印で出し、文にしない（#110 の B1）。説明の文を足すときは `docs/architecture/explanations.md` に従う。
 
 ## スケッチ帳（#291）
 

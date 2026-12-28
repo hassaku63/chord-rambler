@@ -15,7 +15,7 @@ import (
 var ErrInvalid = errors.New("invalid catalogue")
 
 // Grounds is the kind of knowledge an entry of a catalogue rests on
-// (docs/architecture/explanations.md, "根拠の種類ごとの言い方"). The zero value
+// (docs/architecture/explanations.md, "`Basis` ごとの言い方"). The zero value
 // is never returned by a loader.
 type Grounds int
 
