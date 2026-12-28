@@ -77,7 +77,7 @@
 | 属七の和音（属七） | dominant seventh chord | 長三和音に短 7 度を重ねた和音（C で G7）。エンジンは度数によらず形で決める（`docs/architecture/domain-model.md` の「テンションの扱い」） |
 | 和音の種類（コードタイプ） | chord quality、chord type | 和音名で根音のあとに書く部分が表すもの（m、7、maj7、sus4 など）。語彙と表示の形は `docs/architecture/theory-conventions.md` の 6。読みの種別とは別のもの |
 | 和音名 | chord symbol | 根音と種類で書いた和音の名前（Dm7）。調によらない |
-| ローマ数字 | Roman numeral | 和音を、主音から見た度数と種類で書いたもの（ii7、V7/V）。書き方は `docs/architecture/theory-conventions.md` の 6 |
+| ローマ数字 | Roman numeral | 和音を、主音から見た度数と種類で書いたもの（ii7、V7/V）。転回形は書かない。書き方は `docs/architecture/theory-conventions.md` の 6。タイルでは、マウスを載せるとこのことを言う（#394） |
 | 度数 | scale degree | 主音から数えた音階上の位置。ローマ数字で書く（ii7）。音程の大きさには使わない |
 | 度 | interval number | 音程の大きさを数える語（3 度、長 3 度）。文書でまとめて指すときは「音程の数」 |
 | ダイアトニック | diatonic | 和音を作る音（根音と 2〜7 度の構成音）と 7 度のバスが、綴りで調の音階の音だけでできていること。テンションとほかのバスは見ない |
