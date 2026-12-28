@@ -20,7 +20,7 @@ function readingOf(name: string): ReadingAnswer {
     tensionCautions: { basis: 'school', cautions: [] },
     explanation: { mechanism: [], impression: [] },
   };
-  return { ok: true, reading: { slots: [slot] } };
+  return { ok: true, reading: { slots: [slot], stocks: [] } };
 }
 
 const refused: ReadingAnswer = {

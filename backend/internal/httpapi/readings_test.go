@@ -75,7 +75,7 @@ func TestReadingsOfFourBarsInC(t *testing.T) {
 				{"content": "chord", "chord": {"basis": "definition", "name": "C"}, "roman": {"basis": "computation", "numeral": "I"}, "members": {"basis": "definition", "notes": ["C", "E", "G"]},
 				 "reading": {"basis": "school", "kind": "diatonic", "function": "tonic", "modes": [], "fromParallelMinor": false},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []}, "roleFit": {"basis": "school", "fit": "misfits"},
-				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、トニックとして働き、落ち着く。"}], "impression": []}}]}`,
+				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、トニックとして働き、落ち着く。"}], "impression": []}}], "stocks": []}`,
 		},
 		{
 			// A secondary dominant (D7, written V7/V on the school), a borrowed
@@ -108,7 +108,7 @@ func TestReadingsOfFourBarsInC(t *testing.T) {
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "half"}, "tensionCautions": {"basis": "school", "cautions": []},
 				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、ドミナントとして働き、トニックへ向かう緊張を作る。"}, {"basis": "school", "text": "フレーズの終わりのこの動きを、半終止と呼ぶ。"}], "impression": [
 				   {"basis": "association", "text": "クラシックでは、半終止は、まだ終わっていないと感じられやすい。", "style": "classical",
-				    "source": {"url": "https://viva.pressbooks.pub/openmusictheory/chapter/intro-to-harmony/", "title": "Open Music Theory v2, Introduction to Harmony, Cadences, and Phrase Endings"}}]}}]}`,
+				    "source": {"url": "https://viva.pressbooks.pub/openmusictheory/chapter/intro-to-harmony/", "title": "Open Music Theory v2, Introduction to Harmony, Cadences, and Phrase Endings"}}]}}], "stocks": []}`,
 		},
 		{
 			// Slots with no chord: one that sounds nothing, and one not chosen
@@ -132,9 +132,9 @@ func TestReadingsOfFourBarsInC(t *testing.T) {
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "half"}, "tensionCautions": {"basis": "school", "cautions": [{"tension": "P11", "chordTone": "M3"}]},
 				 "explanation": {"mechanism": [{"basis": "school", "text": "ダイアトニックの和音で、ドミナントとして働き、トニックへ向かう緊張を作る。"}, {"basis": "school", "text": "フレーズの終わりのこの動きを、半終止と呼ぶ。"}, {"basis": "school", "text": "C は B の半音上にあり、重ねると濁りやすい。"}], "impression": [
 				   {"basis": "association", "text": "クラシックでは、半終止は、まだ終わっていないと感じられやすい。", "style": "classical",
-				    "source": {"url": "https://viva.pressbooks.pub/openmusictheory/chapter/intro-to-harmony/", "title": "Open Music Theory v2, Introduction to Harmony, Cadences, and Phrase Endings"}}]}}]}`,
+				    "source": {"url": "https://viva.pressbooks.pub/openmusictheory/chapter/intro-to-harmony/", "title": "Open Music Theory v2, Introduction to Harmony, Cadences, and Phrase Endings"}}]}}], "stocks": []}`,
 		},
-		{name: "no slots", body: `{"key": "F♯", "slots": []}`, want: `{"slots": []}`},
+		{name: "no slots", body: `{"key": "F♯", "slots": []}`, want: `{"slots": [], "stocks": []}`},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -485,5 +485,41 @@ func TestReadingsOfTheLeadingToneSeventh(t *testing.T) {
 		if got := mechanism(chord); !slices.Equal(got, want) {
 			t.Errorf("%s: %q, want %q", chord, got, want)
 		}
+	}
+}
+
+// The readings name the stock progressions found in the progression, by the
+// indexes of their slots, with the source of the entry (#404).
+func TestReadingsNameTheStockProgressions(t *testing.T) {
+	slots := func(chords ...string) string {
+		var out []string
+		for _, c := range chords {
+			out = append(out, `{"chord": "`+c+`", "beats": 4}`)
+		}
+		return `{"key": "C", "slots": [` + strings.Join(out, ", ") + `]}`
+	}
+	const pachelbel = `{"basis": "convention", "first": 0, "last": 7, "name": "Pachelbel", "variant": false,
+		"source": {"url": "https://openmusictheory.github.io/popRockHarmony-pachelbel.html", "title": "Open Music Theory, The Pachelbel progression"}}`
+	const dooWop = `{"basis": "convention", "first": 8, "last": 11, "name": "50s doo-wop", "variant": true,
+		"source": {"url": "https://openmusictheory.github.io/popRockHarmony-dooWop.html", "title": "Open Music Theory, The \"50s doo-wop\" progression"}}`
+	tests := []struct {
+		name, body, want string
+	}{
+		{"two", slots("C", "G", "Am", "Em", "F", "C", "F", "G", "C", "Am", "Dm", "G7"), `[` + pachelbel + `, ` + dooWop + `]`},
+		{"none", slots("C", "F", "G", "C"), `[]`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rec := postReadings(t, tt.body)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("status = %d\n%s", rec.Code, rec.Body)
+			}
+			body := decode[struct {
+				Stocks json.RawMessage `json:"stocks"`
+			}](t, rec)
+			if !sameJSON(t, string(body.Stocks), tt.want) {
+				t.Errorf("stocks = %s\nwant %s", body.Stocks, tt.want)
+			}
+		})
 	}
 }

@@ -40,7 +40,7 @@ function readingsOf(progression: Schemas['Progression']): Schemas['ProgressionRe
     const fit = slot.chord === undefined ? 'undecided' : 'misfits';
     return { ...reading, roleFit: { basis: 'school', fit } };
   });
-  return { slots };
+  return { slots, stocks: [] };
 }
 
 function cards() {

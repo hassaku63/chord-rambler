@@ -30,6 +30,7 @@ function readingsOf({ slots }: Schemas['Progression']): Schemas['ProgressionRead
     slots: slots.map((slot) =>
       slot.chord === undefined ? { content: slot.content ?? 'unchosen' } : readingOf(slot.chord),
     ),
+    stocks: [],
   };
 }
 

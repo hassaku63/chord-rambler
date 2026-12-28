@@ -28,6 +28,7 @@ function readingOf(name: string): ProgressionReading {
         explanation: { mechanism: [], impression: [] },
       },
     ],
+    stocks: [],
   };
 }
 

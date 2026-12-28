@@ -373,7 +373,7 @@ function readingsOf(progression: Schemas['Progression']): Schemas['ProgressionRe
     }
     slots.push(reading);
   }
-  return { slots };
+  return { slots, stocks: [] };
 }
 
 /** How the stand-in server answers each route unless a test says otherwise. */

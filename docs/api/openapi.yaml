@@ -264,13 +264,41 @@ components:
       enum: [definition, computation, school, convention, association]
     ProgressionReading:
       type: object
-      required: [slots]
+      required: [slots, stocks]
       properties:
         slots:
           type: array
           description: One reading per slot, in the order of the slots.
           items:
             $ref: "#/components/schemas/SlotReading"
+        stocks:
+          type: array
+          description: "The stock progressions found in the progression (docs/architecture/theory-conventions.md, 9), from the left, without overlaps. Empty when there is none."
+          items:
+            $ref: "#/components/schemas/StockLabel"
+    StockLabel:
+      type: object
+      description: "A run of slots whose chords match a stock progression of the catalogue: by degree and triad, sevenths and tensions not looked at. The name is said without a style (docs/architecture/explanations.md). Its basis is convention."
+      required: [basis, first, last, name, variant, source]
+      properties:
+        basis:
+          $ref: "#/components/schemas/Basis"
+        first:
+          type: integer
+          minimum: 0
+          description: The index of the first slot of the run, in the order of the slots.
+        last:
+          type: integer
+          minimum: 0
+          description: The index of the last slot of the run; never less than first.
+        name:
+          type: string
+          description: The name of the stock progression, as the source writes it.
+        variant:
+          type: boolean
+          description: Whether the run matches a variant the source writes out, not the progression itself.
+        source:
+          $ref: "#/components/schemas/ImpressionSource"
     SlotReading:
       description: "The labels of one slot, in one of two shapes told apart by content: a slot with a chord, or a slot with no chord (none sounds nothing, unchosen has no chord chosen yet)."
       oneOf:
@@ -604,7 +632,7 @@ components:
           $ref: "#/components/schemas/ImpressionSource"
     ImpressionSource:
       type: object
-      description: The document the entry comes from. The sentence is in words of its own, not copied from it.
+      description: The document the entry of a catalogue comes from, for an impression or a stock progression. The sentence is in words of its own, not copied from it.
       required: [url, title]
       properties:
         url:
