@@ -7,7 +7,7 @@
 - **採る立場**: トニック（T）、サブドミナント（S）、ドミナント（D）の 3 つに分ける。長調では I・iii・vi が T、ii・IV が S、V・vii° が D。iii と vi は「トニックの仲間」と呼ぶ。IV → I は S から T への動きとして述べる。
 - ドミナントの強さは、導音を含むか（属七では三全音を含むか）で述べる。導音のない和音を、V と同じ強さのドミナントとは言わない。
 - 機能を付けるのは、ダイアトニックの和音だけ。ダイアトニックの和音は、和音を作る音（根音と、2〜7 度の構成音。sus2・sus4 の 2 度・4 度と 6 の和音の 6 度を含む）と 7 度のバス（根音の短 7 度上の音のバス。構成音でなくてもよい）の音名が、綴り（幹音と変化）で調の音階の音名に含まれる和音。テンション（9・11・13 度）と、それ以外のバスは見ない（C で `G7(♭9)` は V、`C(♯11)` と `C/F♯` は I、`Fsus4` は B♭ を持つのでダイアトニックでない）。異名同音の綴りの和音（C で B♯ の長三和音は ♯VII、A♯ の長三和音は ♯VI）は、どの同主旋法の音階にも綴りで含まれないので、ダイアトニックとも借用和音とも呼ばず、事実（位置と構成音）だけを述べる（#101 の所有者の判断 D1、#102 の所有者の判断）。
-- 例外を 1 つ置く。長調の導音の上の減七（`vii°7`。C で Bdim7）は、7 度を下げた導音の和音として、ダイアトニックのドミナントと読む。下げた 7 度は、調の外の音として事実で述べる。ほかの構成音（2〜6 度）は、ダイアトニックと同じく調の音階で見る。根音が導音でない減七（C で C♯dim7、Edim7）には広げない（#397 と #399 の所有者の判断）。
+- 例外を 1 つ置く。長調の導音の上の減七（`vii°7`。C で Bdim7）は、7 度を下げた導音の和音として、ダイアトニックのドミナントと読む。下げた 7 度は、調の外の音として事実で述べる。ほかの構成音（2〜6 度）と 7 度のバスは、ダイアトニックと同じく調の音階で見る。根音が導音でない減七（C で C♯dim7、Edim7）には広げない（#397 と #399 の所有者の判断）。
 - 借用和音には機能を付けない。種別と借り先だけを述べる。セカンダリー・ドミナントは「向かう先のドミナント」とだけ述べ、T・S・D を付けない（#101 の所有者の判断 A1、#102 の受け入れ条件）。
 - **別の立場**: 4 つに分け、vi・iii と IV → I の IV を「トニックの延長」とする（Hutchinson）。iii を前後関係で D と読む（世界大百科事典、SoundQuest）。S を、ドミナントの前に置く和音として「プレドミナント」と呼ぶ（英語圏の教科書）。
 - **出どころ**:
@@ -16,7 +16,7 @@
   - 世界大百科事典「和声」: https://kotobank.jp/word/%E5%92%8C%E5%A3%B0-154108
   - Open Music Theory 第 1 版: https://openmusictheory.github.io/harmonicFunctions.html
   - Hutchinson: https://musictheory.pugetsound.edu/mt21c/HarmonicFunction.html
-  - Open Music Theory v2「Prolongation at Phrase Beginnings using the Leading-Tone Chord」（長調では導音の七の和音の 7 度をほとんどいつも下げる、vii°7 は V7 の代わりになる。2026-12-28 に読んだ。逐語の引用は #398）: https://viva.pressbooks.pub/openmusictheory/chapter/leading-tone-chord/
+  - Open Music Theory v2「Prolongation at Phrase Beginnings using the Leading-Tone Chord」（長調では導音の七の和音の 7 度をほとんどいつも下げる、vii°7 は V7 の転回形の代わりになる。2026-12-28 に Pressbooks の REST API で本文を読んだ。逐語の引用は #398）: https://viva.pressbooks.pub/openmusictheory/chapter/leading-tone-chord/
   - SoundQuest: https://soundquest.jp/quest/chord/chord-mv1/chord-functions/2/
 
 ## 2. セカンダリー・ドミナント
@@ -171,7 +171,7 @@
 ## 確かめていないこと
 
 - ローマ数字の減の `°` と半減 7 の `ø7` の出どころ（開いた RomanText の論文は `o` と `/o`）。
-- Open Music Theory 第 2 版の記述（サイトが取得を拒む）。
+- Open Music Theory 第 2 版の、導音の和音の章（1 の出どころ）を除く記述（頁の取得を拒む。その章は Pressbooks の REST API で本文を読んだ）。
 - Levine、Nettles & Graf、Berklee Book of Jazz Harmony の原文（書評と教材サイトの引用で読んだ）。
 - 構造の役割（7）の、ほかの教材での立場。Open Music Theory 第 1 版の「Harmonic syntax – prolongation」（機能の引き延ばしの詳細）は開いていない。
 - 枝の席と代表（8）の、ほかの教材での立場。

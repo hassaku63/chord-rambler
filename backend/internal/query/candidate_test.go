@@ -118,6 +118,7 @@ func TestNextCandidatesOrder(t *testing.T) {
 		{"C6", after("C6"), inDegreeOrder},
 		{"C/E", after("C/E"), afterTonic},
 		{"G7(♭9)", after("G7(♭9)"), afterDominant},
+		{"Bdim7, vii°7 (#399)", after("Bdim7"), afterDominant},
 		{"no chord", prog(major(note("C")), slot(progression.ChordOf(parse("G7")), 4), slot(progression.NoChord(), 4)), inDegreeOrder},
 		{"none chosen yet", prog(major(note("C")), slot(progression.ChordOf(parse("G7")), 4), slot(progression.Unchosen(), 4)), inDegreeOrder},
 		{"empty", after(), inDegreeOrder},

@@ -304,11 +304,10 @@ func TestDominantSeventhInMajorKeys(t *testing.T) {
 
 // The fully diminished seventh on the leading tone (vii°7) is diatonic and
 // dominant in each of the twelve major keys: composers in major lower the
-// seventh of the leading-tone chord, which substitutes for V7 (Open Music
-// Theory v2, "Prolongation at Phrase Beginnings using the Leading-Tone
-// Chord"; #397, #399). The same chord on another degree, a leading-tone
-// chord with another quality, or one with a note judged outside the scale
-// is not.
+// seventh of the leading-tone chord, which substitutes for an inversion of V7
+// (Open Music Theory v2, "Prolongation at Phrase Beginnings using the
+// Leading-Tone Chord"; #397, #399). The same chord on another degree, or one
+// with another member outside the scale, is not.
 func TestLeadingToneSeventhInMajorKeys(t *testing.T) {
 	dim7 := "m3 d5 d7"
 	dominant := want{kind: reading.Diatonic, function: reading.Dominant}

@@ -70,6 +70,7 @@ var (
 	a7      = chord(aNat, dom7, "")
 	b7      = chord(bNat, dom7, "")
 	bdim    = chord(bNat, dim, "")
+	bdim7   = chord(bNat, "m3 d5 d7", "") // vii°7 is dominant (#399)
 	d6      = chord(dNat, "M3 P5 M6", "")
 	c6      = chord(cNat, "M3 P5 M6", "")
 	asus4   = chord(aNat, "P4 P5", "")
@@ -147,6 +148,7 @@ func TestResolution(t *testing.T) {
 		// dominant that is not followed by a chord with a third says nothing.
 		{"D6 → G: not a secondary dominant", bars(d6, g), []reading.Resolution{none, none}},
 		{"G7 → Bdim", bars(g7, bdim), []reading.Resolution{irregular, none}},
+		{"Bdim7 → C: not V", bars(bdim7, c), []reading.Resolution{none, none}},
 		{"G7 → Asus4: a sus chord", bars(g7, asus4), []reading.Resolution{none, none}},
 		{"D7 → C6: a sixth chord", bars(d7, c6), []reading.Resolution{none, none}},
 		{"D7 → G6: a sixth chord", bars(d7, g6), []reading.Resolution{none, none}},
