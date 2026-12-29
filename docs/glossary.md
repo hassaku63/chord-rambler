@@ -38,6 +38,13 @@
   - 三和音 triad、転回形 inversion、属七の和音 dominant seventh chord、和声的短音階 harmonic minor scale、教会旋法 church mode: 音楽用語ダス。https://kotobank.jp/word/三和音 、https://kotobank.jp/word/転回形 、https://kotobank.jp/word/属七の和音 、https://kotobank.jp/word/和声的短音階 、https://kotobank.jp/word/教会旋法 。三和音に長三和音・短三和音・増三和音・減三和音の別があることは、同じ「三和音」の項の精選版 日本国語大辞典
   - 同主調（日本語の意味だけ。「ハ長調とハ短調（同主調）」）: 音楽用語ダス「近親調」。https://kotobank.jp/word/近親調
   - 拍 beat: ブリタニカ国際大百科事典 小項目事典（「音楽の時間的継続を分割する基本的単位」）、音楽用語ダス（「拍子の単位」）。https://kotobank.jp/word/拍 （2026-12-28 に取得）
+- 日本語の語を、辞典が音楽の意味で定義しているもの（コトバンク。2026-12-28 に取得。逐語の引用は #420）。これらの行の出どころは、日本語の語を指す。英語は、項目が挙げているときだけ書く:
+  - 主音 tonic、調 key、長調 major key、音程 interval、半音 semitone: ブリタニカ国際大百科事典 小項目事典と音楽用語ダス
+  - 根音 root: 音楽用語ダス（ブリタニカは fundamental note）
+  - 旋法 mode: デジタル大辞泉と日本大百科全書（ニッポニカ）
+  - 幹音: デジタル大辞泉、ブリタニカ。ブリタニカの英語は natural tone で、表の natural note は確かめていない
+  - 主和音、偽終止: デジタル大辞泉か精選版 日本国語大辞典。英語は挙げていない（deceptive cadence は下の Hutchinson）
+  - 表の英語のうち、half step、Ionian、tonic chord は確かめていない
 - 英語の語を、`docs/architecture/theory-conventions.md` が挙げる出どころで確かめたもの。日本語との対は、定義が一致することによる:
   - authentic cadence、half cadence、plagal cadence、deceptive cadence: Hutchinson（4 の「定義」）
   - mode mixture、parallel minor、borrowed chord: Hutchinson（3）
@@ -53,32 +60,32 @@
 
 | 語 | 英語 | 意味 | 出どころ |
 | --- | --- | --- | --- |
-| 主音 | tonic | 調の中心になる音 | 未確認 |
-| 調 | key | 主音と旋法の組（C major など） | 未確認 |
-| 長調 | major key（旋法は Ionian） | 長音階の調。旋法としてはイオニアン。読みは長調だけを扱う | 未確認 |
+| 主音 | tonic | 調の中心になる音 | 辞典・教材（コトバンク「主音」: ブリタニカ国際大百科事典 小項目事典、音楽用語ダス） |
+| 調 | key | 主音と旋法の組（C major など） | 辞典・教材（コトバンク「調」: ブリタニカ国際大百科事典 小項目事典、音楽用語ダス） |
+| 長調 | major key（旋法は Ionian） | 長音階の調。旋法としてはイオニアン。読みは長調だけを扱う | 辞典・教材（コトバンク「長調」: ブリタニカ国際大百科事典 小項目事典、音楽用語ダス） |
 | 同主調 | parallel key | 主音が同じ長調と短調（C major と C minor） | 辞典・教材（コトバンク。上の「英語との対の出どころ」） |
 | 同主短調 | parallel minor | 同じ主音の短調（C major に対する C minor） | 未確認 |
 | 平行調 | relative key | 調号が同じ長調と短調（C major と A minor）。読みは使わない。英語の parallel key（同主調）と取り違えない | 辞典・教材（コトバンク。上の「英語との対の出どころ」） |
-| 旋法 | mode | 音階の種類（長調、自然短音階、ミクソリディアン、ドリアンなど） | 未確認 |
+| 旋法 | mode | 音階の種類（長調、自然短音階、ミクソリディアン、ドリアンなど） | 辞典・教材（コトバンク「旋法」: デジタル大辞泉、日本大百科全書（ニッポニカ）） |
 | 教会旋法 | church modes（Ionian、Dorian、Phrygian、Lydian、Mixolydian、Aeolian、Locrian） | 7 つの旋法。イオニアン（長調）、ドリアン、フリジアン、リディアン、ミクソリディアン、エオリアン（自然短音階）、ロクリアン。借用和音の借り先を言うときに使う | 辞典・教材（コトバンク。上の「英語との対の出どころ」） |
 | 自然短音階 | natural minor scale（旋法は Aeolian） | 旋法としてはエオリアン。借用和音の借り先がこれを含むとき、「同主短調から」と言う | 未確認 |
 | 和声的短音階 | harmonic minor scale | 自然短音階の 7 度を半音上げた音階。エンジンは持たないので、借り先にならない。長調の vii°7（C で Bdim7）は借用和音でなく、7 度を下げた導音の和音として読む（`docs/architecture/theory-conventions.md` の 1） | 辞典・教材（コトバンク。上の「英語との対の出どころ」） |
 | 同主旋法 | parallel modes | 主音が同じ旋法。借り先は、和音を綴りで含む同主旋法の集合 | 未確認 |
 | 調の外の音 | notes outside the key（契約は outOfKey） | 構成音のうち、綴りが調の音階にない音。テンションを含み、バスは見ない。根拠は計算 | 未確認 |
-| 幹音 | natural note（letter） | 変化記号の付かない音名（C D E F G A B） | 未確認 |
+| 幹音 | natural note（letter） | 変化記号の付かない音名（C D E F G A B） | 辞典・教材（コトバンク「幹音」: デジタル大辞泉、ブリタニカ国際大百科事典 小項目事典） |
 | 綴り | spelling | 音名を幹音と変化（♯・♭・𝄪・𝄫）で書いたもの。高さが同じでも、綴りの違う音（C♯ と D♭）は別の音名。調や旋法に含まれるかは綴りで比べる | 未確認 |
 | 異名同音 | enharmonic | 綴りが違い、高さが同じ音（C♯ と D♭）。音高クラスに移すと同じになる | 未確認 |
 | 音高クラス | pitch class | 綴りとオクターブを持たない音の高さ（0〜11。C = 0） | 未確認 |
-| 音程 | interval | 2 つの音の隔たり。度と種類の組で書く（長 3 度） | 未確認 |
+| 音程 | interval | 2 つの音の隔たり。度と種類の組で書く（長 3 度） | 辞典・教材（コトバンク「音程」: ブリタニカ国際大百科事典 小項目事典、音楽用語ダス） |
 | 音程の種類 | interval quality | 完全（perfect）・長（major）・短（minor）・増（augmented）・減（diminished）の 5 つ。契約は P・M・m・A・d と略す | 未確認 |
-| 半音 | semitone、half step | いちばん狭い音程。短 2 度（E と F）か増 1 度（C と C♯） | 未確認 |
-| 根音 | root | 和音の 1 度にあたる構成音。和音は、根音と、根音からの音程で書く | 未確認 |
+| 半音 | semitone、half step | いちばん狭い音程。短 2 度（E と F）か増 1 度（C と C♯） | 辞典・教材（コトバンク「半音」: ブリタニカ国際大百科事典 小項目事典、音楽用語ダス） |
+| 根音 | root | 和音の 1 度にあたる構成音。和音は、根音と、根音からの音程で書く | 辞典・教材（コトバンク「根音」: ブリタニカ国際大百科事典 小項目事典、音楽用語ダス） |
 | 構成音 | members（コードと契約の語） | 和音を作る音。根音と、根音からの音程の音で、テンションを含む。構成音でないバス（C/D の D）は含まない | 未確認 |
 | 和音の音 | chord tones | テンションの注意で見る、根音と 3 度・5 度・7 度の構成音 | 未確認 |
 | 三和音 | triad | 根音に 3 度と 5 度の音を重ねた和音 | 辞典・教材（コトバンク。上の「英語との対の出どころ」） |
 | 三和音の種類 | triad quality | 3 度と 5 度で決まる、長・短・減・増の 4 つ | 未確認 |
 | 七の和音 | seventh chord | 三和音に、根音から 7 度の音を重ねた和音 | 未確認 |
-| 主和音 | tonic chord | 主音を根音とする三和音。ローマ数字の I | 未確認 |
+| 主和音 | tonic chord | 主音を根音とする三和音。ローマ数字の I | 辞典・教材（コトバンク「主和音」: デジタル大辞泉、精選版 日本国語大辞典） |
 | 属七の和音（属七） | dominant seventh chord | 長三和音に短 7 度を重ねた和音（C で G7）。エンジンは度数によらず形で決める（`docs/architecture/domain-model.md` の「テンションの扱い」） | 辞典・教材（コトバンク。上の「英語との対の出どころ」） |
 | 和音の種類（コードタイプ） | chord quality、chord type | 和音名で根音のあとに書く部分が表すもの（m、7、maj7、sus4 など）。語彙と表示の形は `docs/architecture/theory-conventions.md` の 6。読みの種別とは別のもの | 未確認 |
 | 和音名 | chord symbol | 根音と種類で書いた和音の名前（Dm7）。調によらない | 未確認 |
@@ -108,7 +115,7 @@
 | 正格終止 | authentic cadence | V → I で終わる終止 | 未確認 |
 | 半終止 | half cadence | V で終わる終止 | 未確認 |
 | 変格終止 | plagal cadence | IV → I で終わる終止 | 辞典・教材（コトバンク。上の「英語との対の出どころ」） |
-| 偽終止 | deceptive cadence | V から I 以外へ進んで終わる終止 | 未確認 |
+| 偽終止 | deceptive cadence | V から I 以外へ進んで終わる終止 | 辞典・教材（コトバンク「偽終止」: 精選版 日本国語大辞典） |
 | テンション | tension | 七の和音の上に重ねる 9 度・11 度・13 度の音 | 未確認 |
 | 定番の進行 | stock chord progression（Open Music Theory 第 1 版の語。schemata とも呼ぶ） | 名前の付いた、繰り返して使われる和音の並び（50s doo-wop、Pachelbel など）。名前は、並びが一致したときだけ付ける（`docs/architecture/theory-conventions.md` の 9） | 未確認 |
 | テンションの注意 | tension caution（契約は tensionCautions） | 和音の音の半音上にあるテンションは、重ねると濁りやすい、という注意。禁止はしない（`docs/architecture/theory-conventions.md` の 5） | 未確認 |
