@@ -52,7 +52,7 @@ const states: { name: string; reach: (page: Page) => Promise<void> }[] = [
       await expect(choose).toHaveAttribute('aria-pressed', 'true');
       const fill = page.getByRole('region', { name: /^選んだ枠を埋める候補/ });
       await expect(fill).toHaveAttribute('aria-busy', 'false');
-      await expect(page.getByRole('list', { name: /変形/ })).toBeVisible();
+      await expect(page.getByRole('list', { name: /コードタイプを変える/ })).toBeVisible();
     },
   },
   {
@@ -68,7 +68,7 @@ const states: { name: string; reach: (page: Page) => Promise<void> }[] = [
         .getByRole('button', { name: /^4 G7/ });
       await choose.click();
       await expect(choose).toHaveAttribute('aria-pressed', 'true');
-      await expect(page.getByRole('list', { name: /変形/ })).toBeVisible();
+      await expect(page.getByRole('list', { name: /コードタイプを変える/ })).toBeVisible();
     },
   },
   {

@@ -18,8 +18,8 @@ type Props = {
 export function VariationList({ base, current, variations, onChoose }: Props) {
   return (
     <section className="variations" aria-labelledby="variations-heading">
-      <h3 id="variations-heading">{base} の変形</h3>
-      <ul className="variation-list" role="list" aria-label={`${base} の変形`}>
+      <h3 id="variations-heading">{base} のコードタイプを変える</h3>
+      <ul className="variation-list" role="list" aria-label={`${base} のコードタイプを変える`}>
         {variations.map((variation) => {
           const name = variation.chord.name;
           // The list names the base as the server spells it; a chord chosen from it, by its name.

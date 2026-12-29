@@ -4,7 +4,7 @@ import { stubServer, world } from '@/test/standInServer';
 import { ProgressionScreen } from './ProgressionScreen';
 
 function addChord(name: string) {
-  fireEvent.change(screen.getByRole('textbox', { name: '和音名' }), { target: { value: name } });
+  fireEvent.change(screen.getByRole('textbox', { name: 'コード名' }), { target: { value: name } });
   fireEvent.click(screen.getByRole('button', { name: '枠を足す' }));
 }
 
@@ -91,7 +91,7 @@ describe('ProgressionScreen and the phrase', () => {
     fireEvent.click(add);
 
     expect(screen.getByRole('button', { name: 'F を足す' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'F を試聴する' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'F を聴く' })).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: 'F を足す' }));
     expect(
       within(screen.getByRole('list', { name: '進行' })).getAllByRole('listitem'),

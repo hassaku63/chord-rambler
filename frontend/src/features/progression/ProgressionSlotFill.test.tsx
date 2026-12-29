@@ -108,7 +108,9 @@ function card(index: number): HTMLElement {
 function plan() {
   fireEvent.click(screen.getByRole('tab', { name: '計画' }));
   const add = (name: string) => {
-    fireEvent.change(screen.getByRole('textbox', { name: '和音名' }), { target: { value: name } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'コード名' }), {
+      target: { value: name },
+    });
     fireEvent.click(screen.getByRole('button', { name: '枠を足す' }));
   };
   add('C');
@@ -164,7 +166,7 @@ describe('ProgressionScreen slot fill', () => {
         hidden: true,
       }),
     ).getByRole('listitem', { hidden: true });
-    expect(d7).toHaveTextContent('次の枠へ 解決 役割に合うか 合わない');
+    expect(d7).toHaveTextContent('次のコードへ 解決 役割に合うか 合わない');
     expect(fetch).toHaveBeenCalledWith(
       '/api/v1/progressions/slot-candidates',
       expect.objectContaining({
@@ -193,7 +195,7 @@ describe('ProgressionScreen slot fill', () => {
         .map((b) => b.textContent);
 
     expect(nodes()).toEqual(['1 C', '2 まだ選んでいない 準備', '3 G7 高まり', '4 C']);
-    expect(screen.getByRole('button', { name: '和音なしの枠を足す' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'N.C. の枠を足す' })).toBeEnabled();
 
     fireEvent.click(screen.getByRole('tab', { name: '探索' }));
 
@@ -208,7 +210,7 @@ describe('ProgressionScreen slot fill', () => {
 
     const list = await screen.findByRole('list', { name: 'この枠のダイアトニックの候補' });
     expect(within(list).getByRole('listitem')).toHaveTextContent(
-      'D 次の枠へ 解決 次の枠 正格終止 役割に合うか 合う',
+      'D 次のコードへ 解決 次の枠 正格終止 役割に合うか 合う',
     );
   });
 
@@ -216,7 +218,7 @@ describe('ProgressionScreen slot fill', () => {
     render(<ProgressionScreen />);
     plan();
     // F, the chord the stand-in server has variations for, as a fifth slot of 解決.
-    fireEvent.change(screen.getByRole('textbox', { name: '和音名' }), { target: { value: 'F' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'コード名' }), { target: { value: 'F' } });
     fireEvent.click(screen.getByRole('button', { name: '枠を足す' }));
     fireEvent.change(within(card(4)).getByRole('combobox', { name: '役割' }), {
       target: { value: 'resolve' },
@@ -231,7 +233,7 @@ describe('ProgressionScreen slot fill', () => {
     );
     // Filling is the work of the plan tab, so its candidates come before the variations (D1).
     const fill = await within(panel).findByRole('region', { name: /^選んだ枠を埋める候補/ });
-    const variations = await within(panel).findByRole('list', { name: /変形/ });
+    const variations = await within(panel).findByRole('list', { name: /コードタイプを変える/ });
     expect(
       fill.compareDocumentPosition(variations) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
@@ -244,11 +246,11 @@ describe('ProgressionScreen slot fill', () => {
   it('shows no candidates for a slot with no chord', async () => {
     render(<ProgressionScreen />);
     fireEvent.click(screen.getByRole('tab', { name: '計画' }));
-    fireEvent.click(screen.getByRole('button', { name: '和音なしの枠を足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'N.C. の枠を足す' }));
 
-    fireEvent.click(within(card(0)).getByRole('button', { name: '和音なし' }));
+    fireEvent.click(within(card(0)).getByRole('button', { name: 'N.C.' }));
 
-    await screen.findByRole('region', { name: '和音なし の札' });
+    await screen.findByRole('region', { name: 'N.C. の札' });
     expect(screen.queryByRole('region', { name: /埋める候補/ })).not.toBeInTheDocument();
     expect(fetch).not.toHaveBeenCalledWith(
       '/api/v1/progressions/slot-candidates',
@@ -310,7 +312,7 @@ describe('ProgressionScreen slot fill', () => {
     render(<ProgressionScreen createAudioContext={audio.create} />);
     plan();
     fireEvent.click(within(card(1)).getByRole('button', { name: 'まだ選んでいない' }));
-    const trial = await screen.findByRole('button', { name: 'F をこの枠で試聴する' });
+    const trial = await screen.findByRole('button', { name: 'F をこの枠で聴く' });
 
     fireEvent.click(trial);
 
@@ -324,7 +326,7 @@ describe('ProgressionScreen slot fill', () => {
     const f = within(screen.getByRole('list', { name: 'この枠のダイアトニックの候補' }))
       .getAllByRole('listitem')
       .at(1);
-    expect(within(f ?? document.body).getByText('試聴中')).toBeInTheDocument();
+    expect(within(f ?? document.body).getByText('聴いている')).toBeInTheDocument();
 
     fireEvent.click(trial);
 

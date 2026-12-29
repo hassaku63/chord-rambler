@@ -65,7 +65,7 @@ test('a progression built from branches plays slot by slot', async ({ page }) =>
   await node.press('Tab');
   await expect(footprint.getByRole('button').first()).toBeFocused();
   await expect(node).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText('試聴中')).toHaveCount(0);
+  await expect(page.getByText('聴いている')).toHaveCount(0);
 
   await page.getByRole('button', { name: '進行を鳴らす', exact: true }).click();
   await expect(slots.nth(0)).toHaveAttribute('aria-current', 'true');

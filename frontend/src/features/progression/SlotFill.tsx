@@ -42,7 +42,7 @@ export function SlotFill({ progression, selected, playback, onFill }: Props) {
         list: (kind) => `この枠の${kind}の候補`,
         add: 'この枠に入れる',
         addIsPrimary: true,
-        trial: (chord) => `${chord} をこの枠で試聴する`,
+        trial: (chord) => `${chord} をこの枠で聴く`,
       }}
       groups={candidates.groups}
       marksOf={slotCandidateMarks}

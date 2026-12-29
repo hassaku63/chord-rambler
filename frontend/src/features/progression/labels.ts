@@ -50,7 +50,7 @@ function chordRows(reading: ChordReading): LabelRow[] {
   return [
     ...row('種別', wordFor(TERMS.kind, reading.kind), reading.basis),
     ...row('機能', wordFor(TERMS.function, reading.function), reading.basis),
-    ...row('借り先', borrowedFrom(reading), reading.basis),
+    ...row('借用元', borrowedFrom(reading), reading.basis),
     ...row('向かう先', target, reading.basis),
   ];
 }
@@ -61,7 +61,7 @@ function membersRows(members: Candidate['members']): LabelRow[] {
 }
 
 /** What the notes outside the key are called, in the detailed view and in the variations' marks. */
-const OUT_OF_KEY = '調の外の音';
+const OUT_OF_KEY = 'ダイアトニックでない音';
 
 /** The notes outside the key, joined in the order the server gives them; null when there are none. */
 function outOfKeyWord(label: { notes: string[] } | undefined): string | null {
@@ -83,7 +83,7 @@ export function labelRows(slot: SlotReading): LabelRow[] {
     ...membersRows(members),
     ...chordRows(reading),
     // Named by where it goes, so that the term is not the word again (解決 解決).
-    ...row('次の枠へ', wordFor(TERMS.resolution, resolution.resolution), resolution.basis),
+    ...row('次のコードへ', wordFor(TERMS.resolution, resolution.resolution), resolution.basis),
     ...row('終止', wordFor(TERMS.cadence, cadence.cadence), cadence.basis),
     ...(cautions ? row('テンションの注意', cautions, tensionCautions.basis) : []),
     ...(outOfKey ? row(OUT_OF_KEY, outOfKeyWord(outOfKey), outOfKey.basis) : []),
@@ -217,7 +217,7 @@ export function footprintRows(candidate: Candidate): LabelRow[] {
   return rowsOf(candidate, '前の枠から');
 }
 
-/** A word with what it is about (次の枠へ 解決), or null when there is no word. */
+/** A word with what it is about (次のコードへ 解決), or null when there is no word. */
 function about(what: string, word: string | null): string | null {
   return word === null ? null : `${what} ${word}`;
 }
@@ -231,7 +231,7 @@ export function slotCandidateMarks(candidate: SlotCandidate): string[] {
   const { nextResolution, nextCadence, roleFit } = candidate;
   const marks = [
     ...candidateMarks(candidate),
-    nextResolution && about('次の枠へ', wordFor(TERMS.resolution, nextResolution.resolution)),
+    nextResolution && about('次のコードへ', wordFor(TERMS.resolution, nextResolution.resolution)),
     nextCadence && about('次の枠', wordFor(TERMS.cadence, nextCadence.cadence)),
     fitMark(roleFit),
   ];
@@ -245,7 +245,11 @@ export function slotCandidateRows(candidate: SlotCandidate): LabelRow[] {
   return [
     ...rowsOf(candidate, '前の枠から'),
     ...(nextResolution
-      ? row('次の枠へ', wordFor(TERMS.resolution, nextResolution.resolution), nextResolution.basis)
+      ? row(
+          '次のコードへ',
+          wordFor(TERMS.resolution, nextResolution.resolution),
+          nextResolution.basis,
+        )
       : []),
     ...(nextCadence
       ? row('次の枠の終止', wordFor(TERMS.cadence, nextCadence.cadence), nextCadence.basis)

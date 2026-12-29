@@ -6,7 +6,7 @@ import { stubServer, world } from '@/test/standInServer';
 import { ProgressionScreen } from './ProgressionScreen';
 
 function addChord(name: string) {
-  fireEvent.change(screen.getByRole('textbox', { name: '和音名' }), { target: { value: name } });
+  fireEvent.change(screen.getByRole('textbox', { name: 'コード名' }), { target: { value: name } });
   fireEvent.click(screen.getByRole('button', { name: '枠を足す' }));
 }
 
@@ -101,7 +101,7 @@ describe('ProgressionScreen with branches in the explore tab', () => {
       1.05,
       expect.closeTo(3.717),
     ]);
-    expect(within(branches()).getByText('試聴中')).toBeInTheDocument();
+    expect(within(branches()).getByText('聴いている')).toBeInTheDocument();
     expect(within(panel()).getByRole('heading', { level: 2 })).toHaveTextContent(
       'F（2 番目の枠の枝）',
     );
@@ -348,7 +348,7 @@ describe('ProgressionScreen with the other chords of a branch seat', () => {
 
     await waitFor(() => expect(f).toHaveAttribute('aria-current', 'true'));
     expect(f).toHaveAttribute('aria-pressed', 'true');
-    expect(within(mates).getByText('試聴中')).toBeInTheDocument();
+    expect(within(mates).getByText('聴いている')).toBeInTheDocument();
     // C from the start, F 4 beats later at 90 BPM, as for a branch.
     expect(audio.context.oscillators.map((o) => o.startedAt)).toEqual([
       1.05,

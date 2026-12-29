@@ -2,7 +2,6 @@ import type { KeyboardEvent } from 'react';
 import { useState } from 'react';
 import type { Progression } from '@/shared/api/client';
 import type { DetailSubject } from './ChordDetail';
-import type { LabelRow } from './labels';
 import { spokenBarName } from './progressionText';
 import { labelRows } from './labels';
 import type { PadChord, PaletteGroups, PaletteMode } from './Palette';
@@ -122,22 +121,6 @@ export function heldFrom(members: string[], before: string[] | null): string[] {
   });
 }
 
-/**
- * The rows' names as the sketch screen says them (#375): the rows are shared
- * with the earlier screen, which is frozen and keeps its words.
- */
-const SCREEN_TERMS: Readonly<Record<string, string>> = {
-  次の枠へ: '次のコードへ',
-  調の外の音: 'ダイアトニックでない音',
-  借り先: '借用元',
-};
-
-/** A row with its name as the sketch screen says it. */
-export function onScreen(row: LabelRow): LabelRow {
-  const term = Object.hasOwn(SCREEN_TERMS, row.term) ? SCREEN_TERMS[row.term] : undefined;
-  return { ...row, term: term ?? row.term };
-}
-
 /** A chord heard to try it: a pad of the palette, or a variation of the chord chosen. */
 export type HeardChord = Pick<PadChord, 'chord' | 'members'> & {
   explanation: Pick<PadChord['explanation'], 'mechanism' | 'impression'>;
@@ -210,12 +193,7 @@ function chosenOf(
     held: heldFrom(members, soundingAt(index - 1, progression, reading)),
     sentences: explanation?.mechanism ?? null,
     impressions: explanation?.impression ?? [],
-    rows:
-      slot === undefined
-        ? []
-        : labelRows(slot)
-            .filter((r) => r.term !== '構成音')
-            .map(onScreen),
+    rows: slot === undefined ? [] : labelRows(slot).filter((r) => r.term !== '構成音'),
   };
 }
 
