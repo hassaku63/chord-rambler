@@ -196,7 +196,7 @@ describe('basisTitle', () => {
     ['school', '根拠: 流儀（このアプリが従う教え方の決まり）'],
     ['definition', '根拠: 定義（音の決まりから言えること）'],
     ['computation', '根拠: 計算（数えて言えること）'],
-    ['convention', '根拠: 慣習（よく使われるかどうか）'],
+    ['convention', '根拠: 慣習（どれだけ使われるか、定番の進行の名前）'],
     ['unknown', '根拠: unknown'],
     ['流儀', '根拠: 流儀（このアプリが従う教え方の決まり）'],
   ])('says what %s means (#375)', (basis, want) => {
