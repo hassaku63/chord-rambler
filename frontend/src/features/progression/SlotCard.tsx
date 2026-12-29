@@ -18,7 +18,7 @@ export function slotName(slot: Slot, reading: SlotReading | undefined): string {
   if (slot.chord !== undefined) {
     return reading?.content === 'chord' ? reading.chord.name : slot.chord;
   }
-  return slot.content === 'none' ? '和音なし' : 'まだ選んでいない';
+  return slot.content === 'none' ? 'N.C.' : 'まだ選んでいない';
 }
 
 type Props = {

@@ -108,7 +108,7 @@ export function ProgressionScreen({ createAudioContext }: Props) {
       {/* Outside the tabs: the same key and undo in both (screen-promise.md, 2). */}
       <div className="key-and-undo">
         <label>
-          調
+          キー
           <select value={progression.key} onChange={(e) => state.setKey(e.target.value)}>
             {KEYS.map((key) => (
               <option key={key} value={key}>
@@ -131,12 +131,12 @@ export function ProgressionScreen({ createAudioContext }: Props) {
         }}
       >
         <label>
-          和音名
+          コード名
           <input value={chordName} onChange={(e) => setChordName(e.target.value)} />
         </label>
         <button type="submit">枠を足す</button>
         <button type="button" onClick={state.addNoChord}>
-          和音なしの枠を足す
+          N.C. の枠を足す
         </button>
         <button type="button" onClick={state.addUnchosen}>
           まだ選んでいない枠を足す
@@ -356,7 +356,7 @@ function ContextPanel({
             heading: `他の候補（末尾に足す、${beats} 拍）`,
             list: (kind) => `${kind}の候補`,
             add: '足す',
-            trial: (chord) => `${chord} を試聴する`,
+            trial: (chord) => `${chord} を聴く`,
           }}
           groups={candidates.groups}
           marksOf={candidateMarks}

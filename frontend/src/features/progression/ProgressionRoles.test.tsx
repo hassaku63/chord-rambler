@@ -128,12 +128,12 @@ describe('ProgressionScreen roles', () => {
 
   it('puts a role on a slot, sends it and shows whether the slot fits it', async () => {
     render(<ProgressionScreen />);
-    fireEvent.change(screen.getByRole('textbox', { name: '和音名' }), {
+    fireEvent.change(screen.getByRole('textbox', { name: 'コード名' }), {
       target: { value: 'Dm7' },
     });
     fireEvent.click(screen.getByRole('button', { name: '枠を足す' }));
     fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいない枠を足す' }));
-    fireEvent.click(screen.getByRole('button', { name: '和音なしの枠を足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'N.C. の枠を足す' }));
     const [first, second, third] = cards();
 
     fireEvent.change(roleOf(first), { target: { value: 'rise' } });

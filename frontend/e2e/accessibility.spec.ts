@@ -48,7 +48,7 @@ test('a chosen slot in the plan tab, with judgments on the lines, has no violati
   await expect(choose).toHaveAttribute('aria-pressed', 'true');
   const fill = page.getByRole('region', { name: /^選んだ枠を埋める候補/ });
   await expect(fill).toHaveAttribute('aria-busy', 'false');
-  await expect(page.getByRole('list', { name: /変形/ })).toBeVisible();
+  await expect(page.getByRole('list', { name: /コードタイプを変える/ })).toBeVisible();
   expect(await violations(page)).toEqual([]);
 });
 

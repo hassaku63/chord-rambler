@@ -31,8 +31,8 @@ describe('labelRows', () => {
   it('names the notes outside the key in one row, in the order the server gives them', () => {
     const slot = { ...fm7, outOfKey: { basis: 'computation', notes: ['A♭', 'E♭'] } };
 
-    expect(labelRows(slot).find((row) => row.term === '調の外の音')).toEqual({
-      term: '調の外の音',
+    expect(labelRows(slot).find((row) => row.term === 'ダイアトニックでない音')).toEqual({
+      term: 'ダイアトニックでない音',
       word: 'A♭、E♭',
       basis: '計算',
     });
@@ -41,11 +41,11 @@ describe('labelRows', () => {
   it('names the resolution of the slot by where it goes, not by the word again', () => {
     const g7 = { ...fm7, resolution: { basis: 'school', resolution: 'expected' } } as const;
 
-    expect(labelRows(g7).find((row) => row.word === '解決')?.term).toBe('次の枠へ');
+    expect(labelRows(g7).find((row) => row.word === '解決')?.term).toBe('次のコードへ');
   });
 
   it('shows no row for the notes outside the key when the reading has none', () => {
-    expect(labelRows(fm7).map((row) => row.term)).not.toContain('調の外の音');
+    expect(labelRows(fm7).map((row) => row.term)).not.toContain('ダイアトニックでない音');
   });
 
   it('names the members first, from the root, in the order the server gives them', () => {
@@ -65,7 +65,7 @@ describe('variationMarks', () => {
   };
 
   it('names the notes outside the key after the reading, joined as the detail joins them', () => {
-    expect(variationMarks(variation)).toEqual(['借用和音', '調の外の音 A♭、E♭']);
+    expect(variationMarks(variation)).toEqual(['借用和音', 'ダイアトニックでない音 A♭、E♭']);
   });
 
   it('shows no mark for the notes outside the key when there are none', () => {

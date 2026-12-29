@@ -54,7 +54,7 @@ function CandidateItem<C extends Candidate>({
       className={auditioning ? 'candidate auditioning' : 'candidate'}
       aria-current={auditioning || undefined}
     >
-      {auditioning && <span className="candidate-auditioning">試聴中</span>}
+      {auditioning && <span className="candidate-auditioning">聴いている</span>}
       <span className="slot-name">{name}</span>
       <span>{candidate.roman.numeral}</span>
       <Marks marks={marksOf(candidate)} />
@@ -74,7 +74,7 @@ function CandidateItem<C extends Candidate>({
           aria-pressed={auditioning}
           onClick={onAudition}
         >
-          試聴
+          聴く
         </button>
       </span>
       <details>

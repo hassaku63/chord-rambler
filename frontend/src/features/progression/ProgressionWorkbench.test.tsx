@@ -35,7 +35,7 @@ function readingsOf({ slots }: Schemas['Progression']): Schemas['ProgressionRead
 }
 
 function addChord(name: string) {
-  fireEvent.change(screen.getByRole('textbox', { name: '和音名' }), { target: { value: name } });
+  fireEvent.change(screen.getByRole('textbox', { name: 'コード名' }), { target: { value: name } });
   fireEvent.click(screen.getByRole('button', { name: '枠を足す' }));
 }
 
