@@ -22,7 +22,7 @@ import (
 // fails.
 var endings = map[query.Basis][]string{
 	query.Definition:  {"へ動く。", "と同じ。", "つある。", "はない。", "でできている。"},
-	query.Computation: {"へ動く。", "と同じ。", "つある。", "はない。", "は調の外の音。"},
+	query.Computation: {"へ動く。", "と同じ。", "つある。", "はない。", "はダイアトニックでない音。"},
 	query.School:      {"と呼ぶ。", "落ち着く。", "動き出す。", "緊張を作る。", "重ねると濁りやすい。"},
 	query.Convention:  {"はよく使われる。", "はより少ない。"},
 	query.Association: {"と感じられやすい。", "に感じられやすい。"},
@@ -85,7 +85,7 @@ func TestCheckSentenceRefusesWhatTheBasisDoesNotAllow(t *testing.T) {
 		{Text: "前の和音から、根音が完全 4 度上へ動く。", Basis: query.Convention},
 		{Text: "クラシックでは、S から D への動きはよく使われる。", Basis: query.Basis(0)},
 		{Text: "このテンションは濁らないと呼ぶ。", Basis: query.School},
-		{Text: "A♭ は調の外の音。", Basis: query.School},
+		{Text: "A♭ はダイアトニックでない音。", Basis: query.School},
 		{Text: "F は E の半音上にあり、重ねると濁りやすい。", Basis: query.Computation},
 		{Text: "D・F・A でできている。", Basis: query.School},
 		{Text: "クラシックでは、正格終止は、終わったと感じられやすい。", Basis: query.School},

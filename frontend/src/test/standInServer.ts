@@ -95,7 +95,7 @@ function aloneExplanation(
   return outside === undefined
     ? { mechanism: [kind], impression: [] }
     : {
-        mechanism: [kind, { basis: 'computation', text: `${outside} は調の外の音。` }],
+        mechanism: [kind, { basis: 'computation', text: `${outside} はダイアトニックでない音。` }],
         impression: [],
       };
 }

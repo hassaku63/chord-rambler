@@ -58,18 +58,18 @@ func TestChordMechanismExamples(t *testing.T) {
 			want: []string{
 				"同主短調から借りた和音で、借用和音と呼ぶ。",
 				"前の和音が期待した先と違う和音へ進み、この動きを変則と呼ぶ。",
-				"A♭ は調の外の音。",
+				"A♭ はダイアトニックでない音。",
 			},
 		},
 		{
 			chord: "D7(♭9)",
 			want: []string{
 				"G（V）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。",
-				"F♯、E♭ は調の外の音。",
+				"F♯、E♭ はダイアトニックでない音。",
 			},
 		},
 		// A chord read as facts only gets no name: its members take the place.
-		{chord: "B♯", want: []string{"B♯・D𝄪・F𝄪 でできている。", "B♯、D𝄪、F𝄪 は調の外の音。"}},
+		{chord: "B♯", want: []string{"B♯・D𝄪・F𝄪 でできている。", "B♯、D𝄪、F𝄪 はダイアトニックでない音。"}},
 	}
 	for _, tt := range tests {
 		l := labelsOf(t, tt.chord)

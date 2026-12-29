@@ -30,7 +30,7 @@ test('a chord that is no candidate, and a variation heard, are explained in sent
   await expect(pads).toHaveAttribute('aria-busy', 'false');
   // The tile stays chosen.
   await expect(detail.getByRole('heading', { level: 2 })).toHaveText('C7(9)（1 番目） の解説');
-  await expect(detail).toContainText('B♭ は調の外の音。');
+  await expect(detail).toContainText('B♭ はダイアトニックでない音。');
   await expect(detail.locator('.sk-rows-list')).toHaveCount(0);
 });
 

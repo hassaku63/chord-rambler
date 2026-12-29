@@ -86,7 +86,7 @@ func Cautions(c material.Chord, l query.CautionsLabel) []Sentence {
 }
 
 // OutOfKey returns the sentence of the members of the chord outside the key
-// (計算): 「A♭ は調の外の音。」, 「A♭、E♭ は調の外の音。」. No notes give none.
+// (計算): 「A♭ はダイアトニックでない音。」, 「A♭、E♭ はダイアトニックでない音。」. No notes give none.
 func OutOfKey(l query.OutOfKeyLabel) (Sentence, bool) {
 	if len(l.Notes) == 0 {
 		return Sentence{}, false
@@ -95,5 +95,5 @@ func OutOfKey(l query.OutOfKeyLabel) (Sentence, bool) {
 	for _, n := range l.Notes {
 		names = append(names, notation.FormatNoteName(n))
 	}
-	return Sentence{Text: strings.Join(names, "、") + " は調の外の音。", Basis: l.Basis(), Fact: OutOfKeyFact}, true
+	return Sentence{Text: strings.Join(names, "、") + " はダイアトニックでない音。", Basis: l.Basis(), Fact: OutOfKeyFact}, true
 }

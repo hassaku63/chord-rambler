@@ -97,12 +97,12 @@ func TestReadingsOfFourBarsInC(t *testing.T) {
 				 "reading": {"basis": "school", "kind": "secondary-dominant", "function": "none", "modes": [], "fromParallelMinor": false, "target": 5},
 				 "resolution": {"basis": "school", "resolution": "irregular"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []},
 				 "outOfKey": {"basis": "computation", "notes": ["F♯"]},
-				 "explanation": {"mechanism": [{"basis": "school", "text": "G（V）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。"}, {"basis": "computation", "text": "F♯ は調の外の音。"}], "impression": []}},
+				 "explanation": {"mechanism": [{"basis": "school", "text": "G（V）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。"}, {"basis": "computation", "text": "F♯ はダイアトニックでない音。"}], "impression": []}},
 				{"content": "chord", "chord": {"basis": "definition", "name": "Fm"}, "roman": {"basis": "computation", "numeral": "iv"}, "members": {"basis": "definition", "notes": ["F", "A♭", "C"]},
 				 "reading": {"basis": "school", "kind": "borrowed", "function": "none", "modes": ["phrygian", "aeolian", "locrian"], "fromParallelMinor": true},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "none"}, "tensionCautions": {"basis": "school", "cautions": []},
 				 "outOfKey": {"basis": "computation", "notes": ["A♭"]},
-				 "explanation": {"mechanism": [{"basis": "school", "text": "同主短調から借りた和音で、借用和音と呼ぶ。"}, {"basis": "school", "text": "前の和音が期待した先と違う和音へ進み、この動きを変則と呼ぶ。"}, {"basis": "computation", "text": "A♭ は調の外の音。"}], "impression": []}},
+				 "explanation": {"mechanism": [{"basis": "school", "text": "同主短調から借りた和音で、借用和音と呼ぶ。"}, {"basis": "school", "text": "前の和音が期待した先と違う和音へ進み、この動きを変則と呼ぶ。"}, {"basis": "computation", "text": "A♭ はダイアトニックでない音。"}], "impression": []}},
 				{"content": "chord", "chord": {"basis": "definition", "name": "G/B"}, "roman": {"basis": "computation", "numeral": "V"}, "members": {"basis": "definition", "notes": ["G", "B", "D"]},
 				 "reading": {"basis": "school", "kind": "diatonic", "function": "dominant", "modes": [], "fromParallelMinor": false},
 				 "resolution": {"basis": "school", "resolution": "none"}, "cadence": {"basis": "school", "cadence": "half"}, "tensionCautions": {"basis": "school", "cautions": []},
@@ -480,7 +480,7 @@ func TestReadingsOfTheLeadingToneSeventh(t *testing.T) {
 		}
 		return out
 	}
-	want := []string{"ダイアトニックの和音で、ドミナントとして働き、トニックへ向かう緊張を作る。", "A♭ は調の外の音。"}
+	want := []string{"ダイアトニックの和音で、ドミナントとして働き、トニックへ向かう緊張を作る。", "A♭ はダイアトニックでない音。"}
 	for _, chord := range []string{"Bdim7", "G7(♭9)"} {
 		if got := mechanism(chord); !slices.Equal(got, want) {
 			t.Errorf("%s: %q, want %q", chord, got, want)
