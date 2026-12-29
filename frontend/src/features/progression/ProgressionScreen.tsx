@@ -134,12 +134,12 @@ export function ProgressionScreen({ createAudioContext }: Props) {
           コード名
           <input value={chordName} onChange={(e) => setChordName(e.target.value)} />
         </label>
-        <button type="submit">枠を足す</button>
+        <button type="submit">コードを足す</button>
         <button type="button" onClick={state.addNoChord}>
-          N.C. の枠を足す
+          N.C. を足す
         </button>
         <button type="button" onClick={state.addUnchosen}>
-          まだ選んでいない枠を足す
+          まだ選んでいないコードを足す
         </button>
       </form>
 
@@ -167,7 +167,9 @@ export function ProgressionScreen({ createAudioContext }: Props) {
               時間と再生
             </h2>
             <ReadingAlert reading={reading} />
-            {progression.slots.length === 0 && <p className="strip-empty">枠はまだありません。</p>}
+            {progression.slots.length === 0 && (
+              <p className="strip-empty">コードはまだありません。</p>
+            )}
             <ol className="slot-strip" role="list" aria-label="進行">
               {progression.slots.map((slot, i) => (
                 <SlotCard
@@ -270,7 +272,7 @@ function PanelHeading({
   const chosen = selected === null ? undefined : progression.slots[selected];
   if (chosen !== undefined && selected !== null) {
     const name = slotName(chosen, readings[selected]);
-    const at = `${String(selected + 1)} 番目の枠`;
+    const at = `${String(selected + 1)} 番目`;
     if (tab === 'plan') {
       return (
         <>
@@ -283,9 +285,9 @@ function PanelHeading({
     return `${name}（${at}）`;
   }
   if (picked !== null) {
-    return `${picked.candidate.chord.name}（${String(picked.at + 1)} 番目の枠の枝）`;
+    return `${picked.candidate.chord.name}（${String(picked.at + 1)} 番目の枝）`;
   }
-  return progression.slots.length === 0 ? '始まり' : '枠を選んでいません';
+  return progression.slots.length === 0 ? '始まり' : 'コードを選んでいません';
 }
 
 type PanelProps = {
@@ -348,7 +350,7 @@ function ContextPanel({
         />
       )}
 
-      {tab === 'plan' && selected === null && <p>枠を選ぶと、その枠を埋める候補が出ます。</p>}
+      {tab === 'plan' && selected === null && <p>コードを選ぶと、替える候補が出ます。</p>}
 
       {tab === 'explore' && selected === null && candidates.state === 'given' && (
         <CandidateList

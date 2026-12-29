@@ -46,7 +46,7 @@ test('a chosen slot in the plan tab, with judgments on the lines, has no violati
     .first();
   await choose.click();
   await expect(choose).toHaveAttribute('aria-pressed', 'true');
-  const fill = page.getByRole('region', { name: /^選んだ枠を埋める候補/ });
+  const fill = page.getByRole('region', { name: /^選んだコードを替える候補/ });
   await expect(fill).toHaveAttribute('aria-busy', 'false');
   await expect(page.getByRole('list', { name: /コードタイプを変える/ })).toBeVisible();
   expect(await violations(page)).toEqual([]);
@@ -69,7 +69,7 @@ test('the candidates opened have no violations', async ({ page }) => {
     await candidates.getByText(new RegExp(`^${group}（\\d+）$`)).click();
   }
   const first = candidates.getByRole('listitem').first();
-  await first.getByText('詳しい札', { exact: true }).click();
+  await first.getByText('詳しい解説', { exact: true }).click();
   await expect(first.getByRole('group')).toHaveAttribute('open', '');
   await expect(candidates.getByRole('button', { name: 'E7 を足す', exact: true })).toBeVisible();
   await expect(candidates.getByRole('button', { name: 'Fm を足す', exact: true })).toBeVisible();

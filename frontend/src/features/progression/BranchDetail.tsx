@@ -31,7 +31,7 @@ export function BranchDetail({ picked, seat, busy, onConfirm }: Props) {
   return (
     <section className="branch-detail" aria-labelledby="branch-detail-heading">
       <h3 id="branch-detail-heading">
-        {name}（{candidate.roman.numeral}） の札
+        {name}（{candidate.roman.numeral}） の解説
       </h3>
       <Marks as="p" marks={candidateMarks(candidate)} />
       <Sentences lines={mechanismLines(candidate)} />
@@ -39,10 +39,10 @@ export function BranchDetail({ picked, seat, busy, onConfirm }: Props) {
       <button
         type="button"
         className="primary-action"
-        aria-label={`${name} を確定する`}
+        aria-label={`${name} を足す`}
         onClick={onConfirm}
       >
-        確定する
+        足す
       </button>
       {seat.candidates.length > 0 && seatName !== undefined && (
         <section className="seatmates" aria-labelledby={id}>
@@ -50,7 +50,7 @@ export function BranchDetail({ picked, seat, busy, onConfirm }: Props) {
           <Branches group={seat} label={seatmatesWord(seatName)} look="seat" busy={busy} />
           {tried !== undefined && (
             <button type="button" onClick={() => seat.on.confirm(tried)}>
-              {tried.chord.name} を確定する
+              {tried.chord.name} を足す
             </button>
           )}
         </section>

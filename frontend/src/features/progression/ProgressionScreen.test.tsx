@@ -7,7 +7,7 @@ import { ProgressionScreen } from './ProgressionScreen';
 
 function addChord(name: string) {
   fireEvent.change(screen.getByRole('textbox', { name: 'コード名' }), { target: { value: name } });
-  fireEvent.click(screen.getByRole('button', { name: '枠を足す' }));
+  fireEvent.click(screen.getByRole('button', { name: 'コードを足す' }));
 }
 
 describe('ProgressionScreen', () => {
@@ -23,9 +23,9 @@ describe('ProgressionScreen', () => {
     expect(
       within(screen.getByRole('complementary')).getByRole('heading', { level: 2 }),
     ).toHaveTextContent('始まり');
-    expect(screen.getByText('枠はまだありません。')).toBeInTheDocument();
+    expect(screen.getByText('コードはまだありません。')).toBeInTheDocument();
     addChord('C');
-    expect(screen.queryByText('枠はまだありません。')).not.toBeInTheDocument();
+    expect(screen.queryByText('コードはまだありません。')).not.toBeInTheDocument();
   });
 
   it('shows the chord name and the Roman numeral on the card of an added chord', async () => {
@@ -51,10 +51,9 @@ describe('ProgressionScreen', () => {
       'slot 1: cannot read the chord name "Hm"',
     );
     const cards = within(screen.getByRole('list', { name: '進行' })).getAllByRole('listitem');
-    expect(cards.map((card) => within(card).queryByText('この枠を読めません') !== null)).toEqual([
-      false,
-      true,
-    ]);
+    expect(
+      cards.map((card) => within(card).queryByText('このコードを読めません') !== null),
+    ).toEqual([false, true]);
   });
 
   it('shows the labels of the chosen slot, its members first, with the kind of knowledge each rests on', async () => {
@@ -64,7 +63,7 @@ describe('ProgressionScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Fm iv 借用和音' }));
 
-    const detail = screen.getByRole('region', { name: 'Fm（iv） の札' });
+    const detail = screen.getByRole('region', { name: 'Fm（iv） の解説' });
     const text = (el: HTMLElement) => el.textContent;
     expect(within(detail).getAllByRole('term').map(text)).toEqual([
       '構成音',
@@ -82,12 +81,12 @@ describe('ProgressionScreen', () => {
 
   it('adds empty slots, changes a length and removes a slot', () => {
     render(<ProgressionScreen />);
-    fireEvent.click(screen.getByRole('button', { name: 'N.C. の枠を足す' }));
-    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいない枠を足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'N.C. を足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいないコードを足す' }));
 
     const [firstLength] = screen.getAllByRole('combobox', { name: '長さ' });
     fireEvent.change(firstLength ?? document.body, { target: { value: '2' } });
-    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいない の枠を消す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいない を消す' }));
 
     const [card, ...rest] = within(screen.getByRole('list', { name: '進行' })).getAllByRole(
       'listitem',
@@ -140,7 +139,7 @@ describe('ProgressionScreen', () => {
     render(<ProgressionScreen createAudioContext={audio.create} />);
     addChord('Dm7');
     addChord('Fm');
-    const playSlot = screen.getByRole('button', { name: 'この枠だけ鳴らす' });
+    const playSlot = screen.getByRole('button', { name: 'このコードだけ鳴らす' });
     const stop = screen.getByRole('button', { name: '止める' });
     await within(screen.getByRole('list', { name: '進行' })).findByText('iv');
     expect(playSlot).toBeDisabled();
@@ -179,14 +178,14 @@ describe('ProgressionScreen', () => {
       '機能',
       '根音の動き',
       '共通音',
-      '好み',
+      'よく使われるか',
     ]);
     const definitions = within(f).getAllByRole('definition').map(text);
     expect(definitions[0]).toBe('F A C 〔定義〕');
     expect(definitions.at(-1)).toBe(
       'サブドミナント → サブドミナント、クラシックでは、より少ない 〔慣習〕',
     );
-    // The detail (詳しい札) holds the sentences of its mechanism, as the server writes them.
+    // The detail (詳しい解説) holds the sentences of its mechanism, as the server writes them.
     const sentence = within(f).getByText(
       'ダイアトニックの和音で、サブドミナントとして働き、動き出す。',
     );
@@ -325,7 +324,7 @@ describe('ProgressionScreen', () => {
     addChord('Fsus4');
 
     // The card's name grows with its reading's labels once the reading comes.
-    fireEvent.click(await screen.findByRole('button', { name: /^Fsus4(?! の枠を消す)/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Fsus4(?! を消す)/ }));
 
     await waitFor(() =>
       expect(fetch).toHaveBeenCalledWith(

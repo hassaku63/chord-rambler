@@ -12,8 +12,10 @@ export type CandidateListWords = {
   heading: string;
   /** The name of a group's list, from the word of its kind. */
   list: (kind: string) => string;
-  /** The add button: 足す, この枠に入れる. Its name puts the chord before it (F を足す). */
+  /** The add button: 足す, 替える. Its name puts the chord before it (F を足す). */
   add: string;
+  /** The add button's name, when it is not the chord and を before the word (F に替える). */
+  addName?: (chord: string) => string;
   /** Whether adding is the main work of the place, and its button weighs more (この枠に入れる; #252, D3). */
   addIsPrimary?: boolean;
   /** The name of a candidate's trial button. */
@@ -62,7 +64,7 @@ function CandidateItem<C extends Candidate>({
         <button
           type="button"
           className={words.addIsPrimary ? 'primary-action' : undefined}
-          aria-label={`${name} を${words.add}`}
+          aria-label={words.addName?.(name) ?? `${name} を${words.add}`}
           disabled={busy}
           onClick={onAdd}
         >
@@ -78,7 +80,7 @@ function CandidateItem<C extends Candidate>({
         </button>
       </span>
       <details>
-        <summary>詳しい札</summary>
+        <summary>詳しい解説</summary>
         <Sentences lines={mechanismLines(candidate)} />
         <LabelList rows={rowsOf(candidate)} />
       </details>

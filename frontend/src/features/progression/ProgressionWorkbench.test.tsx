@@ -36,7 +36,7 @@ function readingsOf({ slots }: Schemas['Progression']): Schemas['ProgressionRead
 
 function addChord(name: string) {
   fireEvent.change(screen.getByRole('textbox', { name: 'コード名' }), { target: { value: name } });
-  fireEvent.click(screen.getByRole('button', { name: '枠を足す' }));
+  fireEvent.click(screen.getByRole('button', { name: 'コードを足す' }));
 }
 
 const mainLine = () => screen.getByRole('list', { name: '本線' });
@@ -55,7 +55,7 @@ describe('ProgressionScreen as the workbench', () => {
     addChord('Dm7');
     addChord('G7');
     addChord('C');
-    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいない枠を足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいないコードを足す' }));
 
     const nodes = within(mainLine()).getAllByRole('listitem');
     await within(nodes[1] ?? document.body).findByText('V7');
@@ -74,17 +74,15 @@ describe('ProgressionScreen as the workbench', () => {
     addChord('G7');
     const node = await within(mainLine()).findByRole('button', { name: '2 G7 V7' });
     expect(within(panel()).getByRole('heading', { level: 2 })).toHaveTextContent(
-      '枠を選んでいません',
+      'コードを選んでいません',
     );
 
     fireEvent.click(node);
 
     expect(node).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: /^G7 V7/ })).toHaveAttribute('aria-pressed', 'true');
-    expect(within(panel()).getByRole('heading', { level: 2 })).toHaveTextContent(
-      'G7（2 番目の枠）',
-    );
-    expect(within(panel()).getByRole('region', { name: 'G7（V7） の札' })).toBeInTheDocument();
+    expect(within(panel()).getByRole('heading', { level: 2 })).toHaveTextContent('G7（2 番目）');
+    expect(within(panel()).getByRole('region', { name: 'G7（V7） の解説' })).toBeInTheDocument();
     // In the explore tab the candidates for the slot after the last make way for the chosen slot,
     // and those to fill it are for the plan tab.
     expect(screen.queryByRole('region', { name: /^他の候補/ })).not.toBeInTheDocument();
@@ -134,9 +132,7 @@ describe('ProgressionScreen as the workbench', () => {
     expect(plan).toHaveFocus();
     expect(screen.getByRole('tabpanel', { name: '計画' })).toBeInTheDocument();
     expect(within(panel()).getByText('計画のタブ')).toBeInTheDocument();
-    expect(
-      within(panel()).getByText('枠を選ぶと、その枠を埋める候補が出ます。'),
-    ).toBeInTheDocument();
+    expect(within(panel()).getByText('コードを選ぶと、替える候補が出ます。')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: /^他の候補/ })).not.toBeInTheDocument();
     expect(within(mainLine()).getAllByRole('listitem').map(text)).toEqual(['1 C I']);
   });

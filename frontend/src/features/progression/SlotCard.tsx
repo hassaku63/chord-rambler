@@ -63,7 +63,7 @@ export function SlotCard({
     { kind: 'name', text: name },
     { kind: 'plain', text: numeralOf(reading) },
     { kind: 'marks', text: marks.join(' ') },
-    { kind: 'plain', text: unreadable && 'この枠を読めません' },
+    { kind: 'plain', text: unreadable && 'このコードを読めません' },
   ];
   const shown = lines.filter(
     (line): line is { kind: 'name' | 'marks' | 'plain'; text: string } =>
@@ -142,7 +142,7 @@ export function SlotCard({
           ))}
         </select>
       </label>
-      <button type="button" onClick={onRemove} aria-label={`${name} の枠を消す`}>
+      <button type="button" onClick={onRemove} aria-label={`${name} を消す`}>
         消す
       </button>
     </li>

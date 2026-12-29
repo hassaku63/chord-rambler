@@ -46,7 +46,7 @@ export function Canvas({ slots, readings, selected, sounding, onSelect, branches
       {slots.length === 0 && branches ? (
         <span className="canvas-start">始まり</span>
       ) : slots.length === 0 ? (
-        <p className="canvas-empty">枠を足すと、コードのつながりがここに出ます。</p>
+        <p className="canvas-empty">コードを足すと、つながりがここに出ます。</p>
       ) : (
         <ol className="canvas-line" role="list" aria-label="本線">
           {slots.map((slot, i) => {
