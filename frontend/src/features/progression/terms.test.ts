@@ -164,7 +164,7 @@ describe('shortenedNotice', () => {
     {
       name: 'a slot with a chord',
       slots: [{ chord: 'G', beats: 2 }],
-      want: 'G の枠を 2 拍に縮めました（フレーズをまたぐため）。',
+      want: 'G を 2 拍に縮めました（フレーズをまたぐため）。',
     },
     {
       name: 'several slots, empty ones among them',
@@ -173,7 +173,7 @@ describe('shortenedNotice', () => {
         { content: 'none' as const, beats: 1 },
         { content: 'unchosen' as const, beats: 12 },
       ],
-      want: 'Am の枠を 4 拍に、和音なしの枠を 1 拍に、まだ選んでいない枠を 12 拍に縮めました（フレーズをまたぐため）。',
+      want: 'Am を 4 拍に、N.C. を 1 拍に、まだ選んでいないコードを 12 拍に縮めました（フレーズをまたぐため）。',
     },
   ])('tells in one sentence which slots were shortened: $name', ({ slots, want }) => {
     expect(shortenedNotice(slots)).toBe(want);
@@ -182,9 +182,9 @@ describe('shortenedNotice', () => {
 
 describe('seatmatesWord', () => {
   it('names the other chords of a seat by its function or its kind', () => {
-    expect(seatmatesWord('tonic')).toBe('ほかのトニックの和音');
-    expect(seatmatesWord('subdominant')).toBe('ほかのサブドミナントの和音');
-    expect(seatmatesWord('dominant')).toBe('ほかのドミナントの和音');
+    expect(seatmatesWord('tonic')).toBe('ほかのトニックのコード');
+    expect(seatmatesWord('subdominant')).toBe('ほかのサブドミナントのコード');
+    expect(seatmatesWord('dominant')).toBe('ほかのドミナントのコード');
     expect(seatmatesWord('secondary-dominant')).toBe('ほかのセカンダリー・ドミナント');
     expect(seatmatesWord('borrowed')).toBe('ほかの借用和音');
     expect(seatmatesWord('modal')).toBe('ほかのmodal');
