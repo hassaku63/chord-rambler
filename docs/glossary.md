@@ -5,7 +5,7 @@
 ## 訳語の方針
 
 - 英語の複合語を語ごとに直訳せず、日本語の楽典・和声の教材と辞典で定まった語を使う。triad quality は「三和音の質」ではなく「三和音の種類」（長・短・減・増）、interval quality は「音程の種類」（完全・長・短・増・減）、chord quality は「和音の種類」。
-- 日本語と英語で取り違えやすい語は、下の「取り違えやすい語」に書く。
+- 日本語と英語で取り違えやすい語は、下の「取り違えやすい語」に書く。置き換えた語は、その表の「使わない語」の列に書く。`make docs-check` が、Markdown の文書（`docs/`、`AGENTS.md`、`.claude/`、`.github/` など）でその語を見つけたら落とす。Issue と PR の本文は検査が見ないので、出す前に同じ語がないかを見る（#415）。
 - 文書、Issue、PR で、英語を見失いやすい語を使うときは、最初に出たところで英語を括弧で添える（「同主短調（parallel minor）」）。添える英語は、表の「英語」の列に従う。
 - 直訳で新しい訳語を作らない。新しい語が要るときは、先にこの用語集に足す。
 - 「音楽の語」「このプロダクトの語」「画面の語」の表の行には、語の出どころを書く。値は次の 3 つのどれかで、検査（`backend/internal/httpapi/glossary_test.go`）が確かめる。
@@ -17,16 +17,20 @@
 
 ### 取り違えやすい語
 
-| 語 | 取り違え |
-| --- | --- |
-| 同主調と平行調 | 英語の parallel key は、主音が同じ長調と短調で、日本語では同主調（C major と C minor）。英語の relative key は、調号が同じ長調と短調で、日本語では平行調（C major と A minor）。「平行」を parallel の訳と思って取り違えない |
-| 度数と度 | 度数は scale degree（主音から数えた音階上の位置。ローマ数字で書く）。度は音程の大きさ（interval number。3 度の 3）。度数を音程の大きさに使わない |
-| 主音とトニック | どちらも英語は tonic。主音は音（`material.Scale.Tonic`）、トニックは機能（`reading.Tonic`） |
-| 種類と種別 | 和音の種類（m7、sus4）と、読みの種別（ダイアトニック、借用和音など）は別のもの。コードはどちらも `kind` と呼ぶ（`notation` の `kind`、`reading.Kind`、契約 `kind`）。画面の `ROLE_GROUPS` の `kind` は、役割のまとまり（構造的・色合い）を指す |
-| 解決 | 3 つを指す。和音の進み方（`reading.Resolution`）、その「期待どおり」の値の画面の語（`TERMS.resolution`）、構造的な役割の 1 つ（`progression.RoleResolve`、契約 `resolve`） |
-| 形 | 和音から根音を除いたもの（`material.Shape`）、役割の条件の「3 度のある三和音か七の和音」（`reading.ConditionShape`、契約 `shape`）、セカンダリー・ドミナントの形（`relation.SecondaryDominantShape`） |
-| 区間 | 曲の中の大きな部分（`progression.Section`）と、枠の定義の「1 つの和音が鳴る区間」（時間の幅） |
-| モード | `docs/product/concept.md` では音楽の旋法（mode）、`docs/product/screen-promise.md` では画面の操作のモード。この用語集の音楽の語は「旋法」 |
+| 語 | 取り違え | 使わない語 |
+| --- | --- | --- |
+| 同主調と平行調 | 英語の parallel key は、主音が同じ長調と短調で、日本語では同主調（C major と C minor）。英語の relative key は、調号が同じ長調と短調で、日本語では平行調（C major と A minor）。「平行」を parallel の訳と思って取り違えない |  |
+| 度数と度 | 度数は scale degree（主音から数えた音階上の位置。ローマ数字で書く）。度は音程の大きさ（interval number。3 度の 3）。度数を音程の大きさに使わない |  |
+| 主音とトニック | どちらも英語は tonic。主音は音（`material.Scale.Tonic`）、トニックは機能（`reading.Tonic`） |  |
+| 種類と種別 | 和音の種類（m7、sus4）と、読みの種別（ダイアトニック、借用和音など）は別のもの。コードはどちらも `kind` と呼ぶ（`notation` の `kind`、`reading.Kind`、契約 `kind`）。画面の `ROLE_GROUPS` の `kind` は、役割のまとまり（構造的・色合い）を指す |  |
+| 解決 | 3 つを指す。和音の進み方（`reading.Resolution`）、その「期待どおり」の値の画面の語（`TERMS.resolution`）、構造的な役割の 1 つ（`progression.RoleResolve`、契約 `resolve`） |  |
+| 形 | 和音から根音を除いたもの（`material.Shape`）、役割の条件の「3 度のある三和音か七の和音」（`reading.ConditionShape`、契約 `shape`）、セカンダリー・ドミナントの形（`relation.SecondaryDominantShape`） |  |
+| 区間 | 曲の中の大きな部分（`progression.Section`）と、枠の定義の「1 つの和音が鳴る区間」（時間の幅） |  |
+| モード | `docs/product/concept.md` では音楽の旋法（mode）、`docs/product/screen-promise.md` では画面の操作のモード。この用語集の音楽の語は「旋法」 |  |
+| 解説の欄 | スケッチ帳の区画の名前（#424 で置き換えた。#422 の判断） | しくみの欄 |
+| `Unmet` | 構造的な役割の、満たさなかった条件。識別子で書き、日本語の名前を作らない（#425） | 当たらなかった条件 |
+| `Main` | 画面に出す読み。識別子で書き、日本語の名前を作らない（#425） | 主な読み |
+| `Preference` | 機能から機能への動きが、どれだけ使われるか。識別子で書き、日本語の名前を作らない（#425） | 移り変わりの好み |
 
 ### 英語との対の出どころ
 
