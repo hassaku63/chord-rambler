@@ -6,6 +6,7 @@
 #   2. Every repository path mentioned in backticks exists.
 #   3. Agent instruction files stay within their line budget.
 #   4. No merge conflict markers are left in any Markdown file.
+#   5. No Markdown file uses a word the glossary lists as replaced (使わない語).
 #
 # No dependencies beyond bash, git, grep, sed, find. Must stay portable (macOS/Linux).
 set -uo pipefail
@@ -77,6 +78,30 @@ while IFS= read -r file; do
     problem "$file: merge conflict markers left in the file"
   fi
 done < <(md_files)
+
+# --- 5. replaced words stay out ------------------------------------------------
+# The third column of the glossary's 取り違えやすい語 table lists words that were
+# replaced (#415). Cells hold several words separated by 、. The table itself is
+# the only place they may appear.
+glossary=docs/glossary.md
+range=$(awk '/^### 取り違えやすい語/{s=NR} s&&NR>s&&/^#/{print s" "NR; exit}' "$glossary")
+start=${range% *}; end=${range#* }
+banned=$(awk -v a="$start" -v b="$end" -F'|' 'NR>a && NR<b && /^\| / && !/^\| (---|語 )/ {
+  n=split($4, w, "、"); for (i=1;i<=n;i++) { gsub(/^ +| +$/, "", w[i]); if (w[i]!="") print w[i] } }' "$glossary")
+if [ -z "$start" ] || [ -z "$banned" ]; then
+  problem "$glossary: could not read the 使わない語 column of 取り違えやすい語"
+else
+  while IFS= read -r file; do
+    while IFS= read -r word; do
+      grep -nF -- "$word" "$file" 2>/dev/null | while IFS=: read -r line _; do
+        if [ "$file" = "./$glossary" ] && [ "$line" -gt "$start" ] && [ "$line" -lt "$end" ]; then
+          continue
+        fi
+        problem "$file:$line: uses the replaced word \"$word\" (see 取り違えやすい語 in $glossary)"
+      done
+    done <<< "$banned"
+  done < <(md_files)
+fi
 
 if [ -s "$problems" ]; then
   echo "docs-check: FAILED ($(wc -l < "$problems" | tr -d ' ') problems)" >&2
