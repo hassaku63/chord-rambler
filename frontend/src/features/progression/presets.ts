@@ -1,9 +1,9 @@
 /**
  * The patterns a sketch can start from, written in Roman numerals so that
  * they read in any key; the server gives the chord names (useKeyChords).
- * They carry no names and no moods: a name needs its defining features and a
- * source (docs/architecture/explanations.md, error 4), which the catalogue of
- * conventions does not have yet (#15).
+ * They carry no names and no moods. The name of a stock progression comes
+ * from the reading, which matches the chords against the catalogue
+ * (docs/architecture/theory-conventions.md, 9), and shows under the chord row (#405).
  */
 export const PRESETS: readonly (readonly string[])[] = [
   ['I', 'V', 'vi', 'IV'],

@@ -77,3 +77,27 @@ test('a chord that ends the phrase with an authentic cadence shows its impressio
   await expect(detail.getByRole('heading', { level: 2 })).toHaveText('C（4 番目） の解説');
   await expect(felt).toContainText(authentic);
 });
+
+// The stock progression a sketch matches is named under the chord row, with its source (#405).
+test('a sketch started from the Pachelbel pattern names it under the chord row', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('.app-header [role="status"]')).toBeEmpty();
+  await page.getByRole('button', { name: 'この例で始める （C G Am Em F C F G）' }).click();
+  await page.getByRole('button', { name: '■ 止める' }).click();
+
+  const stocks = page.getByRole('list', { name: '定番の進行' });
+  await expect(stocks.getByRole('listitem')).toHaveCount(1);
+  await expect(stocks).toContainText('Pachelbel（1〜8 小節目）');
+  await expect(
+    stocks.getByRole('link', { name: /^Open Music Theory, The Pachelbel progression/ }),
+  ).toHaveAttribute('href', 'https://openmusictheory.github.io/popRockHarmony-pachelbel.html');
+
+  // Without its last chord, the run is the first four only, the version the source starts a phrase with.
+  const tiles = page.getByRole('group', { name: 'コードの並び' }).locator('.sk-tile');
+  await tiles.nth(7).click();
+  await page.keyboard.press('Delete');
+  await expect(tiles).toHaveCount(7);
+  await expect(stocks).toContainText('Pachelbel（1〜4 小節目）');
+});
