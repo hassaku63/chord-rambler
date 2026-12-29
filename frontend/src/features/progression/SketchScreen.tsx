@@ -9,6 +9,7 @@ import type { Sketch } from './sketchbook';
 import { SketchBar } from './SketchBar';
 import { SketchList } from './SketchList';
 import { Starter } from './Starter';
+import { Stocks } from './Stocks';
 import type { LoopPlayback } from './useLoopPlayback';
 import { useLoopPlayback } from './useLoopPlayback';
 import type { ReadingState } from './useProgressionReading';
@@ -78,6 +79,7 @@ function SketchEditor({ sketch, book, playback, reading, started }: EditorProps)
             area.current?.focus();
           }}
         />
+        <Stocks reading={reading} />
       </div>
       {past && (
         <ChordStrip
