@@ -334,9 +334,9 @@ describe('ProgressionScreen with the other chords of a branch seat', () => {
 
     fireEvent.click(dm);
 
-    const mates = seat('ほかのサブドミナントの和音');
+    const mates = seat('ほかのサブドミナントのコード');
     expect(
-      within(panel()).getByRole('heading', { name: 'ほかのサブドミナントの和音' }),
+      within(panel()).getByRole('heading', { name: 'ほかのサブドミナントのコード' }),
     ).toBeInTheDocument();
     // The branch is not shown again, nor any other branch.
     expect(within(mates).getAllByRole('button').map(text)).toEqual(['F IV', 'Dm7 ii7']);

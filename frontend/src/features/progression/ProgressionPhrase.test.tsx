@@ -67,7 +67,7 @@ describe('ProgressionScreen and the phrase', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(lengths(screen.getAllByRole('combobox', { name: '長さ' })[1])).toEqual([1, 2, 3, 4]);
     expect(screen.getAllByRole('combobox', { name: '長さ' })[1]).toHaveValue('4');
-    expect(screen.getByText('Fm の枠を 4 拍に縮めました（フレーズをまたぐため）。')).toHaveRole(
+    expect(screen.getByText('Fm を 4 拍に縮めました（フレーズをまたぐため）。')).toHaveRole(
       'status',
     );
     await screen.findByRole('heading', { name: '他の候補（末尾に足す、4 拍）' });

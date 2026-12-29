@@ -116,7 +116,7 @@ export const TERMS = {
  */
 export function seatmatesWord(seat: string): string {
   const fn = Object.hasOwn(TERMS.function, seat) ? wordFor(TERMS.function, seat) : null;
-  return fn === null ? `ほかの${wordFor(TERMS.kind, seat) ?? seat}` : `ほかの${fn}の和音`;
+  return fn === null ? `ほかの${wordFor(TERMS.kind, seat) ?? seat}` : `ほかの${fn}のコード`;
 }
 
 /** A role, as the contract names it. */
@@ -200,9 +200,9 @@ export function wordFor(table: Readonly<Record<string, string | null>>, id: stri
 /** What a sentence calls a slot: by its chord, or by what kind of empty slot it is. */
 function slotWord(slot: Schemas['Slot']): string {
   if (slot.chord !== undefined) {
-    return `${slot.chord} の枠`;
+    return `${slot.chord} `;
   }
-  return slot.content === 'none' ? '和音なしの枠' : 'まだ選んでいない枠';
+  return slot.content === 'none' ? 'N.C. ' : 'まだ選んでいないコード';
 }
 
 /**
