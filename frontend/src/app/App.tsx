@@ -39,9 +39,14 @@ export function App() {
       <header className="app-header">
         <h1>chord-rambler</h1>
         <p role="status">{statusText(health)}</p>
-        {workbench && (
-          <a className="app-back" href="./">
+        {/* The way between the two screens is at the top right on both (#444). */}
+        {workbench ? (
+          <a className="app-switch" href="./">
             スケッチ帳に戻る
+          </a>
+        ) : (
+          <a className="app-switch" href="?workbench">
+            以前の画面を開く
           </a>
         )}
       </header>
