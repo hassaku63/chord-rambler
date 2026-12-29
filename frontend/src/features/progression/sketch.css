@@ -174,12 +174,6 @@
   font-weight: 600;
 }
 
-.sk-workbench {
-  margin-top: 1rem;
-  font-size: 0.8rem;
-  color: var(--color-ink-muted);
-}
-
 /* --- the chain ------------------------------------------------------------------ */
 
 .sk-aside {
