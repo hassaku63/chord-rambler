@@ -17,12 +17,12 @@ export const TERMS = {
     convention: '慣習',
     association: '連想',
   } satisfies Record<Schemas['Basis'], string>,
-  /** What each basis means, for the hover on its mark (#375, as #377 words them). */
+  /** What each basis means, for the hover on its mark (#375, as #377 words them; convention as #441 does). */
   basisMeaning: {
     definition: '音の決まりから言えること',
     computation: '数えて言えること',
     school: 'このアプリが従う教え方の決まり',
-    convention: 'よく使われるかどうか',
+    convention: 'どれだけ使われるか、定番の進行の名前',
     association: '出どころが結びつける響きの印象',
   } satisfies Record<Schemas['Basis'], string>,
   kind: {
