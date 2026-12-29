@@ -5,7 +5,7 @@ import { ProgressionScreen } from './ProgressionScreen';
 
 function addChord(name: string) {
   fireEvent.change(screen.getByRole('textbox', { name: 'コード名' }), { target: { value: name } });
-  fireEvent.click(screen.getByRole('button', { name: '枠を足す' }));
+  fireEvent.click(screen.getByRole('button', { name: 'コードを足す' }));
 }
 
 function lengths(select: HTMLElement | undefined): number[] {
@@ -26,7 +26,7 @@ describe('ProgressionScreen and the phrase', () => {
     addChord('Dm7');
     fireEvent.change(screen.getByRole('combobox', { name: '長さ' }), { target: { value: '15' } });
 
-    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいない枠を足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいないコードを足す' }));
 
     const cards = within(screen.getByRole('list', { name: '進行' })).getAllByRole('listitem');
     expect(within(cards[1] ?? document.body).getByRole('combobox', { name: '長さ' })).toHaveValue(
@@ -59,7 +59,7 @@ describe('ProgressionScreen and the phrase', () => {
       target: { value: '16' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Dm7 の枠を消す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dm7 を消す' }));
 
     const strip = screen.getByRole('list', { name: '進行' });
     // The server reads Fm only when no slot crosses into the next phrase.

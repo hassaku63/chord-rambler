@@ -50,7 +50,7 @@ const states: { name: string; reach: (page: Page) => Promise<void> }[] = [
       const choose = strip(page).getByRole('button', { name: /^C I\b/ });
       await choose.click();
       await expect(choose).toHaveAttribute('aria-pressed', 'true');
-      const fill = page.getByRole('region', { name: /^選んだ枠を埋める候補/ });
+      const fill = page.getByRole('region', { name: /^選んだコードを替える候補/ });
       await expect(fill).toHaveAttribute('aria-busy', 'false');
       await expect(page.getByRole('list', { name: /コードタイプを変える/ })).toBeVisible();
     },
@@ -87,7 +87,10 @@ const states: { name: string; reach: (page: Page) => Promise<void> }[] = [
         await addByName(page, chord);
       }
       await pickBranch(page, 'Dm ii');
-      await page.getByRole('button', { name: 'Dm を確定する', exact: true }).click();
+      await page
+        .getByRole('region', { name: /の解説$/ })
+        .getByRole('button', { name: 'Dm を足す', exact: true })
+        .click();
       await branches(page);
       await expect(page.getByRole('toolbar', { name: '探索の足跡' })).toBeVisible();
     },
@@ -99,7 +102,7 @@ const states: { name: string; reach: (page: Page) => Promise<void> }[] = [
       await planTab(page);
       const roles = ['安定', '準備', '高まり', '解決'];
       for (const role of roles) {
-        await page.getByRole('button', { name: 'まだ選んでいない枠を足す' }).click();
+        await page.getByRole('button', { name: 'まだ選んでいないコードを足す' }).click();
         await strip(page)
           .getByRole('listitem')
           .last()
@@ -109,9 +112,9 @@ const states: { name: string; reach: (page: Page) => Promise<void> }[] = [
       const card = (i: number) =>
         strip(page).getByRole('listitem').nth(i).getByRole('button').first();
       await card(0).click();
-      const fill = page.getByRole('region', { name: /^選んだ枠を埋める候補/ });
+      const fill = page.getByRole('region', { name: /^選んだコードを替える候補/ });
       await expect(fill).toHaveAttribute('aria-busy', 'false');
-      await page.getByRole('button', { name: 'C をこの枠に入れる', exact: true }).click();
+      await page.getByRole('button', { name: 'C に替える', exact: true }).click();
       // Filling goes on to the next slot not chosen yet, whose candidates come.
       await expect(card(1)).toHaveAttribute('aria-pressed', 'true');
       await expect(fill).toHaveAttribute('aria-busy', 'false');

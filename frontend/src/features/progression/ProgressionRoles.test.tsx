@@ -78,7 +78,7 @@ describe('ProgressionScreen roles', () => {
 
   it('offers no role, the structural roles and the colour roles, by kind', () => {
     render(<ProgressionScreen />);
-    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいない枠を足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいないコードを足す' }));
 
     const role = roleOf(cards()[0]);
 
@@ -109,8 +109,8 @@ describe('ProgressionScreen roles', () => {
 
   it('says in the context panel that a colour role changes nothing yet, and only for one', () => {
     render(<ProgressionScreen />);
-    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいない枠を足す' }));
-    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいない枠を足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいないコードを足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいないコードを足す' }));
     const [first, second] = cards();
     fireEvent.change(roleOf(first), { target: { value: 'float' } });
     fireEvent.change(roleOf(second), { target: { value: 'prepare' } });
@@ -131,9 +131,9 @@ describe('ProgressionScreen roles', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'コード名' }), {
       target: { value: 'Dm7' },
     });
-    fireEvent.click(screen.getByRole('button', { name: '枠を足す' }));
-    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいない枠を足す' }));
-    fireEvent.click(screen.getByRole('button', { name: 'N.C. の枠を足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'コードを足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいないコードを足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'N.C. を足す' }));
     const [first, second, third] = cards();
 
     fireEvent.change(roleOf(first), { target: { value: 'rise' } });
@@ -158,7 +158,7 @@ describe('ProgressionScreen roles', () => {
 
     fireEvent.click(within(card).getByRole('button', { name: /^Dm7 ii7/ }));
 
-    const detail = screen.getByRole('region', { name: 'Dm7（ii7） の札' });
+    const detail = screen.getByRole('region', { name: 'Dm7（ii7） の解説' });
     const text = (el: HTMLElement) => el.textContent;
     expect(within(detail).getAllByRole('term').map(text)).toEqual([
       '構成音',
@@ -171,7 +171,7 @@ describe('ProgressionScreen roles', () => {
 
   it('takes a role away with なし', () => {
     render(<ProgressionScreen />);
-    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいない枠を足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいないコードを足す' }));
     fireEvent.change(roleOf(cards()[0]), { target: { value: 'close' } });
 
     fireEvent.change(roleOf(cards()[0]), { target: { value: '' } });

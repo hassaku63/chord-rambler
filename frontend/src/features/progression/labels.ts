@@ -199,7 +199,7 @@ function rowsOf(candidate: Candidate, resolutionTerm: string): LabelRow[] {
       : []),
     ...(cadence ? row('終止', wordFor(TERMS.cadence, cadence.cadence), cadence.basis) : []),
     ...(preference && grade
-      ? row('好み', `${moveOf(preference)}、${grade}`, preference.basis)
+      ? row('よく使われるか', `${moveOf(preference)}、${grade}`, preference.basis)
       : []),
   ];
 }
@@ -214,7 +214,7 @@ export function candidateRows(candidate: Candidate): LabelRow[] {
  * the one it is beside, which is no longer the last.
  */
 export function footprintRows(candidate: Candidate): LabelRow[] {
-  return rowsOf(candidate, '前の枠から');
+  return rowsOf(candidate, '前のコードから');
 }
 
 /** A word with what it is about (次のコードへ 解決), or null when there is no word. */
@@ -232,7 +232,7 @@ export function slotCandidateMarks(candidate: SlotCandidate): string[] {
   const marks = [
     ...candidateMarks(candidate),
     nextResolution && about('次のコードへ', wordFor(TERMS.resolution, nextResolution.resolution)),
-    nextCadence && about('次の枠', wordFor(TERMS.cadence, nextCadence.cadence)),
+    nextCadence && about('次のコード', wordFor(TERMS.cadence, nextCadence.cadence)),
     fitMark(roleFit),
   ];
   return marks.filter((mark): mark is string => typeof mark === 'string');
@@ -243,7 +243,7 @@ export function slotCandidateRows(candidate: SlotCandidate): LabelRow[] {
   const { nextResolution, nextCadence, roleFit } = candidate;
   const unmet = roleFit?.unmet.map((id) => wordFor(TERMS.unmet, id) ?? id).join('、');
   return [
-    ...rowsOf(candidate, '前の枠から'),
+    ...rowsOf(candidate, '前のコードから'),
     ...(nextResolution
       ? row(
           '次のコードへ',
@@ -252,7 +252,7 @@ export function slotCandidateRows(candidate: SlotCandidate): LabelRow[] {
         )
       : []),
     ...(nextCadence
-      ? row('次の枠の終止', wordFor(TERMS.cadence, nextCadence.cadence), nextCadence.basis)
+      ? row('次のコードの終止', wordFor(TERMS.cadence, nextCadence.cadence), nextCadence.basis)
       : []),
     ...(roleFit ? row('役割に合うか', wordFor(TERMS.fit, roleFit.fit), roleFit.basis) : []),
     ...(roleFit && unmet ? row('合わない理由', unmet, roleFit.basis) : []),

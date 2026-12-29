@@ -49,7 +49,7 @@ export async function pickBranch(page: Page, name: string): Promise<void> {
 /** Adds a slot by typing its chord name. */
 export async function addByName(page: Page, chord: string): Promise<void> {
   await page.getByRole('textbox', { name: 'コード名' }).fill(chord);
-  await page.getByRole('button', { name: '枠を足す', exact: true }).click();
+  await page.getByRole('button', { name: 'コードを足す', exact: true }).click();
 }
 
 /** Chooses the plan tab, where the context panel offers the candidates to fill the chosen slot. */

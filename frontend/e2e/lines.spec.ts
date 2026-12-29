@@ -38,7 +38,10 @@ test('draws no dashed line while nothing sounds and nothing is on trial', async 
     await addByName(page, chord);
   }
   await pickBranch(page, 'Dm ii');
-  await page.getByRole('button', { name: 'Dm を確定する', exact: true }).click();
+  await page
+    .getByRole('region', { name: /の解説$/ })
+    .getByRole('button', { name: 'Dm を足す', exact: true })
+    .click();
   await expect(page.getByRole('toolbar', { name: '探索の足跡' })).toBeVisible();
   // The twigs from the last node, and the footprint.
   expect(await dashed(page)).toEqual([]);

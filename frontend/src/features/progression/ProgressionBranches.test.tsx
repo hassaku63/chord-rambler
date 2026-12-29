@@ -7,7 +7,7 @@ import { ProgressionScreen } from './ProgressionScreen';
 
 function addChord(name: string) {
   fireEvent.change(screen.getByRole('textbox', { name: 'コード名' }), { target: { value: name } });
-  fireEvent.click(screen.getByRole('button', { name: '枠を足す' }));
+  fireEvent.click(screen.getByRole('button', { name: 'コードを足す' }));
 }
 
 const branches = () => screen.getByRole('toolbar', { name: '枝' });
@@ -82,7 +82,7 @@ describe('ProgressionScreen with branches in the explore tab', () => {
 
     fireEvent.click(f);
 
-    const labels = within(panel()).getByRole('region', { name: 'F（IV） の札' });
+    const labels = within(panel()).getByRole('region', { name: 'F（IV） の解説' });
     expect(labels).not.toHaveTextContent('。');
   });
 
@@ -102,10 +102,8 @@ describe('ProgressionScreen with branches in the explore tab', () => {
       expect.closeTo(3.717),
     ]);
     expect(within(branches()).getByText('聴いている')).toBeInTheDocument();
-    expect(within(panel()).getByRole('heading', { level: 2 })).toHaveTextContent(
-      'F（2 番目の枠の枝）',
-    );
-    const labels = within(panel()).getByRole('region', { name: 'F（IV） の札' });
+    expect(within(panel()).getByRole('heading', { level: 2 })).toHaveTextContent('F（2 番目の枝）');
+    const labels = within(panel()).getByRole('region', { name: 'F（IV） の解説' });
     expect(labels).toHaveTextContent('S 根音の動き 短 3 度上 共通音 2 クラシックでは、より少ない');
     expect(within(labels).getAllByRole('term').map(text)).toEqual([
       '構成音',
@@ -113,7 +111,7 @@ describe('ProgressionScreen with branches in the explore tab', () => {
       '機能',
       '根音の動き',
       '共通音',
-      '好み',
+      'よく使われるか',
     ]);
     expect(within(labels).getAllByRole('definition')[0]).toHaveTextContent('F A C 〔定義〕');
     // The sentence of its mechanism, as the server writes it, with the mark of its basis.
@@ -173,7 +171,11 @@ describe('ProgressionScreen with branches in the explore tab', () => {
     await waitFor(() => expect(within(branches()).getAllByRole('button')[0]).toHaveFocus());
 
     fireEvent.click(await branch('Fm'));
-    fireEvent.click(within(panel()).getByRole('button', { name: 'Fm を確定する' }));
+    fireEvent.click(
+      within(within(panel()).getByRole('region', { name: /の解説$/ })).getByRole('button', {
+        name: 'Fm を足す',
+      }),
+    );
 
     expect(chords()).toEqual(['F', 'Fm']);
     await waitFor(() => expect(within(branches()).getAllByRole('button')[0]).toHaveFocus());
@@ -197,9 +199,9 @@ describe('ProgressionScreen with branches in the explore tab', () => {
       expect.closeTo(3.717),
     ]);
     expect(within(panel()).getByRole('heading', { level: 2 })).toHaveTextContent(
-      'Fm（2 番目の枠の枝）',
+      'Fm（2 番目の枝）',
     );
-    expect(within(panel()).getByRole('region', { name: 'Fm（iv） の札' })).toBeInTheDocument();
+    expect(within(panel()).getByRole('region', { name: 'Fm（iv） の解説' })).toBeInTheDocument();
 
     fireEvent.keyDown(fm, { key: 'Enter' });
 
@@ -220,7 +222,7 @@ describe('ProgressionScreen with branches in the explore tab', () => {
     fireEvent.click(await branch('F'));
     fireEvent.click(screen.getByRole('tab', { name: '計画' }));
     expect(within(panel()).getByRole('heading', { level: 2 })).toHaveTextContent(
-      '枠を選んでいません',
+      'コードを選んでいません',
     );
     expect(screen.queryByRole('toolbar', { name: '探索の足跡' })).not.toBeInTheDocument();
     expect(screen.queryByRole('toolbar', { name: '枝' })).not.toBeInTheDocument();
@@ -245,11 +247,9 @@ describe('ProgressionScreen with branches in the explore tab', () => {
     expect(f).toHaveFocus();
     expect(f).toHaveAttribute('aria-pressed', 'false');
     expect(node).toHaveAttribute('aria-pressed', 'true');
-    expect(within(panel()).getByRole('heading', { level: 2 })).toHaveTextContent(
-      'Dm7（1 番目の枠）',
-    );
+    expect(within(panel()).getByRole('heading', { level: 2 })).toHaveTextContent('Dm7（1 番目）');
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'この枠だけ鳴らす' })).toBeEnabled(),
+      expect(screen.getByRole('button', { name: 'このコードだけ鳴らす' })).toBeEnabled(),
     );
     expect(audio.context.oscillators).toEqual([]);
   });
@@ -263,9 +263,7 @@ describe('ProgressionScreen with branches in the explore tab', () => {
     fireEvent.click(within(screen.getByRole('list', { name: '本線' })).getByRole('button'));
 
     expect(f).toHaveAttribute('aria-pressed', 'false');
-    expect(within(panel()).getByRole('heading', { level: 2 })).toHaveTextContent(
-      'Dm7（1 番目の枠）',
-    );
+    expect(within(panel()).getByRole('heading', { level: 2 })).toHaveTextContent('Dm7（1 番目）');
   });
 });
 
@@ -357,10 +355,14 @@ describe('ProgressionScreen with the other chords of a branch seat', () => {
     // The branch stays picked, and the panel on it.
     expect(dm).toHaveAttribute('aria-pressed', 'true');
     expect(within(panel()).getByRole('heading', { level: 2 })).toHaveTextContent(
-      'Dm（2 番目の枠の枝）',
+      'Dm（2 番目の枝）',
     );
 
-    fireEvent.click(within(panel()).getByRole('button', { name: 'F を確定する' }));
+    fireEvent.click(
+      within(within(panel()).getByRole('region', { name: /の解説$/ })).getByRole('button', {
+        name: 'F を足す',
+      }),
+    );
 
     await waitFor(() =>
       expect(
@@ -418,7 +420,7 @@ describe('ProgressionScreen with the other chords of a branch seat', () => {
 
     fireEvent.click(within(footprint()).getByRole('button', { name: 'Em iii' }));
 
-    expect(within(panel()).getByRole('region', { name: 'Em（iii） の札' })).toBeInTheDocument();
+    expect(within(panel()).getByRole('region', { name: 'Em（iii） の解説' })).toBeInTheDocument();
     expect(within(panel()).queryByRole('toolbar')).not.toBeInTheDocument();
   });
 });

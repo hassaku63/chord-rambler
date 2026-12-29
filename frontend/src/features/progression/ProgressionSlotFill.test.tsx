@@ -111,10 +111,10 @@ function plan() {
     fireEvent.change(screen.getByRole('textbox', { name: 'コード名' }), {
       target: { value: name },
     });
-    fireEvent.click(screen.getByRole('button', { name: '枠を足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'コードを足す' }));
   };
   add('C');
-  fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいない枠を足す' }));
+  fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいないコードを足す' }));
   add('G7');
   add('C');
   fireEvent.change(within(card(1)).getByRole('combobox', { name: '役割' }), {
@@ -127,7 +127,7 @@ function plan() {
 
 const addName = (item: HTMLElement) =>
   within(item)
-    .getByRole('button', { name: /をこの枠に入れる$/ })
+    .getByRole('button', { name: /に替える$/ })
     .getAttribute('aria-label');
 
 describe('ProgressionScreen slot fill', () => {
@@ -143,14 +143,10 @@ describe('ProgressionScreen slot fill', () => {
 
     fireEvent.click(within(card(1)).getByRole('button', { name: 'まだ選んでいない' }));
 
-    const region = await screen.findByRole('region', { name: '選んだ枠を埋める候補（4 拍）' });
-    const diatonic = within(region).getByRole('list', { name: 'この枠のダイアトニックの候補' });
+    const region = await screen.findByRole('region', { name: '選んだコードを替える候補（4 拍）' });
+    const diatonic = within(region).getByRole('list', { name: 'このコードのダイアトニックの候補' });
     const items = within(diatonic).getAllByRole('listitem');
-    expect(items.map(addName)).toEqual([
-      'Dm7 をこの枠に入れる',
-      'F をこの枠に入れる',
-      'Em をこの枠に入れる',
-    ]);
+    expect(items.map(addName)).toEqual(['Dm7 に替える', 'F に替える', 'Em に替える']);
     expect(items[0]).toHaveTextContent('S 役割に合うか 合う');
     expect(items[2]).toHaveTextContent('T 役割に合うか 合わない');
     const text = (el: HTMLElement) => el.textContent;
@@ -162,7 +158,7 @@ describe('ProgressionScreen slot fill', () => {
     expect(within(em).getAllByRole('definition').map(text).at(-1)).toBe('機能が違う 〔流儀〕');
     const d7 = within(
       within(region).getByRole('list', {
-        name: 'この枠のセカンダリー・ドミナントの候補',
+        name: 'このコードのセカンダリー・ドミナントの候補',
         hidden: true,
       }),
     ).getByRole('listitem', { hidden: true });
@@ -195,7 +191,7 @@ describe('ProgressionScreen slot fill', () => {
         .map((b) => b.textContent);
 
     expect(nodes()).toEqual(['1 C', '2 まだ選んでいない 準備', '3 G7 高まり', '4 C']);
-    expect(screen.getByRole('button', { name: 'N.C. の枠を足す' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'N.C. を足す' })).toBeEnabled();
 
     fireEvent.click(screen.getByRole('tab', { name: '探索' }));
 
@@ -208,9 +204,9 @@ describe('ProgressionScreen slot fill', () => {
 
     fireEvent.click(within(card(2)).getByRole('button', { name: 'G7' }));
 
-    const list = await screen.findByRole('list', { name: 'この枠のダイアトニックの候補' });
+    const list = await screen.findByRole('list', { name: 'このコードのダイアトニックの候補' });
     expect(within(list).getByRole('listitem')).toHaveTextContent(
-      'D 次のコードへ 解決 次の枠 正格終止 役割に合うか 合う',
+      'D 次のコードへ 解決 次のコード 正格終止 役割に合うか 合う',
     );
   });
 
@@ -219,7 +215,7 @@ describe('ProgressionScreen slot fill', () => {
     plan();
     // F, the chord the stand-in server has variations for, as a fifth slot of 解決.
     fireEvent.change(screen.getByRole('textbox', { name: 'コード名' }), { target: { value: 'F' } });
-    fireEvent.click(screen.getByRole('button', { name: '枠を足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'コードを足す' }));
     fireEvent.change(within(card(4)).getByRole('combobox', { name: '役割' }), {
       target: { value: 'resolve' },
     });
@@ -228,11 +224,9 @@ describe('ProgressionScreen slot fill', () => {
 
     const panel = screen.getByRole('complementary');
     // Which slot and its role first, the chord on a line of its own (#252, D2).
-    expect(within(panel).getByRole('heading', { level: 2 })).toHaveTextContent(
-      '5 番目の枠・解決 F',
-    );
+    expect(within(panel).getByRole('heading', { level: 2 })).toHaveTextContent('5 番目・解決 F');
     // Filling is the work of the plan tab, so its candidates come before the variations (D1).
-    const fill = await within(panel).findByRole('region', { name: /^選んだ枠を埋める候補/ });
+    const fill = await within(panel).findByRole('region', { name: /^選んだコードを替える候補/ });
     const variations = await within(panel).findByRole('list', { name: /コードタイプを変える/ });
     expect(
       fill.compareDocumentPosition(variations) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -240,17 +234,17 @@ describe('ProgressionScreen slot fill', () => {
 
     // The explore tab keeps the chord first.
     fireEvent.click(screen.getByRole('tab', { name: '探索' }));
-    expect(within(panel).getByRole('heading', { level: 2 })).toHaveTextContent('F（5 番目の枠）');
+    expect(within(panel).getByRole('heading', { level: 2 })).toHaveTextContent('F（5 番目）');
   });
 
   it('shows no candidates for a slot with no chord', async () => {
     render(<ProgressionScreen />);
     fireEvent.click(screen.getByRole('tab', { name: '計画' }));
-    fireEvent.click(screen.getByRole('button', { name: 'N.C. の枠を足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'N.C. を足す' }));
 
     fireEvent.click(within(card(0)).getByRole('button', { name: 'N.C.' }));
 
-    await screen.findByRole('region', { name: 'N.C. の札' });
+    await screen.findByRole('region', { name: 'N.C. の解説' });
     expect(screen.queryByRole('region', { name: /埋める候補/ })).not.toBeInTheDocument();
     expect(fetch).not.toHaveBeenCalledWith(
       '/api/v1/progressions/slot-candidates',
@@ -266,7 +260,7 @@ describe('ProgressionScreen slot fill', () => {
     });
     fireEvent.click(within(card(1)).getByRole('button', { name: 'まだ選んでいない' }));
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Dm7 をこの枠に入れる' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Dm7 に替える' }));
 
     expect(within(card(1)).getByRole('button', { name: 'Dm7' })).toBeInTheDocument();
     expect(within(card(1)).getByRole('combobox', { name: '長さ' })).toHaveValue('2');
@@ -291,20 +285,20 @@ describe('ProgressionScreen slot fill', () => {
     plan();
     const unchosen = within(card(1)).getByRole('button', { name: 'まだ選んでいない' });
     fireEvent.click(unchosen);
-    await screen.findByRole('button', { name: 'Dm7 をこの枠に入れる' });
+    await screen.findByRole('button', { name: 'Dm7 に替える' });
 
     fireEvent.click(unchosen);
-    fireEvent.click(within(card(0)).getByRole('button', { name: 'C の枠を消す' }));
+    fireEvent.click(within(card(0)).getByRole('button', { name: 'C を消す' }));
     fireEvent.click(within(card(1)).getByRole('button', { name: 'G7' }));
 
-    await screen.findByRole('region', { name: 'G7 の札' });
+    await screen.findByRole('region', { name: 'G7 の解説' });
     expect(screen.queryByRole('region', { name: /埋める候補/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /をこの枠に入れる$/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /に替える$/ })).not.toBeInTheDocument();
     await act(async () => {
       release();
       await held;
     });
-    await screen.findByRole('region', { name: '選んだ枠を埋める候補（4 拍）' });
+    await screen.findByRole('region', { name: '選んだコードを替える候補（4 拍）' });
   });
 
   it('plays the slot before, a candidate and the slot after on trial', async () => {
@@ -312,7 +306,7 @@ describe('ProgressionScreen slot fill', () => {
     render(<ProgressionScreen createAudioContext={audio.create} />);
     plan();
     fireEvent.click(within(card(1)).getByRole('button', { name: 'まだ選んでいない' }));
-    const trial = await screen.findByRole('button', { name: 'F をこの枠で聴く' });
+    const trial = await screen.findByRole('button', { name: 'F に替えて聴く' });
 
     fireEvent.click(trial);
 
@@ -323,7 +317,7 @@ describe('ProgressionScreen slot fill', () => {
       expect.closeTo(3.717),
       expect.closeTo(6.383),
     ]);
-    const f = within(screen.getByRole('list', { name: 'この枠のダイアトニックの候補' }))
+    const f = within(screen.getByRole('list', { name: 'このコードのダイアトニックの候補' }))
       .getAllByRole('listitem')
       .at(1);
     expect(within(f ?? document.body).getByText('聴いている')).toBeInTheDocument();
@@ -337,7 +331,7 @@ describe('ProgressionScreen slot fill', () => {
     stubServer({ ...answers, '/progressions/slot-candidates': () => ({ groups: betweenCAndG7 }) });
     render(<ProgressionScreen />);
     fireEvent.click(screen.getByRole('tab', { name: '計画' }));
-    const addUnchosen = screen.getByRole('button', { name: 'まだ選んでいない枠を足す' });
+    const addUnchosen = screen.getByRole('button', { name: 'まだ選んでいないコードを足す' });
     fireEvent.click(addUnchosen);
     fireEvent.click(addUnchosen);
     fireEvent.click(addUnchosen);
@@ -346,21 +340,21 @@ describe('ProgressionScreen slot fill', () => {
       within(screen.getByRole('complementary')).getByRole('heading', { level: 2 });
     fireEvent.click(within(card(1)).getByRole('button', { name: 'まだ選んでいない' }));
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Dm7 をこの枠に入れる' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Dm7 に替える' }));
 
     expect(chosen()).toEqual(['false', 'false', 'true']);
-    expect(heading()).toHaveTextContent('3 番目の枠 まだ選んでいない');
+    expect(heading()).toHaveTextContent('3 番目 まだ選んでいない');
     // The candidates it was on go until the new slot's come; the focus stays on the panel.
     expect(heading()).toHaveFocus();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'F をこの枠に入れる' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'F に替える' }));
 
     expect(chosen()).toEqual(['true', 'false', 'false']);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Em をこの枠に入れる' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Em に替える' }));
 
     expect(chosen()).toEqual(['true', 'false', 'false']);
-    expect(heading()).toHaveTextContent('1 番目の枠 Em');
+    expect(heading()).toHaveTextContent('1 番目 Em');
     expect(cards().map((c) => within(c).getAllByRole('button')[0]?.textContent)).toEqual([
       'Em',
       'Dm7',

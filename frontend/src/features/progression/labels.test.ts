@@ -121,7 +121,7 @@ describe('footprintRows', () => {
 
     // The term says where the resolution goes from, so that it is not the word again (#252, D5).
     expect(term(candidateRows(g7))).toBe('末尾から');
-    expect(term(footprintRows(g7))).toBe('前の枠から');
+    expect(term(footprintRows(g7))).toBe('前のコードから');
   });
 });
 
