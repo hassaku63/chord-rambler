@@ -89,7 +89,7 @@ test('a sketch started from the Pachelbel pattern names it under the chord row',
 
   const stocks = page.getByRole('list', { name: '定番の進行' });
   await expect(stocks.getByRole('listitem')).toHaveCount(1);
-  await expect(stocks).toContainText('Pachelbel（1〜8 小節目）');
+  await expect(stocks).toContainText('Pachelbel（1〜8 番目）');
   await expect(
     stocks.getByRole('link', { name: /^Open Music Theory, The Pachelbel progression/ }),
   ).toHaveAttribute('href', 'https://openmusictheory.github.io/popRockHarmony-pachelbel.html');
@@ -99,5 +99,5 @@ test('a sketch started from the Pachelbel pattern names it under the chord row',
   await tiles.nth(7).click();
   await page.keyboard.press('Delete');
   await expect(tiles).toHaveCount(7);
-  await expect(stocks).toContainText('Pachelbel（1〜4 小節目）');
+  await expect(stocks).toContainText('Pachelbel（1〜4 番目）');
 });
