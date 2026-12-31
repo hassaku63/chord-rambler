@@ -1,13 +1,11 @@
 package httpapi_test
 
 import (
-	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
-	"github.com/hassaku63/chord-rambler/backend/internal/catalog"
 	"github.com/hassaku63/chord-rambler/backend/internal/httpapi"
 )
 
@@ -16,11 +14,7 @@ import (
 // check does not.
 func benchmarkRoute(b *testing.B, path, body string) {
 	b.Helper()
-	transitions, err := catalog.LoadFunctionTransitions()
-	if err != nil {
-		b.Fatalf("loading the catalogue: %v", err)
-	}
-	handler := httpapi.NewHandler(httpapi.Deps{Logger: slog.New(slog.DiscardHandler), Transitions: transitions})
+	handler := httpapi.NewHandler(serverDeps(b))
 	b.ReportAllocs()
 	for b.Loop() {
 		rec := httptest.NewRecorder()

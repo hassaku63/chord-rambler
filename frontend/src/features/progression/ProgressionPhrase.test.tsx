@@ -4,8 +4,8 @@ import { stubServer, world } from '@/test/standInServer';
 import { ProgressionScreen } from './ProgressionScreen';
 
 function addChord(name: string) {
-  fireEvent.change(screen.getByRole('textbox', { name: '和音名' }), { target: { value: name } });
-  fireEvent.click(screen.getByRole('button', { name: '枠を足す' }));
+  fireEvent.change(screen.getByRole('textbox', { name: 'コード名' }), { target: { value: name } });
+  fireEvent.click(screen.getByRole('button', { name: 'コードを足す' }));
 }
 
 function lengths(select: HTMLElement | undefined): number[] {
@@ -26,7 +26,7 @@ describe('ProgressionScreen and the phrase', () => {
     addChord('Dm7');
     fireEvent.change(screen.getByRole('combobox', { name: '長さ' }), { target: { value: '15' } });
 
-    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいない枠を足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいないコードを足す' }));
 
     const cards = within(screen.getByRole('list', { name: '進行' })).getAllByRole('listitem');
     expect(within(cards[1] ?? document.body).getByRole('combobox', { name: '長さ' })).toHaveValue(
@@ -59,7 +59,7 @@ describe('ProgressionScreen and the phrase', () => {
       target: { value: '16' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Dm7 の枠を消す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dm7 を消す' }));
 
     const strip = screen.getByRole('list', { name: '進行' });
     // The server reads Fm only when no slot crosses into the next phrase.
@@ -67,7 +67,7 @@ describe('ProgressionScreen and the phrase', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(lengths(screen.getAllByRole('combobox', { name: '長さ' })[1])).toEqual([1, 2, 3, 4]);
     expect(screen.getAllByRole('combobox', { name: '長さ' })[1]).toHaveValue('4');
-    expect(screen.getByText('Fm の枠を 4 拍に縮めました（フレーズをまたぐため）。')).toHaveRole(
+    expect(screen.getByText('Fm を 4 拍に縮めました（フレーズをまたぐため）。')).toHaveRole(
       'status',
     );
     await screen.findByRole('heading', { name: '他の候補（末尾に足す、4 拍）' });
@@ -91,7 +91,7 @@ describe('ProgressionScreen and the phrase', () => {
     fireEvent.click(add);
 
     expect(screen.getByRole('button', { name: 'F を足す' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'F を試聴する' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'F を聴く' })).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: 'F を足す' }));
     expect(
       within(screen.getByRole('list', { name: '進行' })).getAllByRole('listitem'),

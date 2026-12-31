@@ -38,11 +38,12 @@ export function SlotFill({ progression, selected, playback, onFill }: Props) {
   return (
     <CandidateList
       words={{
-        heading: `選んだ枠を埋める候補（${slot.beats} 拍）`,
-        list: (kind) => `この枠の${kind}の候補`,
-        add: 'この枠に入れる',
+        heading: `選んだコードを替える候補（${slot.beats} 拍）`,
+        list: (kind) => `このコードの${kind}の候補`,
+        add: '替える',
+        addName: (chord) => `${chord} に替える`,
         addIsPrimary: true,
-        trial: (chord) => `${chord} をこの枠で試聴する`,
+        trial: (chord) => `${chord} に替えて聴く`,
       }}
       groups={candidates.groups}
       marksOf={slotCandidateMarks}

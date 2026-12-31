@@ -6,7 +6,7 @@ import (
 	"github.com/hassaku63/chord-rambler/backend/internal/catalog"
 )
 
-// Basis is the kind of knowledge a fact rests on (根拠の種類 in
+// Basis is the kind of knowledge a fact rests on (`Basis` in
 // docs/glossary.md). The text says a fact in the words its basis allows
 // (docs/architecture/explanations.md). The zero value is none of them: a
 // label that never set its basis shows as Basis(0).
@@ -29,6 +29,9 @@ const (
 	// such as how often one function moves to another. It is said as a
 	// frequency, never as right or wrong.
 	Convention
+	// Association is a link between an impression and a harmonic means that
+	// a catalogue holds with its source (連想), said as a tendency only.
+	Association
 )
 
 // String returns the name of the constant, for tests and logs. The words
@@ -43,6 +46,8 @@ func (b Basis) String() string {
 		return "School"
 	case Convention:
 		return "Convention"
+	case Association:
+		return "Association"
 	default:
 		return fmt.Sprintf("Basis(%d)", int(b))
 	}
@@ -57,6 +62,8 @@ func basisOfGrounds(g catalog.Grounds) Basis {
 	switch g {
 	case catalog.Convention:
 		return Convention
+	case catalog.Association:
+		return Association
 	case 0:
 		return 0
 	}

@@ -45,6 +45,13 @@ describe('parseProgressionReading', () => {
     resolution: { basis: 'school', resolution: 'expected' },
     cadence: { basis: 'school', cadence: 'none' },
     tensionCautions: { basis: 'school', cautions: [{ tension: 'P11', chordTone: 'M3' }] },
+    explanation: {
+      mechanism: [
+        { basis: 'school', text: 'G（V）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。' },
+        { basis: 'school', text: 'G は F♯ の半音上にあり、重ねると濁りやすい。' },
+      ],
+      impression: [],
+    },
   };
   const d7 = {
     ...bare,
@@ -59,6 +66,7 @@ describe('parseProgressionReading', () => {
       { content: 'none' },
       { content: 'unchosen', roleFit: { basis: 'school', fit: 'undecided' } },
     ],
+    stocks: [],
   };
 
   it('accepts the body the contract describes, leaving out what is absent', () => {
@@ -72,19 +80,27 @@ describe('parseProgressionReading', () => {
   });
 
   it('keeps an identifier the contract does not list yet', () => {
-    const body = { slots: [{ ...d7, cadence: { basis: 'association', cadence: 'picardy' } }] };
+    const body = {
+      slots: [{ ...d7, cadence: { basis: 'hunch', cadence: 'picardy' } }],
+      stocks: [],
+    };
 
     expect(parseProgressionReading(body)).toEqual(body);
   });
 
-  it.each(['chord', 'members', 'reading', 'resolution', 'cadence', 'tensionCautions'])(
-    'rejects a slot with a chord without %s',
-    (name) => {
-      const slot = Object.fromEntries(Object.entries(d7).filter(([field]) => field !== name));
+  it.each([
+    'chord',
+    'members',
+    'reading',
+    'resolution',
+    'cadence',
+    'tensionCautions',
+    'explanation',
+  ])('rejects a slot with a chord without %s', (name) => {
+    const slot = Object.fromEntries(Object.entries(d7).filter(([field]) => field !== name));
 
-      expect(() => parseProgressionReading({ slots: [slot] })).toThrow(`slots[0].${name}`);
-    },
-  );
+    expect(() => parseProgressionReading({ slots: [slot] })).toThrow(`slots[0].${name}`);
+  });
 
   it.each([
     { name: 'null', body: null },
@@ -197,7 +213,7 @@ describe('parseCandidateGroups', () => {
       modes: [],
       fromParallelMinor: false,
     },
-    explanation: { mechanism: [] },
+    explanation: { mechanism: [], impression: [] },
   };
   const explanation = {
     brief: { basis: 'school', text: '動き出す（サブドミナント）' },
@@ -205,6 +221,7 @@ describe('parseCandidateGroups', () => {
       { basis: 'school', text: 'ダイアトニックの和音で、サブドミナントとして働き、動き出す。' },
       { basis: 'computation', text: '前の和音から、根音が完全 4 度上へ動く。' },
     ],
+    impression: [],
   };
   const full = {
     ...bare,
@@ -245,7 +262,7 @@ describe('parseCandidateGroups', () => {
       name: 'a sentence without basis',
       body: bodyOf({
         ...bare,
-        explanation: { mechanism: [{ text: '前の和音との共通音はない。' }] },
+        explanation: { mechanism: [{ text: '前の和音との共通音はない。' }], impression: [] },
       }),
     },
     {
@@ -290,6 +307,15 @@ describe('parseVariations', () => {
     },
     tensionCautions: { basis: 'school', cautions: [] },
     outOfKey: { basis: 'computation', notes: [] },
+    explanation: {
+      mechanism: [
+        {
+          basis: 'school',
+          text: 'ダイアトニックの和音で、ドミナントとして働き、トニックへ向かう緊張を作る。',
+        },
+      ],
+      impression: [],
+    },
   };
 
   it('accepts the body the contract describes', () => {
@@ -304,6 +330,13 @@ describe('parseVariations', () => {
       body: { variations: [{ ...g, members: { basis: 'definition', notes: [7] } }] },
     },
     { name: 'no outOfKey', body: { variations: [{ ...g, outOfKey: undefined }] } },
+    { name: 'no explanation', body: { variations: [{ ...g, explanation: undefined }] } },
+    {
+      name: 'a sentence without text',
+      body: {
+        variations: [{ ...g, explanation: { mechanism: [{ basis: 'school' }], impression: [] } }],
+      },
+    },
   ])('rejects $name', ({ body }) => {
     expect(() => parseVariations(body)).toThrow('unexpected body');
   });
@@ -326,6 +359,7 @@ describe('parseSlotCandidateGroups', () => {
       mechanism: [
         { basis: 'school', text: 'ダイアトニックの和音で、サブドミナントとして働き、動き出す。' },
       ],
+      impression: [],
     },
   };
   const full = {

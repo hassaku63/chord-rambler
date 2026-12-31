@@ -1,11 +1,18 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import type { SketchMenuItem } from './SketchMenu';
 import { SketchMenu } from './SketchMenu';
+import { useMenuButton } from './useMenuButton';
+
+/** The menu with its keys and focus, as the screen holds them. */
+function Held({ items }: { items: SketchMenuItem[] }) {
+  return <SketchMenu items={items} menu={useMenuButton()} />;
+}
 
 function menu(disabled = false) {
   const actions = { copy: vi.fn(), duplicate: vi.fn(), remove: vi.fn() };
   render(
-    <SketchMenu
+    <Held
       items={[
         { label: '複製する', onSelect: actions.duplicate },
         { label: 'コード進行をコピー', onSelect: actions.copy, disabled },

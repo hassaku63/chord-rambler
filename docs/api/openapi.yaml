@@ -25,8 +25,8 @@ paths:
   /progressions/readings:
     post:
       operationId: readProgression
-      summary: The reading of every slot of a progression
-      description: "Reads the progression in its key and answers with one reading per slot, in the order of the slots. Each label carries the kind of knowledge it rests on (basis). No sentences are returned."
+      summary: The reading of every slot of a progression, and the stock progressions in it
+      description: "Reads the progression in its key and answers with one reading per slot, in the order of the slots, and the stock progressions found in it (stocks). Each label carries the kind of knowledge it rests on (basis). A slot with a chord carries its explanation: the sentences made from its labels, each with its basis."
       requestBody:
         required: true
         content:
@@ -35,7 +35,7 @@ paths:
               $ref: "#/components/schemas/Progression"
       responses:
         "200":
-          description: The readings of the slots.
+          description: The readings of the slots and the stock progressions found.
           content:
             application/json:
               schema:
@@ -178,7 +178,7 @@ paths:
     post:
       operationId: getVariations
       summary: The variations of a chord
-      description: "Answers with the variations of the chord in the major key, as query.Variations gives them: the fixed list for the quality of its triad, on the root of the chord and with no bass. The bass of the chord is not looked at."
+      description: "Answers with the variations of the chord in the major key, as query.Variations gives them: the fixed list for the quality of its triad, on the root of the chord and with no bass. The bass of the chord is not looked at. Each variation carries its explanation: the sentences made from its labels, each with its basis."
       requestBody:
         required: true
         content:
@@ -260,17 +260,45 @@ components:
       enum: [stable, link, prepare, rise, resolve, close, spread, float, wistful, linger]
     Basis:
       type: string
-      description: The kind of knowledge a label rests on.
-      enum: [definition, computation, school, convention]
+      description: The kind of knowledge a label rests on. association is only that of an impression.
+      enum: [definition, computation, school, convention, association]
     ProgressionReading:
       type: object
-      required: [slots]
+      required: [slots, stocks]
       properties:
         slots:
           type: array
           description: One reading per slot, in the order of the slots.
           items:
             $ref: "#/components/schemas/SlotReading"
+        stocks:
+          type: array
+          description: "The stock progressions found in the progression (docs/architecture/theory-conventions.md, 9), from the left, without overlaps. Empty when there is none."
+          items:
+            $ref: "#/components/schemas/StockLabel"
+    StockLabel:
+      type: object
+      description: "A run of slots whose chords match a stock progression of the catalogue: by degree and triad, sevenths and tensions not looked at. The name is said without a style (docs/architecture/explanations.md). Its basis is convention."
+      required: [basis, first, last, name, variant, source]
+      properties:
+        basis:
+          $ref: "#/components/schemas/Basis"
+        first:
+          type: integer
+          minimum: 0
+          description: The index of the first slot of the run, in the order of the slots.
+        last:
+          type: integer
+          minimum: 0
+          description: The index of the last slot of the run; never less than first.
+        name:
+          type: string
+          description: The name of the stock progression, as the source writes it.
+        variant:
+          type: boolean
+          description: Whether the run matches a variant the source writes out, not the progression itself.
+        source:
+          $ref: "#/components/schemas/ImpressionSource"
     SlotReading:
       description: "The labels of one slot, in one of two shapes told apart by content: a slot with a chord, or a slot with no chord (none sounds nothing, unchosen has no chord chosen yet)."
       oneOf:
@@ -285,7 +313,7 @@ components:
     ChordSlotReading:
       type: object
       description: "The labels of a slot with a chord. The chord's labels are always there; the Roman numeral, the notes outside the key (outOfKey: the members, tensions included and the bass not, whose spelling is not in the scale of the key, as for a variation) and the role fit only when they apply."
-      required: [content, chord, members, reading, resolution, cadence, tensionCautions]
+      required: [content, chord, members, reading, resolution, cadence, tensionCautions, explanation]
       properties:
         content:
           type: string
@@ -308,6 +336,10 @@ components:
           $ref: "#/components/schemas/NotesLabel"
         roleFit:
           $ref: "#/components/schemas/RoleFitLabel"
+        explanation:
+          description: "The sentences made from the labels of the slot. Its resolution sentence says how the chord of the slot before goes on to this one, as a candidate's does (from the resolution of the slot before); none for the first slot or when the slot before holds no chord."
+          allOf:
+            - $ref: "#/components/schemas/ChordExplanation"
     NoChordSlotReading:
       type: object
       description: "The labels of a slot with no chord: only the role fit, if any. Content is the slot's content as the request gave it."
@@ -543,7 +575,7 @@ components:
     CandidateExplanation:
       type: object
       description: "The sentences made from the labels of Candidate (docs/architecture/explanations.md), in Japanese. A SlotCandidate's explanation is made from these labels too, not from nextResolution, nextCadence or roleFit."
-      required: [mechanism]
+      required: [mechanism, impression]
       properties:
         brief:
           description: "One fact, from the same labels as the mechanism, short enough to show on a branch (docs/architecture/explanations.md, 枝の一言). Its text is a phrase with no full stop. Every candidate carries one unless no label gives one."
@@ -554,14 +586,59 @@ components:
           description: "One sentence for each label that gives one, in this order: reading (the kind and the function), resolution, cadence, rootMotion, commonTones, preference. The other labels give none. Empty when no label gives one."
           items:
             $ref: "#/components/schemas/Sentence"
+        impression:
+          type: array
+          description: "The expected impression, apart from the mechanism: one sentence for each entry of the catalogue of associations for the cadence of the candidate, in the order of the catalogue. Empty when the candidate makes no cadence or the cadence has no entry; never a sentence with no entry behind it."
+          items:
+            $ref: "#/components/schemas/Impression"
+    ChordExplanation:
+      type: object
+      description: "The sentences made from the labels of a chord that is not a candidate: the chord of a slot, or a variation (docs/architecture/explanations.md), in Japanese. It has no brief."
+      required: [mechanism, impression]
+      properties:
+        mechanism:
+          type: array
+          description: "One sentence for each label that gives one, in this order: reading (the kind and the function; the members instead for a chord read as facts only), the resolution from the chord before, cadence, one for each tension caution, outOfKey. A variation has no resolution or cadence. No caution gives no sentence of a caution. Every chord has at least the sentence of its kind or of its members."
+          items:
+            $ref: "#/components/schemas/Sentence"
+        impression:
+          type: array
+          description: "The expected impression, apart from the mechanism: one sentence for each entry of the catalogue of associations for the cadence of the slot, in the order of the catalogue. Empty when the slot makes no cadence or the cadence has no entry. Always empty for a variation, which has no cadence."
+          items:
+            $ref: "#/components/schemas/Impression"
     Sentence:
       type: object
-      description: "A sentence of an explanation and the basis of the label it is made from. It ends in the way docs/architecture/explanations.md (根拠の種類ごとの言い方) allows for its basis."
+      description: "A sentence of an explanation and the basis of the label it is made from. It ends in the way docs/architecture/explanations.md (`Basis` ごとの言い方) allows for its basis."
       required: [basis, text]
       properties:
         basis:
           $ref: "#/components/schemas/Basis"
         text:
+          type: string
+    Impression:
+      type: object
+      description: "A sentence of the expected impression (docs/architecture/explanations.md, 連想), said as a tendency within the style of the entry it is made from, with the source of that entry. The sentence is in words of its own, not copied from the source. Its basis is association."
+      required: [basis, text, style, source]
+      properties:
+        basis:
+          $ref: "#/components/schemas/Basis"
+        text:
+          type: string
+        style:
+          type: string
+          description: The style the source limits the impression to.
+          enum: [classical]
+        source:
+          $ref: "#/components/schemas/ImpressionSource"
+    ImpressionSource:
+      type: object
+      description: The document the entry of a catalogue comes from, for an impression or a stock progression.
+      required: [url, title]
+      properties:
+        url:
+          type: string
+          format: uri
+        title:
           type: string
     BranchLabel:
       type: object
@@ -664,7 +741,7 @@ components:
     Variation:
       type: object
       description: A chord on the same root, with no bass, whose sixth, seventh, sus or tension differs, and its labels.
-      required: [chord, isInput, members, reading, tensionCautions, outOfKey]
+      required: [chord, isInput, members, reading, tensionCautions, outOfKey, explanation]
       properties:
         chord:
           $ref: "#/components/schemas/ChordNameLabel"
@@ -679,6 +756,8 @@ components:
           $ref: "#/components/schemas/TensionCautionsLabel"
         outOfKey:
           $ref: "#/components/schemas/NotesLabel"
+        explanation:
+          $ref: "#/components/schemas/ChordExplanation"
     NotesLabel:
       type: object
       description: "Note names with their spelling: the members of a chord from the root (definition), or the members outside the scale of the key (computation). A variation's outOfKey is empty when there are none; a slot's is absent instead."

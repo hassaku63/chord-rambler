@@ -71,6 +71,15 @@ describe('useCopyShortcut', () => {
     expect(copy).not.toHaveBeenCalled();
   });
 
+  it('takes the key of C on a layout that types no Latin letter there, and not a Latin j there', () => {
+    const copy = vi.fn();
+    renderHook(() => useCopyShortcut(true, copy));
+    pressCopy(document.body, { key: 'j', code: 'KeyC' });
+    expect(copy).not.toHaveBeenCalled();
+    pressCopy(document.body, { key: 'с', code: 'KeyC' });
+    expect(copy).toHaveBeenCalledTimes(1);
+  });
+
   it('takes ⌘C on an Apple device', () => {
     const agent = vi
       .spyOn(navigator, 'userAgent', 'get')

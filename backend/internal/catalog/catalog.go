@@ -15,7 +15,7 @@ import (
 var ErrInvalid = errors.New("invalid catalogue")
 
 // Grounds is the kind of knowledge an entry of a catalogue rests on
-// (docs/architecture/explanations.md, "根拠の種類ごとの言い方"). The zero value
+// (docs/architecture/explanations.md, "`Basis` ごとの言い方"). The zero value
 // is never returned by a loader.
 type Grounds int
 
@@ -24,6 +24,9 @@ const (
 	// Convention is a preference of a style: said as a frequency, never as
 	// right or wrong.
 	Convention Grounds = iota + 1
+	// Association is a link a source makes between an impression and a
+	// harmonic means: said as a tendency, never outright.
+	Association
 )
 
 // String returns the name of the constant, for tests and logs.
@@ -31,13 +34,16 @@ func (g Grounds) String() string {
 	switch g {
 	case Convention:
 		return "Convention"
+	case Association:
+		return "Association"
 	default:
 		return fmt.Sprintf("Grounds(%d)", int(g))
 	}
 }
 
 // Style is the range of music a source limits what it says to. The zero
-// value is never returned by a loader.
+// value is never returned by a loader, but for the source of a stock
+// progression, whose name is said without a style (StockEntry).
 type Style int
 
 // The styles a source may be limited to.
@@ -57,10 +63,14 @@ func (s Style) String() string {
 }
 
 // Source is where the data of a catalogue comes from: the address of the
-// document, the version of it that was read, and the style the document
-// limits what it says to.
+// document, the version of it that was read (for a web page with no fixed
+// version, the date it was read), and the style the document limits what it
+// says to. The source of a stock progression has no style (StockEntry).
 type Source struct {
-	URL     string
+	URL string
+	// Title names the document; the catalogue of associations needs it, as
+	// the screen names the source with it.
+	Title   string
 	Version string
 	Style   Style
 }

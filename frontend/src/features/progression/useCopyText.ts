@@ -1,3 +1,4 @@
+import type { ClipboardEvent } from 'react';
 import { useState } from 'react';
 
 /** What came of the last copy, for the text it was made for. */
@@ -51,5 +52,23 @@ export function useCopyText(text: string, write: WriteText = writeToClipboard) {
     }
     written.then(done({ state: 'copied' }), done({ state: 'failed', text: target }));
   };
-  return { note, copy };
+  /**
+   * The field shown after a refusal was copied from by hand (#366): the text
+   * chosen in it is written by the page, so that it is copied even though the
+   * field goes, and the note says it was copied. False when nothing is chosen.
+   */
+  const copiedByHand = (e: ClipboardEvent<HTMLTextAreaElement>): boolean => {
+    const field = e.currentTarget;
+    const chosen = field.value.slice(field.selectionStart, field.selectionEnd);
+    if (chosen === '') {
+      return false;
+    }
+    e.clipboardData.setData('text/plain', chosen);
+    e.preventDefault();
+    setNote({ state: 'copied' });
+    return true;
+  };
+  /** The field shown after a refusal is put away without copying. */
+  const dismiss = () => setNote(IDLE);
+  return { note, copy, copiedByHand, dismiss };
 }

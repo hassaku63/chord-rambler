@@ -23,7 +23,7 @@ function candidate(name: string, numeral: string, kind = 'diatonic', branch = fa
     roman: { basis: 'computation', numeral },
     members: { basis: 'definition', notes: [] },
     reading: { basis: 'school', kind, function: 'none', modes: [], fromParallelMinor: false },
-    explanation: { mechanism: [] },
+    explanation: { mechanism: [], impression: [] },
     ...(branch ? { branch: { basis: 'school', index: 1, seat: kind } } : {}),
   };
 }
@@ -69,9 +69,18 @@ describe('representativeOf', () => {
   });
 
   it('marks the chord the engine chose for a function', () => {
-    expect(representativeOf(seated('tonic'))).toBe('T の代表');
-    expect(representativeOf(seated('subdominant'))).toBe('S の代表');
-    expect(representativeOf(seated('dominant'))).toBe('D の代表');
+    expect(representativeOf(seated('tonic'))).toEqual({
+      label: 'T の代表',
+      meaning: 'エンジンがトニックの中から選んだ 1 つ',
+    });
+    expect(representativeOf(seated('subdominant'))).toEqual({
+      label: 'S の代表',
+      meaning: 'エンジンがサブドミナントの中から選んだ 1 つ',
+    });
+    expect(representativeOf(seated('dominant'))).toEqual({
+      label: 'D の代表',
+      meaning: 'エンジンがドミナントの中から選んだ 1 つ',
+    });
   });
 
   it('marks no chord outside a seat of a function, nor one the engine did not choose', () => {
@@ -122,6 +131,12 @@ describe('the keys of the editing area', () => {
 
   it('reads Cmd+Z as undo', () => {
     expect(commandOf({ ...press('z'), metaKey: true })).toEqual({ kind: 'undo' });
+  });
+
+  it('reads Cmd+Z as undo on a layout that types no Latin letter there (#366)', () => {
+    expect(commandOf({ ...press('я'), code: 'KeyZ', metaKey: true })).toEqual({
+      kind: 'undo',
+    });
   });
 
   it.each([
@@ -187,6 +202,7 @@ describe('the notes held from the chord before', () => {
     resolution: { basis: 'school', resolution: 'none' },
     cadence: { basis: 'school', cadence: 'none' },
     tensionCautions: { basis: 'school', cautions: [] },
+    explanation: { mechanism: [], impression: [] },
   });
   const progression = {
     key: 'C',
@@ -267,6 +283,29 @@ describe('the notes held from the chord before', () => {
     },
   ])('holds $want for $what', ({ pad, index, read, want }) => {
     expect(detailOf(pad, index, progression, read, none)?.held).toEqual(want);
+  });
+
+  it("names a rest N.C. with its plain word, and the rows in the sketch screen's words (#375)", () => {
+    expect(detailOf(null, 1, progression, reading, none)?.title).toBe('N.C.（休み）（2 番目）');
+    const outside = {
+      state: 'read',
+      reading: {
+        slots: [
+          chord(['A', 'C', 'E']),
+          { content: 'none' },
+          chord(['C', 'E', 'G']),
+          {
+            ...chord(['F', 'A', 'C']),
+            resolution: { basis: 'school', resolution: 'expected' },
+            outOfKey: { basis: 'computation', notes: ['A♭'] },
+          },
+        ],
+      },
+    } as unknown as ReadingState;
+    const terms = detailOf(null, 3, progression, outside, none)?.rows.map((r) => r.term) ?? [];
+    expect(terms).toEqual(expect.arrayContaining(['次のコードへ', 'ダイアトニックでない音']));
+    expect(terms).not.toEqual(expect.arrayContaining(['次の枠へ']));
+    expect(terms).not.toEqual(expect.arrayContaining(['調の外の音']));
   });
 });
 

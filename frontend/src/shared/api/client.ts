@@ -1,4 +1,15 @@
 import type { components } from './schema.gen';
+import {
+  arrayAt,
+  fieldsAt,
+  integerAt,
+  labelAt,
+  oneStringLabel,
+  stringAt,
+  UnexpectedBody,
+} from './fields';
+import type { StockLabel } from './stock';
+import { parseStock } from './stock';
 
 /** The server's status and version, as the contract defines it. */
 export type Health = components['schemas']['Health'];
@@ -63,9 +74,14 @@ type OpenTagged<T, Tag extends keyof T> = T extends unknown
 export type SlotReading = OpenTagged<components['schemas']['SlotReading'], 'content'>;
 /** The labels of a slot with a chord: the chord's labels are always there. */
 type ChordSlotReading = Extract<SlotReading, { content: 'chord' }>;
-/** The readings of a progression's slots, in the order of the slots. */
-export type ProgressionReading = Omit<components['schemas']['ProgressionReading'], 'slots'> & {
+export type { StockLabel } from './stock';
+/** The readings of a progression's slots, in the order of the slots, and its stock progressions. */
+export type ProgressionReading = Omit<
+  components['schemas']['ProgressionReading'],
+  'slots' | 'stocks'
+> & {
   slots: SlotReading[];
+  stocks: StockLabel[];
 };
 /** A problem document (RFC 9457). */
 export type Problem = components['schemas']['Problem'];
@@ -200,53 +216,6 @@ async function post(path: string, payload: unknown, signal?: AbortSignal) {
   return { ok: response.ok, body };
 }
 
-type Fields = Record<string, unknown>;
-
-function isFields(value: unknown): value is Fields {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-class UnexpectedBody extends Error {
-  constructor(where: string) {
-    super(`the server answered with an unexpected body (${where})`);
-  }
-}
-
-function fieldsAt(value: unknown, where: string): Fields {
-  if (!isFields(value)) {
-    throw new UnexpectedBody(where);
-  }
-  return value;
-}
-
-function stringAt(fields: Fields, name: string, where: string): string {
-  const value = fields[name];
-  if (typeof value !== 'string') {
-    throw new UnexpectedBody(`${where}.${name}`);
-  }
-  return value;
-}
-
-function arrayAt(fields: Fields, name: string, where: string): unknown[] {
-  const value = fields[name];
-  if (!Array.isArray(value)) {
-    throw new UnexpectedBody(`${where}.${name}`);
-  }
-  return value;
-}
-
-/** A label's fields and its basis, which every label carries. */
-function labelAt(value: unknown, where: string): { fields: Fields; basis: string } {
-  const fields = fieldsAt(value, where);
-  return { fields, basis: stringAt(fields, 'basis', where) };
-}
-
-/** A label whose one other field is a string: chord, roman, resolution, cadence, roleFit. */
-function oneStringLabel<N extends string>(value: unknown, name: N, where: string) {
-  const { fields, basis } = labelAt(value, where);
-  return { basis, [name]: stringAt(fields, name, where) } as { basis: string } & Record<N, string>;
-}
-
 function parseChordReadingLabel(value: unknown, where: string) {
   const { fields, basis } = labelAt(value, where);
   const modes = arrayAt(fields, 'modes', where).map((mode, i) => {
@@ -311,6 +280,7 @@ function parseSlotReading(value: unknown, where: string): SlotReading {
     resolution: oneStringLabel(fields.resolution, 'resolution', at('resolution')),
     cadence: oneStringLabel(fields.cadence, 'cadence', at('cadence')),
     tensionCautions: parseTensionCautionsLabel(fields.tensionCautions, at('tensionCautions')),
+    explanation: parseChordExplanation(fields.explanation, at('explanation')),
     ...roleFit,
   };
   if ('roman' in fields) slot.roman = oneStringLabel(fields.roman, 'numeral', at('roman'));
@@ -327,6 +297,7 @@ export function parseProgressionReading(body: unknown): ProgressionReading {
   const fields = fieldsAt(body, 'body');
   return {
     slots: arrayAt(fields, 'slots', 'body').map((slot, i) => parseSlotReading(slot, `slots[${i}]`)),
+    stocks: arrayAt(fields, 'stocks', 'body').map((s, i) => parseStock(s, `stocks[${i}]`)),
   };
 }
 
@@ -376,6 +347,33 @@ function parseCandidate(value: unknown, where: string): Candidate {
   return candidate;
 }
 
+/** The explanation of a slot's chord or of a variation: the mechanism and the impressions. */
+function parseChordExplanation(value: unknown, where: string): Variation['explanation'] {
+  const fields = fieldsAt(value, where);
+  const mechanism = arrayAt(fields, 'mechanism', where);
+  return {
+    mechanism: mechanism.map((s, i) => parseSentence(s, `${where}.mechanism[${i}]`)),
+    impression: arrayAt(fields, 'impression', where).map((s, i) =>
+      parseImpression(s, `${where}.impression[${i}]`),
+    ),
+  };
+}
+
+/** An impression: a sentence, the style it is said within, and its source. */
+function parseImpression(value: unknown, where: string) {
+  const { fields, basis } = labelAt(value, where);
+  const source = fieldsAt(fields.source, `${where}.source`);
+  return {
+    basis,
+    text: stringAt(fields, 'text', where),
+    style: stringAt(fields, 'style', where),
+    source: {
+      url: stringAt(source, 'url', `${where}.source`),
+      title: stringAt(source, 'title', `${where}.source`),
+    },
+  };
+}
+
 /** A sentence of an explanation: its text and the basis of the label it is made from. */
 function parseSentence(value: unknown, where: string) {
   const { fields, basis } = labelAt(value, where);
@@ -385,13 +383,10 @@ function parseSentence(value: unknown, where: string) {
 /** The explanation of a candidate: the mechanism, and the brief when there is one. */
 function parseExplanation(value: unknown, where: string): Candidate['explanation'] {
   const fields = fieldsAt(value, where);
-  const mechanism = arrayAt(fields, 'mechanism', where).map((sentence, i) =>
-    parseSentence(sentence, `${where}.mechanism[${i}]`),
-  );
-  if (!('brief' in fields)) {
-    return { mechanism };
-  }
-  return { brief: parseSentence(fields.brief, `${where}.brief`), mechanism };
+  const { mechanism, impression } = parseChordExplanation(value, where);
+  return 'brief' in fields
+    ? { brief: parseSentence(fields.brief, `${where}.brief`), mechanism, impression }
+    : { mechanism, impression };
 }
 
 function parseSlotCandidate(value: unknown, where: string): SlotCandidate {
@@ -477,16 +472,9 @@ export function parseVariations(body: unknown): Variation[] {
       reading: parseChordReadingLabel(variation.reading, at('reading')),
       tensionCautions: parseTensionCautionsLabel(variation.tensionCautions, at('tensionCautions')),
       outOfKey: parseNotesLabel(variation.outOfKey, at('outOfKey')),
+      explanation: parseChordExplanation(variation.explanation, at('explanation')),
     };
   });
-}
-
-function integerAt(fields: Fields, name: string, where: string): number {
-  const value = fields[name];
-  if (typeof value !== 'number' || !Number.isInteger(value)) {
-    throw new UnexpectedBody(`${where}.${name}`);
-  }
-  return value;
 }
 
 /** Turns an unknown body into the notes of a progression, or throws. */

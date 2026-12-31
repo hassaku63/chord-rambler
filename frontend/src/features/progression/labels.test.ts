@@ -24,14 +24,15 @@ const fm7: Extract<SlotReading, { content: 'chord' }> = {
   resolution: { basis: 'school', resolution: 'none' },
   cadence: { basis: 'school', cadence: 'none' },
   tensionCautions: { basis: 'school', cautions: [] },
+  explanation: { mechanism: [], impression: [] },
 };
 
 describe('labelRows', () => {
   it('names the notes outside the key in one row, in the order the server gives them', () => {
     const slot = { ...fm7, outOfKey: { basis: 'computation', notes: ['A♭', 'E♭'] } };
 
-    expect(labelRows(slot).find((row) => row.term === '調の外の音')).toEqual({
-      term: '調の外の音',
+    expect(labelRows(slot).find((row) => row.term === 'ダイアトニックでない音')).toEqual({
+      term: 'ダイアトニックでない音',
       word: 'A♭、E♭',
       basis: '計算',
     });
@@ -40,11 +41,11 @@ describe('labelRows', () => {
   it('names the resolution of the slot by where it goes, not by the word again', () => {
     const g7 = { ...fm7, resolution: { basis: 'school', resolution: 'expected' } } as const;
 
-    expect(labelRows(g7).find((row) => row.word === '解決')?.term).toBe('次の枠へ');
+    expect(labelRows(g7).find((row) => row.word === '解決')?.term).toBe('次のコードへ');
   });
 
   it('shows no row for the notes outside the key when the reading has none', () => {
-    expect(labelRows(fm7).map((row) => row.term)).not.toContain('調の外の音');
+    expect(labelRows(fm7).map((row) => row.term)).not.toContain('ダイアトニックでない音');
   });
 
   it('names the members first, from the root, in the order the server gives them', () => {
@@ -60,10 +61,11 @@ describe('variationMarks', () => {
     reading: fm7.reading,
     tensionCautions: { basis: 'school', cautions: [] },
     outOfKey: { basis: 'computation', notes: ['A♭', 'E♭'] },
+    explanation: { mechanism: [], impression: [] },
   };
 
   it('names the notes outside the key after the reading, joined as the detail joins them', () => {
-    expect(variationMarks(variation)).toEqual(['借用和音', '調の外の音 A♭、E♭']);
+    expect(variationMarks(variation)).toEqual(['借用和音', 'ダイアトニックでない音 A♭、E♭']);
   });
 
   it('shows no mark for the notes outside the key when there are none', () => {
@@ -97,7 +99,7 @@ describe('candidateRows', () => {
       roman: { basis: 'computation', numeral: 'I' },
       members: { basis: 'definition', notes: ['C', 'E', 'G'] },
       reading: { ...fm7.reading, kind: 'diatonic', function: 'tonic', modes: [] },
-      explanation: { mechanism: [] },
+      explanation: { mechanism: [], impression: [] },
     };
 
     expect(candidateRows(c)[0]).toEqual({ term: '構成音', word: 'C E G', basis: '定義' });
@@ -112,14 +114,14 @@ describe('footprintRows', () => {
       roman: { basis: 'computation', numeral: 'V7' },
       members: { basis: 'definition', notes: ['G', 'B', 'D', 'F'] },
       reading: { ...fm7.reading, kind: 'diatonic', function: 'dominant', modes: [] },
-      explanation: { mechanism: [] },
+      explanation: { mechanism: [], impression: [] },
       resolution: { basis: 'school', resolution: 'expected' },
     };
     const term = (rows: { term: string }[]) => rows.map((row) => row.term).at(-1);
 
     // The term says where the resolution goes from, so that it is not the word again (#252, D5).
     expect(term(candidateRows(g7))).toBe('末尾から');
-    expect(term(footprintRows(g7))).toBe('前の枠から');
+    expect(term(footprintRows(g7))).toBe('前のコードから');
   });
 });
 
@@ -139,6 +141,7 @@ describe('briefLine and mechanismLines', () => {
         { basis: 'computation', text: '前の和音から、根音が完全 5 度上へ動く。' },
         { basis: 'convention', text: 'クラシックでは、T から D への動きはより少ない。' },
       ],
+      impression: [],
     },
   };
 
@@ -155,7 +158,7 @@ describe('briefLine and mechanismLines', () => {
   });
 
   it('gives no brief and no sentences when the server gives none', () => {
-    const bare = { ...g, explanation: { mechanism: [] } };
+    const bare = { ...g, explanation: { mechanism: [], impression: [] } };
 
     expect(briefLine(bare)).toBeUndefined();
     expect(mechanismLines(bare)).toEqual([]);

@@ -17,6 +17,7 @@ function variationOf(name: string): Variation {
     },
     tensionCautions: { basis: 'school', cautions: [] },
     outOfKey: { basis: 'computation', notes: [] },
+    explanation: { mechanism: [], impression: [] },
   };
 }
 

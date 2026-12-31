@@ -40,10 +40,20 @@ func run(logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
+	associations, err := catalog.LoadAssociations()
+	if err != nil {
+		return err
+	}
+	stocks, err := catalog.LoadStocks()
+	if err != nil {
+		return err
+	}
 
 	srv := &http.Server{
-		Addr:              cfg.Addr,
-		Handler:           httpapi.NewHandler(httpapi.Deps{Logger: logger, Transitions: transitions}),
+		Addr: cfg.Addr,
+		Handler: httpapi.NewHandler(httpapi.Deps{
+			Logger: logger, Transitions: transitions, Associations: associations, Stocks: stocks,
+		}),
 		ReadHeaderTimeout: readHeaderTimeout,
 	}
 

@@ -31,8 +31,8 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * The reading of every slot of a progression
-     * @description Reads the progression in its key and answers with one reading per slot, in the order of the slots. Each label carries the kind of knowledge it rests on (basis). No sentences are returned.
+     * The reading of every slot of a progression, and the stock progressions in it
+     * @description Reads the progression in its key and answers with one reading per slot, in the order of the slots, and the stock progressions found in it (stocks). Each label carries the kind of knowledge it rests on (basis). A slot with a chord carries its explanation: the sentences made from its labels, each with its basis.
      */
     post: operations['readProgression'];
     delete?: never;
@@ -112,7 +112,7 @@ export interface paths {
     put?: never;
     /**
      * The variations of a chord
-     * @description Answers with the variations of the chord in the major key, as query.Variations gives them: the fixed list for the quality of its triad, on the root of the chord and with no bass. The bass of the chord is not looked at.
+     * @description Answers with the variations of the chord in the major key, as query.Variations gives them: the fixed list for the quality of its triad, on the root of the chord and with no bass. The bass of the chord is not looked at. Each variation carries its explanation: the sentences made from its labels, each with its basis.
      */
     post: operations['getVariations'];
     delete?: never;
@@ -165,13 +165,28 @@ export interface components {
       | 'wistful'
       | 'linger';
     /**
-     * @description The kind of knowledge a label rests on.
+     * @description The kind of knowledge a label rests on. association is only that of an impression.
      * @enum {string}
      */
-    Basis: 'definition' | 'computation' | 'school' | 'convention';
+    Basis: 'definition' | 'computation' | 'school' | 'convention' | 'association';
     ProgressionReading: {
       /** @description One reading per slot, in the order of the slots. */
       slots: components['schemas']['SlotReading'][];
+      /** @description The stock progressions found in the progression (docs/architecture/theory-conventions.md, 9), from the left, without overlaps. Empty when there is none. */
+      stocks: components['schemas']['StockLabel'][];
+    };
+    /** @description A run of slots whose chords match a stock progression of the catalogue: by degree and triad, sevenths and tensions not looked at. The name is said without a style (docs/architecture/explanations.md). Its basis is convention. */
+    StockLabel: {
+      basis: components['schemas']['Basis'];
+      /** @description The index of the first slot of the run, in the order of the slots. */
+      first: number;
+      /** @description The index of the last slot of the run; never less than first. */
+      last: number;
+      /** @description The name of the stock progression, as the source writes it. */
+      name: string;
+      /** @description Whether the run matches a variant the source writes out, not the progression itself. */
+      variant: boolean;
+      source: components['schemas']['ImpressionSource'];
     };
     /** @description The labels of one slot, in one of two shapes told apart by content: a slot with a chord, or a slot with no chord (none sounds nothing, unchosen has no chord chosen yet). */
     SlotReading:
@@ -192,6 +207,8 @@ export interface components {
       tensionCautions: components['schemas']['TensionCautionsLabel'];
       outOfKey?: components['schemas']['NotesLabel'];
       roleFit?: components['schemas']['RoleFitLabel'];
+      /** @description The sentences made from the labels of the slot. Its resolution sentence says how the chord of the slot before goes on to this one, as a candidate's does (from the resolution of the slot before); none for the first slot or when the slot before holds no chord. */
+      explanation: components['schemas']['ChordExplanation'];
     };
     /** @description The labels of a slot with no chord: only the role fit, if any. Content is the slot's content as the request gave it. */
     NoChordSlotReading: {
@@ -330,11 +347,37 @@ export interface components {
       brief?: components['schemas']['Sentence'];
       /** @description One sentence for each label that gives one, in this order: reading (the kind and the function), resolution, cadence, rootMotion, commonTones, preference. The other labels give none. Empty when no label gives one. */
       mechanism: components['schemas']['Sentence'][];
+      /** @description The expected impression, apart from the mechanism: one sentence for each entry of the catalogue of associations for the cadence of the candidate, in the order of the catalogue. Empty when the candidate makes no cadence or the cadence has no entry; never a sentence with no entry behind it. */
+      impression: components['schemas']['Impression'][];
     };
-    /** @description A sentence of an explanation and the basis of the label it is made from. It ends in the way docs/architecture/explanations.md (根拠の種類ごとの言い方) allows for its basis. */
+    /** @description The sentences made from the labels of a chord that is not a candidate: the chord of a slot, or a variation (docs/architecture/explanations.md), in Japanese. It has no brief. */
+    ChordExplanation: {
+      /** @description One sentence for each label that gives one, in this order: reading (the kind and the function; the members instead for a chord read as facts only), the resolution from the chord before, cadence, one for each tension caution, outOfKey. A variation has no resolution or cadence. No caution gives no sentence of a caution. Every chord has at least the sentence of its kind or of its members. */
+      mechanism: components['schemas']['Sentence'][];
+      /** @description The expected impression, apart from the mechanism: one sentence for each entry of the catalogue of associations for the cadence of the slot, in the order of the catalogue. Empty when the slot makes no cadence or the cadence has no entry. Always empty for a variation, which has no cadence. */
+      impression: components['schemas']['Impression'][];
+    };
+    /** @description A sentence of an explanation and the basis of the label it is made from. It ends in the way docs/architecture/explanations.md (`Basis` ごとの言い方) allows for its basis. */
     Sentence: {
       basis: components['schemas']['Basis'];
       text: string;
+    };
+    /** @description A sentence of the expected impression (docs/architecture/explanations.md, 連想), said as a tendency within the style of the entry it is made from, with the source of that entry. The sentence is in words of its own, not copied from the source. Its basis is association. */
+    Impression: {
+      basis: components['schemas']['Basis'];
+      text: string;
+      /**
+       * @description The style the source limits the impression to.
+       * @enum {string}
+       */
+      style: 'classical';
+      source: components['schemas']['ImpressionSource'];
+    };
+    /** @description The document the entry of a catalogue comes from, for an impression or a stock progression. */
+    ImpressionSource: {
+      /** Format: uri */
+      url: string;
+      title: string;
     };
     /** @description That the candidate is a branch chosen from the next candidates or from the candidates for a slot to fill (docs/architecture/theory-conventions.md, 8). Absent when the candidate is not a branch. */
     BranchLabel: {
@@ -413,6 +456,7 @@ export interface components {
       reading: components['schemas']['ChordReadingLabel'];
       tensionCautions: components['schemas']['TensionCautionsLabel'];
       outOfKey: components['schemas']['NotesLabel'];
+      explanation: components['schemas']['ChordExplanation'];
     };
     /** @description Note names with their spelling: the members of a chord from the root (definition), or the members outside the scale of the key (computation). A variation's outOfKey is empty when there are none; a slot's is absent instead. */
     NotesLabel: {
@@ -483,7 +527,7 @@ export interface operations {
       };
     };
     responses: {
-      /** @description The readings of the slots. */
+      /** @description The readings of the slots and the stock progressions found. */
       200: {
         headers: {
           [name: string]: unknown;

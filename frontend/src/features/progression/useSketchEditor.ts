@@ -2,6 +2,7 @@ import type { KeyboardEvent } from 'react';
 import { useState } from 'react';
 import type { Progression } from '@/shared/api/client';
 import type { DetailSubject } from './ChordDetail';
+import { spokenBarName } from './progressionText';
 import { labelRows } from './labels';
 import type { PadChord, PaletteGroups, PaletteMode } from './Palette';
 import { arrange } from './Palette';
@@ -9,6 +10,7 @@ import type { LoopPlayback } from './useLoopPlayback';
 import { useNextCandidates } from './useNextCandidates';
 import type { ReadingState } from './useProgressionReading';
 import type { SketchbookState } from './useSketchbook';
+import { isLetterKey } from './keys';
 import type { SlotCandidatesState } from './useSlotCandidates';
 import { useSlotCandidates } from './useSlotCandidates';
 
@@ -31,7 +33,7 @@ export function commandOf(event: KeyboardEvent): KeyCommand | null {
     return null;
   }
   if (event.metaKey || event.ctrlKey) {
-    return event.key.toLowerCase() === 'z' && !event.shiftKey ? { kind: 'undo' } : null;
+    return isLetterKey(event, 'z') && !event.shiftKey ? { kind: 'undo' } : null;
   }
   const digit = Number(event.key);
   if (Number.isInteger(digit) && digit >= 1 && digit <= 7) {
@@ -119,9 +121,18 @@ export function heldFrom(members: string[], before: string[] | null): string[] {
   });
 }
 
-/** What the panel explains: the chord last heard on the palette, else the chord chosen. */
+/** A chord heard to try it: a pad of the palette, or a variation of the chord chosen. */
+export type HeardChord = Pick<PadChord, 'chord' | 'members'> & {
+  explanation: Pick<PadChord['explanation'], 'mechanism' | 'impression'>;
+};
+
+/**
+ * What the panel explains: the chord last heard (a pad or a variation), else
+ * the chord chosen. The chord chosen says what it says as a candidate for its
+ * place when it is one, else what its reading says (#382).
+ */
 export function detailOf(
-  heard: PadChord | null,
+  heard: HeardChord | null,
   index: number | null,
   progression: Progression,
   reading: ReadingState,
@@ -140,25 +151,48 @@ export function detailOf(
       members: heard.members.notes,
       held: heldFrom(heard.members.notes, before),
       sentences: heard.explanation.mechanism,
+      impressions: heard.explanation.impression,
       rows: [],
     };
   }
-  if (index === null) {
-    return null;
-  }
-  const slot = reading.state === 'read' ? reading.reading.slots[index] : undefined;
-  const name = progression.slots[index]?.chord ?? '';
-  // The sentences of the chord where it is: those of the same chord as a candidate for its place.
+  return index === null ? null : chosenOf(index, progression, reading, inPlace);
+}
+
+/**
+ * The sentences of the chord where it is: those of the same chord as a candidate for its
+ * place, which say more (the root motion, the common tones), else those of its reading.
+ */
+function explanationAt(
+  name: string,
+  chord: { explanation: HeardChord['explanation'] } | undefined,
+  inPlace: SlotCandidatesState,
+): HeardChord['explanation'] | undefined {
   const same =
     inPlace.state === 'given'
       ? inPlace.groups.flatMap((g) => g.candidates).find((c) => c.chord.name === name)
       : undefined;
-  const members = slot?.content === 'chord' ? slot.members.notes : [];
+  return same?.explanation ?? chord?.explanation;
+}
+
+/** The chord chosen at the index, as detailOf explains it. */
+function chosenOf(
+  index: number,
+  progression: Progression,
+  reading: ReadingState,
+  inPlace: SlotCandidatesState,
+): DetailSubject {
+  const slot = reading.state === 'read' ? reading.reading.slots[index] : undefined;
+  const slotAt = progression.slots[index];
+  const name = slotAt?.chord ?? '';
+  const chord = slot?.content === 'chord' ? slot : undefined;
+  const explanation = explanationAt(name, chord, inPlace);
+  const members = chord?.members.notes ?? [];
   return {
-    title: `${name}（${index + 1} 番目）`,
+    title: `${slotAt === undefined ? name : spokenBarName(slotAt)}（${index + 1} 番目）`,
     members,
     held: heldFrom(members, soundingAt(index - 1, progression, reading)),
-    sentences: same?.explanation.mechanism ?? null,
+    sentences: explanation?.mechanism ?? null,
+    impressions: explanation?.impression ?? [],
     rows: slot === undefined ? [] : labelRows(slot).filter((r) => r.term !== '構成音'),
   };
 }
@@ -175,19 +209,21 @@ export function useSketchEditor(
   playback: LoopPlayback,
 ) {
   const [selected, setSelected] = useState<number | null>(null);
-  // The pad last heard, with the progression it was heard in: its sentences hold only there.
-  const [heardIn, setHeard] = useState<{ chord: PadChord; in: Progression } | null>(null);
+  // The pad or variation last heard, with the progression it was heard in: its sentences hold
+  // only there.
+  const [heardIn, setHeard] = useState<{ chord: HeardChord; in: Progression } | null>(null);
   const heard = heardIn !== null && heardIn.in === progression ? heardIn.chord : null;
   const { slots } = progression;
   const index = selected !== null && selected < slots.length ? selected : null;
   const next = useNextCandidates(progression);
   const inPlace = useSlotCandidates(progression, index);
   const chosen = index === null ? null : (slots[index]?.chord ?? null);
+  const placed = index === null ? undefined : slots[index];
 
   const mode: PaletteMode =
     index === null
       ? { kind: 'add', at: slots.length }
-      : { kind: 'replace', index, name: chosen ?? '' };
+      : { kind: 'replace', index, name: placed === undefined ? '' : spokenBarName(placed) };
   const given = index === null ? next.candidates : inPlace.candidates;
   const groups: PaletteGroups | null = given.state === 'given' ? given.groups : null;
   // While the answer for the latest change is on its way, the pads shown are the last ones.
@@ -241,6 +277,8 @@ export function useSketchEditor(
     }
     book.removeChord(index);
     setSelected(index > 0 ? index - 1 : null);
+    // Heard in place of the chord taken out, it would come back, put one place off, on undo.
+    setHeard(null);
     return true;
   };
 
@@ -274,7 +312,8 @@ export function useSketchEditor(
       command({ kind: 'remove' });
       select(null);
     },
-    hear: (chord: PadChord) => {
+    /** Plays a pad or a variation where it would go, and explains it in the panel. */
+    hear: (chord: HeardChord) => {
       tryChord(chord.chord.name);
       setHeard({ chord, in: progression });
     },

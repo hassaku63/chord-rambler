@@ -80,6 +80,8 @@ func basisID(b query.Basis) string {
 		return "school"
 	case query.Convention:
 		return "convention"
+	case query.Association:
+		return "association"
 	}
 	return ""
 }

@@ -43,7 +43,7 @@ const keysHint = (page: Page) =>
   page.getByText('Esc で＋を選ぶと、末尾に足すに戻ります。Delete で消します。');
 
 const startHint = (page: Page) =>
-  page.getByText('タイルを押して選ぶと、パレットでそのコードを替えられます。');
+  page.getByText('並べたコードを押して選ぶと、下でそのコードを替えられます。');
 
 test('a sketch starts from a pattern, reads its chords and takes more from the palette', async ({
   page,
@@ -52,7 +52,7 @@ test('a sketch starts from a pattern, reads its chords and takes more from the p
   await expect(page.getByRole('heading', { name: '新しいスケッチ' })).toBeVisible();
   expect(await violations(page)).toEqual([]);
 
-  await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
+  await page.getByRole('button', { name: 'この例で始める （C G Am F）' }).click();
   await expect(tiles(page)).toHaveCount(4);
   await expect(tiles(page).nth(1)).toContainText('V');
   await expect(tiles(page).nth(1)).toContainText('緊張を作る');
@@ -67,7 +67,7 @@ test('a sketch starts from a pattern, reads its chords and takes more from the p
   // Adding, the chords the engine chose for a function carry their mark (#332).
   await expect(pads.getByText(/^[TSD] の代表$/).first()).toBeVisible();
   await pads.getByRole('button', { name: /^G V .*を聴く$/ }).click();
-  await expect(page.getByRole('region', { name: 'しくみ' })).toContainText('ドミナント');
+  await expect(page.getByRole('region', { name: '解説' })).toContainText('ドミナント');
   await expect(tiles(page)).toHaveCount(4);
 
   // The digit 5 takes the fifth chord of the key while the focus is in the editing area.
@@ -82,7 +82,7 @@ test('a chosen chord is put in place, and the sketch copies and comes back after
   page,
 }) => {
   await openSketches(page);
-  await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
+  await page.getByRole('button', { name: 'この例で始める （C G Am F）' }).click();
   await page.getByRole('button', { name: '■ 止める' }).click();
   await expect(startHint(page)).toBeVisible();
   expect(await violations(page)).toEqual([]);
@@ -102,7 +102,7 @@ test('a chosen chord is put in place, and the sketch copies and comes back after
   const pads = await palette(page);
   await expect(page.getByRole('heading', { name: '3 番目の Am を替える' })).toBeVisible();
   await expect(pads.getByText(/の代表$/)).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'しくみ' })).toContainText('構成音 A C E');
+  await expect(page.getByRole('region', { name: '解説' })).toContainText('構成音 A C E');
   await pads.getByRole('button', { name: /^Em を ?替える$/ }).click();
   await expect(tiles(page).nth(2)).toContainText('Em');
   expect(await violations(page)).toEqual([]);
@@ -181,36 +181,36 @@ test('a chosen chord is put in place, and the sketch copies and comes back after
 
 test('the panel marks the notes held from the chord before', async ({ page }) => {
   await openSketches(page);
-  await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
+  await page.getByRole('button', { name: 'この例で始める （C G Am F）' }).click();
   await page.getByRole('button', { name: '■ 止める' }).click();
-  const panel = page.getByRole('region', { name: 'しくみ' });
+  const panel = page.getByRole('region', { name: '解説' });
   const held = panel.locator('.sk-held');
 
   // F after Am: A and C sound in both (#348).
   await tiles(page).nth(3).click();
   await expect(panel).toContainText('構成音');
-  await expect(held).toHaveText(['A（前と同じ）', 'C（前と同じ）']);
-  await expect(panel.getByText('下線は前と同じ')).toBeVisible();
+  await expect(held).toHaveText(['A（共通音）', 'C（共通音）']);
+  await expect(panel.getByText('下線は共通音')).toBeVisible();
   expect(await violations(page)).toEqual([]);
 
   // The first chord has none before it.
   await tiles(page).first().click();
   await expect(panel).toContainText('構成音 C E G');
   await expect(held).toHaveCount(0);
-  await expect(panel.getByText('下線は前と同じ')).toBeHidden();
+  await expect(panel.getByText('下線は共通音')).toBeHidden();
 
   // A pad heard to add follows the last chord: Dm after F holds F and A.
   await page.keyboard.press('Escape');
   const pads = await palette(page);
   await pads.getByRole('button', { name: /^Dm ii .*を聴く$/ }).click();
-  await expect(held).toHaveText(['F（前と同じ）', 'A（前と同じ）']);
+  await expect(held).toHaveText(['F（共通音）', 'A（共通音）']);
 });
 
 test('a typed chord name goes in as the engine writes it, and one it cannot read stays in the field', async ({
   page,
 }) => {
   await openSketches(page);
-  await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
+  await page.getByRole('button', { name: 'この例で始める （C G Am F）' }).click();
   await page.getByRole('button', { name: '■ 止める' }).click();
   const field = page.getByRole('textbox', { name: 'コード名で入れる' });
   const status = page.locator('.sk-typed-note[role="status"]');
@@ -240,9 +240,9 @@ test('a typed chord name goes in as the engine writes it, and one it cannot read
   await expect(tiles(page)).toHaveCount(7);
   await expect(last().locator('.sk-tile-name')).toHaveText('G7(9,13)');
   await last().click();
-  const members = page.getByRole('region', { name: 'しくみ' }).locator('.sk-members > span');
+  const members = page.getByRole('region', { name: '解説' }).locator('.sk-members > span');
   await expect
-    .poll(async () => (await members.textContent())?.replaceAll('（前と同じ）', ''))
+    .poll(async () => (await members.textContent())?.replaceAll('（共通音）', ''))
     .toBe('G B D F A E');
   await page.keyboard.press('Escape');
 
@@ -276,7 +276,7 @@ test('on a narrow screen the chord row stays at the top as a strip while the pal
 }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await openSketches(page);
-  await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
+  await page.getByRole('button', { name: 'この例で始める （C G Am F）' }).click();
   await page.getByRole('button', { name: '■ 止める' }).click();
   const field = page.getByRole('textbox', { name: 'コード名で入れる' });
   for (const chord of ['Dm', 'Em', 'F', 'G', 'C']) {
@@ -304,7 +304,7 @@ test('on a narrow screen the chord row stays at the top as a strip while the pal
   };
 
   // Down the palette, then at its end, the ＋ after nine chords and the heading stay in sight (#342).
-  await page.getByRole('heading', { name: 'キーの外' }).scrollIntoViewIfNeeded();
+  await page.getByRole('heading', { name: 'ダイアトニックでない' }).scrollIntoViewIfNeeded();
   await together('つぎのコード（10 番目に足す）', '＋');
   await field.scrollIntoViewIfNeeded();
   await together('つぎのコード（10 番目に足す）', '＋');
@@ -329,7 +329,7 @@ test('on a narrow screen the chord row stays at the top as a strip while the pal
 test('on a wide screen the chord row shows no strip', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
   await openSketches(page);
-  await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
+  await page.getByRole('button', { name: 'この例で始める （C G Am F）' }).click();
   await page.getByRole('button', { name: '■ 止める' }).click();
   await palette(page);
   await page.getByRole('textbox', { name: 'コード名で入れる' }).scrollIntoViewIfNeeded();
@@ -345,7 +345,7 @@ test.describe('on a touch screen', () => {
     page,
   }) => {
     await openSketches(page);
-    await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).tap();
+    await page.getByRole('button', { name: 'この例で始める （C G Am F）' }).tap();
     await page.getByRole('button', { name: '■ 止める' }).tap();
     await expect(tiles(page)).toHaveCount(4);
 
@@ -364,7 +364,7 @@ test.describe('on a touch screen', () => {
     const y = (box?.y ?? 0) + (box?.height ?? 0) / 2;
     // One tap only hears it: the panel explains Dm and the sketch keeps four chords.
     await page.touchscreen.tap(x, y);
-    await expect(page.getByRole('region', { name: 'しくみ' })).toContainText(
+    await expect(page.getByRole('region', { name: '解説' })).toContainText(
       'Dm（5 番目に足すなら）',
     );
     await expect(tiles(page)).toHaveCount(4);
@@ -380,7 +380,7 @@ test.describe('on a touch screen', () => {
 
 test('with a mouse the way of the keys shows while a tile is chosen', async ({ page }) => {
   await openSketches(page);
-  await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
+  await page.getByRole('button', { name: 'この例で始める （C G Am F）' }).click();
   await tiles(page).nth(2).click();
   await expect(keysHint(page)).toBeVisible();
 });
@@ -389,7 +389,7 @@ for (const width of [360, 768, 1280]) {
   test(`at ${width} px the sketch screen does not scroll sideways`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await openSketches(page);
-    await page.getByRole('button', { name: 'この型で始める （C G Am F）' }).click();
+    await page.getByRole('button', { name: 'この例で始める （C G Am F）' }).click();
     await palette(page);
     const sideways = await page.evaluate(() => {
       const root = document.documentElement;

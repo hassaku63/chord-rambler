@@ -174,12 +174,6 @@
   font-weight: 600;
 }
 
-.sk-workbench {
-  margin-top: 1rem;
-  font-size: 0.8rem;
-  color: var(--color-ink-muted);
-}
-
 /* --- the chain ------------------------------------------------------------------ */
 
 .sk-aside {
@@ -772,6 +766,49 @@
 .sk-sentences li {
   margin: 0.2rem 0;
   max-width: 40em;
+}
+
+/* The stock progressions under the chord row (#405): one quiet line, like the summary above it. */
+.sk-stocks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+}
+
+.sk-stocks-head {
+  color: var(--color-ink-muted);
+}
+
+.sk-stocks ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-stocks li {
+  margin: 0;
+}
+
+.sk-stocks .sk-source {
+  display: inline;
+  margin-left: 0.4rem;
+}
+
+.sk-source {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+}
+
+.sk-source a {
+  color: inherit;
 }
 
 .sk-basis {

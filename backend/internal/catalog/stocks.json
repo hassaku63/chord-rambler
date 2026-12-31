@@ -1,0 +1,35 @@
+{
+  "stocks": [
+    {
+      "name": "50s doo-wop",
+      "sequences": [["I", "vi", "IV", "V"], ["I", "vi", "ii", "V"], ["IV", "V", "I", "vi"]],
+      "grounds": "convention",
+      "source": {
+        "url": "https://openmusictheory.github.io/popRockHarmony-dooWop.html",
+        "title": "Open Music Theory, The \"50s doo-wop\" progression",
+        "version": "a907aa015f7ec54b925ddb070d2d36aecd0dc705"
+      }
+    },
+    {
+      "name": "Singer/Songwriter",
+      "sequences": [["vi", "IV", "I", "V"], ["I", "V", "vi", "IV"], ["IV", "I", "V", "vi"]],
+      "grounds": "convention",
+      "source": {
+        "url": "https://openmusictheory.github.io/popRockHarmony-sscp.html",
+        "title": "Open Music Theory, The Singer/Songwriter chord progression",
+        "version": "a907aa015f7ec54b925ddb070d2d36aecd0dc705"
+      }
+    },
+    {
+      "name": "Pachelbel",
+      "sequences": [["I", "V", "vi", "iii", "IV", "I", "IV", "V"]],
+      "openings": [["I", "V", "vi", "iii"]],
+      "grounds": "convention",
+      "source": {
+        "url": "https://openmusictheory.github.io/popRockHarmony-pachelbel.html",
+        "title": "Open Music Theory, The Pachelbel progression",
+        "version": "a907aa015f7ec54b925ddb070d2d36aecd0dc705"
+      }
+    }
+  ]
+}

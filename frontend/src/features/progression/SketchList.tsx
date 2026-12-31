@@ -38,9 +38,6 @@ export function SketchList({ sketches, active, onOpen, onNew }: SketchListProps)
           ))}
         </ul>
       )}
-      <a className="sk-workbench" href="?workbench">
-        以前の画面（作業台）を開く
-      </a>
     </nav>
   );
 }

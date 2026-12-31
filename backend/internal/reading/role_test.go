@@ -87,6 +87,7 @@ var roleCases = []struct {
 	// 高まり
 	{"高まり: G7", []roled{on(g7, rise)}, 0, reading.RoleFits},
 	{"高まり: Bdim (vii° is dominant)", []roled{on(bdim, rise)}, 0, reading.RoleFits},
+	{"高まり: Bdim7 (vii°7 is dominant)", []roled{on(bdim7, rise)}, 0, reading.RoleFits},
 	{"高まり: C", []roled{on(c, rise)}, 0, reading.RoleMisfits},
 	{"高まり: Gsus4", []roled{on(gsus4, rise)}, 0, reading.RoleMisfits},
 	{"高まり: G6", []roled{on(g6, rise)}, 0, reading.RoleMisfits},
@@ -96,6 +97,7 @@ var roleCases = []struct {
 	// 準備
 	{"準備: F before G", []roled{on(f, prepare), plain(g)}, 0, reading.RoleFits},
 	{"準備: Dm before G7", []roled{on(dm, prepare), plain(g7)}, 0, reading.RoleFits},
+	{"準備: F before Bdim7", []roled{on(f, prepare), plain(bdim7)}, 0, reading.RoleFits},
 	{"準備: F before C", []roled{on(f, prepare), plain(c)}, 0, reading.RoleMisfits},
 	{"準備: C before G", []roled{on(c, prepare), plain(g)}, 0, reading.RoleMisfits},
 	{"準備: F6 before G", []roled{on(f6, prepare), plain(g)}, 0, reading.RoleMisfits},
@@ -132,6 +134,7 @@ var roleCases = []struct {
 		[]roled{plain(c), plain(f), plain(dm), plain(g7), on(c, resolve)}, 4, reading.RoleFits},
 	{"解決: Am after G7", []roled{plain(g7), on(am, resolve)}, 1, reading.RoleMisfits},
 	{"解決: C after Bdim (not V)", []roled{plain(bdim), on(c, resolve)}, 1, reading.RoleMisfits},
+	{"解決: C after Bdim7 (not V)", []roled{plain(bdim7), on(c, resolve)}, 1, reading.RoleMisfits},
 	{"解決: G after D7 (not to I)", []roled{plain(d7), on(g, resolve)}, 1, reading.RoleMisfits},
 	{"解決: C after F", []roled{plain(f), on(c, resolve)}, 1, reading.RoleMisfits},
 	{"解決: G7 after G", []roled{plain(g), on(g7, resolve)}, 1, reading.RoleMisfits},

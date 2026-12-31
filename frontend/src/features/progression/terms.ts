@@ -15,6 +15,15 @@ export const TERMS = {
     computation: '計算',
     school: '流儀',
     convention: '慣習',
+    association: '連想',
+  } satisfies Record<Schemas['Basis'], string>,
+  /** What each basis means, for the hover on its mark (#375, as #377 words them; convention as #441 does). */
+  basisMeaning: {
+    definition: '音の決まりから言えること',
+    computation: '数えて言えること',
+    school: 'このアプリが従う教え方の決まり',
+    convention: 'どれだけ使われるか、定番の進行の名前',
+    association: '出どころが結びつける響きの印象',
   } satisfies Record<Schemas['Basis'], string>,
   kind: {
     'facts-only': null,
@@ -107,7 +116,7 @@ export const TERMS = {
  */
 export function seatmatesWord(seat: string): string {
   const fn = Object.hasOwn(TERMS.function, seat) ? wordFor(TERMS.function, seat) : null;
-  return fn === null ? `ほかの${wordFor(TERMS.kind, seat) ?? seat}` : `ほかの${fn}の和音`;
+  return fn === null ? `ほかの${wordFor(TERMS.kind, seat) ?? seat}` : `ほかの${fn}のコード`;
 }
 
 /** A role, as the contract names it. */
@@ -191,9 +200,9 @@ export function wordFor(table: Readonly<Record<string, string | null>>, id: stri
 /** What a sentence calls a slot: by its chord, or by what kind of empty slot it is. */
 function slotWord(slot: Schemas['Slot']): string {
   if (slot.chord !== undefined) {
-    return `${slot.chord} の枠`;
+    return `${slot.chord} `;
   }
-  return slot.content === 'none' ? '和音なしの枠' : 'まだ選んでいない枠';
+  return slot.content === 'none' ? 'N.C. ' : 'まだ選んでいないコード';
 }
 
 /**
@@ -206,4 +215,22 @@ export function shortenedNotice(slots: readonly Schemas['Slot'][]): string {
   }
   const each = slots.map((slot) => `${slotWord(slot)}を ${slot.beats} 拍に`);
   return `${each.join('、')}縮めました（フレーズをまたぐため）。`;
+}
+
+/**
+ * The hover on a tile's Roman numeral (#394): the numerals write no inversion,
+ * so I6 is a sixth chord, not the first inversion it is in harmonic analysis.
+ * The same words for every tile: the screen does not look at the chord.
+ */
+export const ROMAN_MEANING = 'ローマ数字。転回形は書かない（I6 は 6 の和音）';
+
+/**
+ * The hover on a basis mark: the word, and what it means (#375). It takes the
+ * basis or its word, as the rows carry the word already.
+ */
+export function basisTitle(basisOrWord: string): string {
+  const basis = Object.entries(TERMS.basis).find(([, w]) => w === basisOrWord)?.[0] ?? basisOrWord;
+  const word = wordFor(TERMS.basis, basis) ?? basis;
+  const meaning = wordFor(TERMS.basisMeaning, basis);
+  return meaning === null || meaning === basis ? `根拠: ${word}` : `根拠: ${word}（${meaning}）`;
 }

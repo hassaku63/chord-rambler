@@ -1,4 +1,4 @@
-import { useMenuButton } from './useMenuButton';
+import type { useMenuButton } from './useMenuButton';
 
 /** Keys that do an item from anywhere: shown beside it, and named for assistive tech. */
 export type MenuShortcut = { label: string; keys: string };
@@ -18,10 +18,15 @@ export type SketchMenuItem = {
  * The sketch's less frequent actions behind one button, so that the bar does
  * not grow a button for each (#360, #361).
  */
-export function SketchMenu({ items }: { items: SketchMenuItem[] }) {
-  const { open, id, root, button, close, toggle, onButtonKey, onMenuKey, itemRef } = useMenuButton(
-    items.length,
-  );
+export function SketchMenu({
+  items,
+  menu,
+}: {
+  items: SketchMenuItem[];
+  /** The menu's keys and focus, held by the screen so that other ways in can close it. */
+  menu: ReturnType<typeof useMenuButton>;
+}) {
+  const { open, id, root, button, close, toggle, onButtonKey, onMenuKey, itemRef } = menu;
   return (
     <div className="sk-menu" ref={root}>
       <button

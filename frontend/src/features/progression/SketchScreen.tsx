@@ -9,6 +9,7 @@ import type { Sketch } from './sketchbook';
 import { SketchBar } from './SketchBar';
 import { SketchList } from './SketchList';
 import { Starter } from './Starter';
+import { Stocks } from './Stocks';
 import type { LoopPlayback } from './useLoopPlayback';
 import { useLoopPlayback } from './useLoopPlayback';
 import type { ReadingState } from './useProgressionReading';
@@ -78,6 +79,7 @@ function SketchEditor({ sketch, book, playback, reading, started }: EditorProps)
             area.current?.focus();
           }}
         />
+        <Stocks reading={reading} />
       </div>
       {past && (
         <ChordStrip
@@ -89,11 +91,11 @@ function SketchEditor({ sketch, book, playback, reading, started }: EditorProps)
       )}
       {progression.slots.length === 0 && (
         <p className="sk-hint">
-          下のパレットでコードを押すと聴けます。「足す」か数字キー 1〜7 で並べます。
+          下に並ぶコードを押すと聴けます。「足す」か数字キー 1〜7 で並べます。
         </p>
       )}
       {hinting && (
-        <p className="sk-hint">タイルを押して選ぶと、パレットでそのコードを替えられます。</p>
+        <p className="sk-hint">並べたコードを押して選ぶと、下でそのコードを替えられます。</p>
       )}
       <div className="sk-lower">
         <Palette
@@ -111,11 +113,7 @@ function SketchEditor({ sketch, book, playback, reading, started }: EditorProps)
           <ChordDetail subject={editor.subject} />
           {index !== null && (
             <>
-              <Variations
-                variations={variations}
-                onTry={(chord) => playback.tryIn(index, chord)}
-                onTake={editor.take}
-              />
+              <Variations variations={variations} onTry={editor.hear} onTake={editor.take} />
               {/* Keys only: an input that cannot hover (a touch screen) has no Esc or Delete (#343). */}
               <p className="sk-hint sk-keys">
                 Esc で＋を選ぶと、末尾に足すに戻ります。Delete で消します。

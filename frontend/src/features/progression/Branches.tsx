@@ -77,7 +77,7 @@ export function Branches({ group, label, look = 'tail', busy = false, toolbarRef
                   </span>
                 )}
               </button>
-              {trial && <span className="branch-auditioning">試聴中</span>}
+              {trial && <span className="branch-auditioning">聴いている</span>}
             </span>
           );
         })}

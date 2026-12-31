@@ -10,7 +10,7 @@ function candidate(name: string, numeral: string, kind = 'diatonic', branch = fa
     roman: { basis: 'computation', numeral },
     members: { basis: 'definition', notes: [] },
     reading: { basis: 'school', kind, function: 'none', modes: [], fromParallelMinor: false },
-    explanation: { mechanism: [] },
+    explanation: { mechanism: [], impression: [] },
     ...(branch ? { branch: { basis: 'school', index: 1, seat: kind } } : {}),
   };
 }

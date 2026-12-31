@@ -6,8 +6,7 @@ import type { LoopPlayback } from './useLoopPlayback';
 import { KEYS } from './useProgression';
 import { progressionText } from './progressionText';
 import { SketchMenu } from './SketchMenu';
-import { useCopyShortcut } from './useCopyShortcut';
-import { useCopyText } from './useCopyText';
+import { useSketchCopy } from './useSketchCopy';
 import type { ReadingState } from './useProgressionReading';
 import type { SketchbookState } from './useSketchbook';
 
@@ -121,8 +120,7 @@ function copySentence(state: 'idle' | 'copied' | 'failed', keys: string) {
 export function SketchBar({ sketch, book, playback, reading }: SketchBarProps) {
   const empty = sketch.progression.slots.length === 0;
   const text = progressionText(sketch);
-  const copied = useCopyText(text);
-  const shortcut = useCopyShortcut(!empty, copied.copy);
+  const copied = useSketchCopy(text, empty);
   return (
     <>
       <div className="sk-bar">
@@ -143,14 +141,20 @@ export function SketchBar({ sketch, book, playback, reading }: SketchBarProps) {
         </button>
         <span className="sk-spacer" />
         <SketchMenu
+          menu={copied.menu}
           items={[
             { label: 'スケッチを複製', onSelect: book.duplicate },
-            { label: 'コード進行をコピー', onSelect: copied.copy, disabled: empty, shortcut },
+            {
+              label: 'コード進行をコピー',
+              onSelect: copied.copy,
+              disabled: empty,
+              shortcut: copied.keys,
+            },
             { label: 'スケッチを消す', onSelect: () => book.remove(sketch.id), apart: true },
           ]}
         />
         <p className="sk-copy-note" id="sk-copy-note" role="status">
-          {copySentence(copied.note.state, shortcut.label)}
+          {copySentence(copied.note.state, copied.keys.label)}
         </p>
         {copied.note.state === 'failed' && (
           <textarea
@@ -162,6 +166,8 @@ export function SketchBar({ sketch, book, playback, reading }: SketchBarProps) {
             rows={text.split('\n').length}
             value={copied.note.text}
             onFocus={(e) => e.target.select()}
+            onCopy={copied.onFieldCopy}
+            onKeyDown={copied.onFieldKey}
           />
         )}
       </div>

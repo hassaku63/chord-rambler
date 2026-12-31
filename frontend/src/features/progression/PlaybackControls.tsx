@@ -3,7 +3,7 @@ import type { PlaybackState } from './usePlayback';
 
 type Props = {
   playback: PlaybackState;
-  /** The chosen slot, which "この枠だけ鳴らす" plays, or null. */
+  /** The chosen slot, which "このコードだけ鳴らす" plays, or null. */
   selected: number | null;
 };
 
@@ -36,7 +36,7 @@ export function PlaybackControls({ playback, selected }: Props) {
           }
         }}
       >
-        この枠だけ鳴らす
+        このコードだけ鳴らす
       </button>
       <button type="button" disabled={playing === null} onClick={playback.stop}>
         止める

@@ -11,11 +11,13 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/hassaku63/chord-rambler/backend/internal/catalog"
 	"github.com/hassaku63/chord-rambler/backend/internal/material"
 	"github.com/hassaku63/chord-rambler/backend/internal/notation"
 	"github.com/hassaku63/chord-rambler/backend/internal/progression"
 	"github.com/hassaku63/chord-rambler/backend/internal/query"
 	"github.com/hassaku63/chord-rambler/backend/internal/reading"
+	"github.com/hassaku63/chord-rambler/backend/internal/text"
 )
 
 // progressionBody is the Progression of the contract.
@@ -270,7 +272,18 @@ func decodeSlot(sb slotBody) (progression.Slot, error) {
 // with no chord (none, unchosen) has only the role fit, if any.
 type (
 	progressionReading struct {
-		Slots []slotReading `json:"slots"`
+		Slots  []slotReading `json:"slots"`
+		Stocks []stockLabel  `json:"stocks"`
+	}
+	// stockLabel is the contract's StockLabel: a run of slots that matches a
+	// stock progression, by the indexes of its first and last slots.
+	stockLabel struct {
+		Basis   string           `json:"basis"`
+		First   int              `json:"first"`
+		Last    int              `json:"last"`
+		Name    string           `json:"name"`
+		Variant bool             `json:"variant"`
+		Source  impressionSource `json:"source"`
 	}
 	slotReading struct {
 		Content         string                `json:"content"`
@@ -283,6 +296,7 @@ type (
 		TensionCautions *tensionCautionsLabel `json:"tensionCautions,omitempty"`
 		OutOfKey        *notesLabel           `json:"outOfKey,omitempty"`
 		RoleFit         *roleFitLabel         `json:"roleFit,omitempty"`
+		Explanation     *chordExplanation     `json:"explanation,omitempty"`
 	}
 	chordNameLabel struct {
 		Basis string `json:"basis"`
@@ -329,7 +343,7 @@ func (a *api) readings() http.HandlerFunc {
 			a.writeRequestError(w, err)
 			return
 		}
-		out, err := readProgression(p)
+		out, err := readProgression(p, a.associations, a.stocks)
 		if err != nil {
 			a.logger.Error("reading the progression failed", "error", err)
 			a.writeProblem(w, http.StatusInternalServerError, "")
@@ -352,8 +366,10 @@ func (a *api) writeRequestError(w http.ResponseWriter, err error) {
 	a.writeProblemIn(w, re.status, re.detail, re.slot)
 }
 
-// readProgression calls the engine and writes its answers as labels.
-func readProgression(p progression.Progression) (progressionReading, error) {
+// readProgression calls the engine and writes its answers as labels, with
+// the impressions of the catalogue of associations and the stock progressions
+// of their catalogue found in the progression.
+func readProgression(p progression.Progression, as catalog.Associations, st catalog.Stocks) (progressionReading, error) {
 	read, err := reading.ReadProgression(p)
 	if err != nil {
 		return progressionReading{}, err
@@ -366,7 +382,11 @@ func readProgression(p progression.Progression) (progressionReading, error) {
 	out := progressionReading{Slots: make([]slotReading, len(slots))}
 	for i, s := range slots {
 		if c, ok := s.Content().Chord(); ok {
-			if out.Slots[i], err = chordLabels(c, p.Key(), read[i]); err != nil {
+			var before *reading.SlotReading
+			if i > 0 && read[i-1].HasChord {
+				before = &read[i-1]
+			}
+			if out.Slots[i], err = chordLabels(c, p.Key(), read[i], before, as); err != nil {
 				return progressionReading{}, fmt.Errorf("slot %d: %w", i, err)
 			}
 		}
@@ -375,10 +395,34 @@ func readProgression(p progression.Progression) (progressionReading, error) {
 			out.Slots[i].RoleFit = &roleFitLabel{Basis: basisID(query.School), Fit: id}
 		}
 	}
+	if out.Stocks, err = stocksOf(p, st); err != nil {
+		return progressionReading{}, err
+	}
 	return out, nil
 }
 
-func chordLabels(c material.Chord, key material.Scale, r reading.SlotReading) (slotReading, error) {
+// stocksOf writes the stock progressions found in the progression, an empty
+// list (not null) when there is none.
+func stocksOf(p progression.Progression, st catalog.Stocks) ([]stockLabel, error) {
+	found, err := query.Stocks(p, st)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]stockLabel, len(found))
+	for i, m := range found {
+		out[i] = stockLabel{
+			Basis: basisID(m.Basis), First: m.First, Last: m.Last, Name: m.Name, Variant: m.Variant,
+			Source: impressionSource{URL: m.Source.URL, Title: m.Source.Title},
+		}
+	}
+	return out, nil
+}
+
+// chordLabels writes the labels of the chord c of a slot read as r, and its
+// mechanism. before is the reading of the slot before when it holds a chord,
+// else nil: the mechanism says how that chord goes on to c, as a candidate's
+// does. as gives the impressions of its cadence.
+func chordLabels(c material.Chord, key material.Scale, r reading.SlotReading, before *reading.SlotReading, as catalog.Associations) (slotReading, error) {
 	name, err := chordNameOf(c)
 	if err != nil {
 		return slotReading{}, err
@@ -394,6 +438,19 @@ func chordLabels(c material.Chord, key material.Scale, r reading.SlotReading) (s
 	school := query.School
 	members := query.MembersLabel{Notes: c.Notes()}
 	memberNotes := notesOf(members.Basis(), members.Notes)
+	outOfKey := query.OutOfKey(c, key)
+	labels := text.ChordLabels{
+		Chord:    c,
+		Members:  members,
+		Reading:  query.ReadingLabel{Main: r.Chord.Main},
+		Cadence:  &query.CadenceLabel{Cadence: r.Cadence},
+		Cautions: query.CautionsLabel{Cautions: cautions},
+		OutOfKey: outOfKey,
+	}
+	if before != nil {
+		labels.Resolution = &query.ResolutionLabel{Resolution: before.Resolution}
+	}
+	explanation := chordExplanationOf(labels, as)
 	return slotReading{
 		Chord:           name,
 		Roman:           roman,
@@ -402,7 +459,8 @@ func chordLabels(c material.Chord, key material.Scale, r reading.SlotReading) (s
 		Resolution:      &resolutionLabel{Basis: basisID(school), Resolution: resolutionID(r.Resolution)},
 		Cadence:         &cadenceLabel{Basis: basisID(school), Cadence: cadenceID(r.Cadence)},
 		TensionCautions: tensionCautionsOf(school, cautions),
-		OutOfKey:        outOfKeyOf(query.OutOfKey(c, key)),
+		OutOfKey:        outOfKeyOf(outOfKey),
+		Explanation:     &explanation,
 	}, nil
 }
 

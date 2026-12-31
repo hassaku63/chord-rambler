@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Counts the lines a change touches and enforces the PR size budget (#7):
 #   more than 600 lines: warn (exit 0)    more than 1000 lines: fail (exit 1)
+# It also warns when the change edits the glossary, whose every change waits
+# for the owner's OK (docs/dev/workflow.md, #411): the words of the product
+# come in through it.
 # A line counts once when added and once when removed. Lock files, generated
 # files (*.gen.ts) and files git treats as binary do not count.
 #
@@ -31,6 +34,11 @@ echo "pr-size: $total lines changed against $base (lock files, *.gen.ts and bina
 if [ -n "$counted" ]; then
   echo "pr-size: largest files:"
   printf '%s\n' "$counted" | head -n 5 | awk -F '\t' '{ printf "  %6d  %s\n", $1, $2 }'
+fi
+
+glossary=docs/glossary.md
+if printf '%s\n' "$stat" | awk -F '\t' -v g="$glossary" 'NF == 3 && $3 == g { found = 1 } END { exit !found }'; then
+  echo "::warning::This change edits $glossary. Every change to it, a typo included, waits for the owner's OK (docs/dev/workflow.md)."
 fi
 
 if [ "$total" -gt "$fail_over" ]; then

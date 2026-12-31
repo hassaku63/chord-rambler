@@ -77,6 +77,29 @@ const alone: Pick<Schemas['ChordSlotReading'], 'resolution' | 'cadence' | 'tensi
   tensionCautions: { basis: 'school', cautions: [] },
 };
 
+/** The sentences of the kinds the stand-in server knows, as the server makes them. */
+const KIND: Record<'tonic' | 'subdominant' | 'borrowed', Schemas['Sentence']> = {
+  tonic: { basis: 'school', text: 'ダイアトニックの和音で、トニックとして働き、落ち着く。' },
+  subdominant: {
+    basis: 'school',
+    text: 'ダイアトニックの和音で、サブドミナントとして働き、動き出す。',
+  },
+  borrowed: { basis: 'school', text: '同主短調から借りた和音で、借用和音と呼ぶ。' },
+};
+
+/** The explanation of a chord read alone: the kind, then the notes outside the key, if any. */
+function aloneExplanation(
+  kind: Schemas['Sentence'],
+  outside?: string,
+): Schemas['ChordExplanation'] {
+  return outside === undefined
+    ? { mechanism: [kind], impression: [] }
+    : {
+        mechanism: [kind, { basis: 'computation', text: `${outside} はダイアトニックでない音。` }],
+        impression: [],
+      };
+}
+
 /** The members of each chord the stand-in server knows, from the root, as the contract writes them. */
 const MEMBERS: Record<string, string[]> = {
   C: ['C', 'E', 'G'],
@@ -101,6 +124,7 @@ const known: Record<string, Schemas['ChordSlotReading']> = {
     roman: { basis: 'computation', numeral: 'I' },
     reading: { ...diatonic, function: 'tonic' },
     ...alone,
+    explanation: aloneExplanation(KIND.tonic),
   },
   Dm7: {
     content: 'chord',
@@ -109,6 +133,7 @@ const known: Record<string, Schemas['ChordSlotReading']> = {
     roman: { basis: 'computation', numeral: 'ii7' },
     reading: diatonic,
     ...alone,
+    explanation: aloneExplanation(KIND.subdominant),
   },
   F: {
     content: 'chord',
@@ -117,6 +142,7 @@ const known: Record<string, Schemas['ChordSlotReading']> = {
     roman: { basis: 'computation', numeral: 'IV' },
     reading: diatonic,
     ...alone,
+    explanation: aloneExplanation(KIND.subdominant),
   },
   Fsus4: {
     content: 'chord',
@@ -131,6 +157,7 @@ const known: Record<string, Schemas['ChordSlotReading']> = {
       fromParallelMinor: true,
     },
     ...alone,
+    explanation: aloneExplanation(KIND.borrowed, 'B♭'),
     outOfKey: { basis: 'computation', notes: ['B♭'] },
   },
   Fm: {
@@ -146,6 +173,7 @@ const known: Record<string, Schemas['ChordSlotReading']> = {
       fromParallelMinor: true,
     },
     ...alone,
+    explanation: aloneExplanation(KIND.borrowed, 'A♭'),
     outOfKey: { basis: 'computation', notes: ['A♭'] },
   },
 };
@@ -170,22 +198,25 @@ const EXPLANATIONS: Record<string, Schemas['CandidateExplanation']> = {
     mechanism: [
       { basis: 'school', text: 'ダイアトニックの和音で、サブドミナントとして働き、動き出す。' },
     ],
+    impression: [],
   },
   D7: {
     brief: { basis: 'school', text: 'G へ向かうドミナント' },
     mechanism: [
       { basis: 'school', text: 'G（V）へ向かうドミナントで、セカンダリー・ドミナントと呼ぶ。' },
     ],
+    impression: [],
   },
   Fm: {
     brief: { basis: 'school', text: '同主短調から借りた和音' },
     mechanism: [{ basis: 'school', text: '同主短調から借りた和音で、借用和音と呼ぶ。' }],
+    impression: [],
   },
 };
 
 /** The explanation of a candidate the stand-in server knows; no sentences for any other. */
 function explanationOf(name: string): Schemas['CandidateExplanation'] {
-  return EXPLANATIONS[name] ?? { mechanism: [] };
+  return EXPLANATIONS[name] ?? { mechanism: [], impression: [] };
 }
 
 /** The candidates after the last slot: one in each group, F with its labels after a chord. */
@@ -299,6 +330,7 @@ function variationsOf({ chord }: Schemas['VariationsRequest']): Schemas['Variati
             reading: slot.reading,
             tensionCautions: slot.tensionCautions,
             outOfKey: slot.outOfKey ?? { basis: 'computation', notes: [] },
+            explanation: slot.explanation,
           },
         ];
   });
@@ -342,7 +374,7 @@ function readingsOf(progression: Schemas['Progression']): Schemas['ProgressionRe
     }
     slots.push(reading);
   }
-  return { slots };
+  return { slots, stocks: [] };
 }
 
 /** How the stand-in server answers each route unless a test says otherwise. */

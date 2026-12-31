@@ -25,7 +25,7 @@ function answerOf(name: string): SlotCandidatesAnswer {
     chord: { basis: 'definition', name },
     roman: { basis: 'computation', numeral: 'IV' },
     members: { basis: 'definition', notes: [] },
-    explanation: { mechanism: [] },
+    explanation: { mechanism: [], impression: [] },
     reading: {
       basis: 'school',
       kind: 'diatonic',

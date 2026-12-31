@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/hassaku63/chord-rambler/backend/internal/catalog"
 	"github.com/hassaku63/chord-rambler/backend/internal/material"
 	"github.com/hassaku63/chord-rambler/backend/internal/progression"
 	"github.com/hassaku63/chord-rambler/backend/internal/query"
@@ -52,8 +53,27 @@ type (
 	// explanation is the contract's CandidateExplanation: the sentences text
 	// makes from the labels of a candidate.
 	explanation struct {
-		Brief     *sentence  `json:"brief,omitempty"`
-		Mechanism []sentence `json:"mechanism"`
+		Brief      *sentence    `json:"brief,omitempty"`
+		Mechanism  []sentence   `json:"mechanism"`
+		Impression []impression `json:"impression"`
+	}
+	// chordExplanation is the contract's ChordExplanation: the sentences text
+	// makes from the labels of a slot's chord or of a variation.
+	chordExplanation struct {
+		Mechanism  []sentence   `json:"mechanism"`
+		Impression []impression `json:"impression"`
+	}
+	// impression is the contract's Impression: a sentence of the expected
+	// impression, with the style and the source of its entry.
+	impression struct {
+		Basis  string           `json:"basis"`
+		Text   string           `json:"text"`
+		Style  string           `json:"style"`
+		Source impressionSource `json:"source"`
+	}
+	impressionSource struct {
+		URL   string `json:"url"`
+		Title string `json:"title"`
 	}
 	sentence struct {
 		Basis string `json:"basis"`
@@ -164,7 +184,7 @@ func (a *api) nextCandidates() http.HandlerFunc {
 		out := groupsResponse[candidateLabels]{Groups: make([]candidateGroup[candidateLabels], 0, len(groups))}
 		for _, g := range groups {
 			cg, err := groupOf(g.Kind, g.Candidates, func(c query.Candidate) (candidateLabels, error) {
-				return labelsOf(c, marks[c.Chord])
+				return labelsOf(c, marks[c.Chord], a.associations)
 			})
 			if err != nil {
 				return groupsResponse[candidateLabels]{}, err
@@ -195,7 +215,7 @@ func (a *api) slotCandidates() http.HandlerFunc {
 		out := groupsResponse[slotCandidateLabels]{Groups: make([]candidateGroup[slotCandidateLabels], 0, len(groups))}
 		for _, g := range groups {
 			cg, err := groupOf(g.Kind, g.Candidates, func(c query.SlotCandidate) (slotCandidateLabels, error) {
-				return slotLabelsOf(c, marks[c.Chord])
+				return slotLabelsOf(c, marks[c.Chord], a.associations)
 			})
 			if err != nil {
 				return groupsResponse[slotCandidateLabels]{}, err
@@ -260,7 +280,7 @@ func slotBranchMarksOf(p progression.Progression, i int, groups []query.SlotCand
 // labelsOf writes the labels of a candidate and the explanation text makes of
 // them. The numeral is written from the candidate's position. mark is the
 // branch mark when the candidate is a branch.
-func labelsOf(c query.Candidate, mark *branchLabel) (candidateLabels, error) {
+func labelsOf(c query.Candidate, mark *branchLabel, as catalog.Associations) (candidateLabels, error) {
 	name, err := chordNameOf(c.Chord)
 	if err != nil {
 		return candidateLabels{}, err
@@ -277,7 +297,7 @@ func labelsOf(c query.Candidate, mark *branchLabel) (candidateLabels, error) {
 		Resolution:  resolutionOf(c.Resolution),
 		Cadence:     cadenceOf(c.Cadence),
 		Branch:      mark,
-		Explanation: explanationOf(c),
+		Explanation: explanationOf(c, as),
 	}
 	if l := c.RootMotion; l != nil {
 		out.RootMotion = &rootMotionLabel{Basis: basisID(l.Basis()), Interval: l.Interval.String()}
@@ -296,8 +316,8 @@ func labelsOf(c query.Candidate, mark *branchLabel) (candidateLabels, error) {
 
 // slotLabelsOf writes the labels of a candidate for a slot to fill. mark is
 // the branch mark when the candidate is a branch.
-func slotLabelsOf(c query.SlotCandidate, mark *branchLabel) (slotCandidateLabels, error) {
-	base, err := labelsOf(c.Candidate, mark)
+func slotLabelsOf(c query.SlotCandidate, mark *branchLabel, as catalog.Associations) (slotCandidateLabels, error) {
+	base, err := labelsOf(c.Candidate, mark, as)
 	if err != nil {
 		return slotCandidateLabels{}, err
 	}
@@ -330,18 +350,45 @@ func cadenceOf(l *query.CadenceLabel) *cadenceLabel {
 	return &cadenceLabel{Basis: basisID(l.Basis()), Cadence: cadenceID(l.Cadence)}
 }
 
-// explanationOf writes the brief and the mechanism of a candidate, as text
-// makes them from its labels. The mechanism is an empty list, not null, when
-// no label gives a sentence.
-func explanationOf(c query.Candidate) explanation {
+// explanationOf writes the brief, the mechanism and the impressions of a
+// candidate, as text makes them from its labels and the catalogue of
+// associations. The mechanism and the impressions are empty lists, not null,
+// when nothing gives a sentence.
+func explanationOf(c query.Candidate, as catalog.Associations) explanation {
 	ss := text.Mechanism(c)
-	out := explanation{Mechanism: make([]sentence, 0, len(ss))}
+	out := explanation{Mechanism: make([]sentence, 0, len(ss)), Impression: impressionsOf(c.Cadence, as)}
 	for _, s := range ss {
 		out.Mechanism = append(out.Mechanism, sentenceOf(s))
 	}
 	if s, ok := text.Brief(c); ok {
 		b := sentenceOf(s)
 		out.Brief = &b
+	}
+	return out
+}
+
+// chordExplanationOf writes the mechanism and the impressions of a chord that
+// is not a candidate, always as lists.
+func chordExplanationOf(l text.ChordLabels, as catalog.Associations) chordExplanation {
+	ss := text.ChordMechanism(l)
+	out := chordExplanation{Mechanism: make([]sentence, 0, len(ss)), Impression: impressionsOf(l.Cadence, as)}
+	for _, s := range ss {
+		out.Mechanism = append(out.Mechanism, sentenceOf(s))
+	}
+	return out
+}
+
+// impressionsOf writes the impressions of a cadence, always as a list.
+func impressionsOf(l *query.CadenceLabel, as catalog.Associations) []impression {
+	is := text.Impressions(l, as)
+	out := make([]impression, 0, len(is))
+	for _, i := range is {
+		out = append(out, impression{
+			Basis:  basisID(i.Basis),
+			Text:   i.Text,
+			Style:  styleID(i.Style),
+			Source: impressionSource{URL: i.Source.URL, Title: i.Source.Title},
+		})
 	}
 	return out
 }

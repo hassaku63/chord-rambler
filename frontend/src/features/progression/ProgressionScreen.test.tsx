@@ -6,8 +6,8 @@ import { marksLine } from '@/test/marks';
 import { ProgressionScreen } from './ProgressionScreen';
 
 function addChord(name: string) {
-  fireEvent.change(screen.getByRole('textbox', { name: '和音名' }), { target: { value: name } });
-  fireEvent.click(screen.getByRole('button', { name: '枠を足す' }));
+  fireEvent.change(screen.getByRole('textbox', { name: 'コード名' }), { target: { value: name } });
+  fireEvent.click(screen.getByRole('button', { name: 'コードを足す' }));
 }
 
 describe('ProgressionScreen', () => {
@@ -23,9 +23,9 @@ describe('ProgressionScreen', () => {
     expect(
       within(screen.getByRole('complementary')).getByRole('heading', { level: 2 }),
     ).toHaveTextContent('始まり');
-    expect(screen.getByText('枠はまだありません。')).toBeInTheDocument();
+    expect(screen.getByText('コードはまだありません。')).toBeInTheDocument();
     addChord('C');
-    expect(screen.queryByText('枠はまだありません。')).not.toBeInTheDocument();
+    expect(screen.queryByText('コードはまだありません。')).not.toBeInTheDocument();
   });
 
   it('shows the chord name and the Roman numeral on the card of an added chord', async () => {
@@ -51,10 +51,9 @@ describe('ProgressionScreen', () => {
       'slot 1: cannot read the chord name "Hm"',
     );
     const cards = within(screen.getByRole('list', { name: '進行' })).getAllByRole('listitem');
-    expect(cards.map((card) => within(card).queryByText('この枠を読めません') !== null)).toEqual([
-      false,
-      true,
-    ]);
+    expect(
+      cards.map((card) => within(card).queryByText('このコードを読めません') !== null),
+    ).toEqual([false, true]);
   });
 
   it('shows the labels of the chosen slot, its members first, with the kind of knowledge each rests on', async () => {
@@ -64,13 +63,13 @@ describe('ProgressionScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Fm iv 借用和音' }));
 
-    const detail = screen.getByRole('region', { name: 'Fm（iv） の札' });
+    const detail = screen.getByRole('region', { name: 'Fm（iv） の解説' });
     const text = (el: HTMLElement) => el.textContent;
     expect(within(detail).getAllByRole('term').map(text)).toEqual([
       '構成音',
       '種別',
-      '借り先',
-      '調の外の音',
+      '借用元',
+      'ダイアトニックでない音',
     ]);
     expect(within(detail).getAllByRole('definition').map(text)).toEqual([
       'F A♭ C 〔定義〕',
@@ -82,25 +81,25 @@ describe('ProgressionScreen', () => {
 
   it('adds empty slots, changes a length and removes a slot', () => {
     render(<ProgressionScreen />);
-    fireEvent.click(screen.getByRole('button', { name: '和音なしの枠を足す' }));
-    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいない枠を足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'N.C. を足す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいないコードを足す' }));
 
     const [firstLength] = screen.getAllByRole('combobox', { name: '長さ' });
     fireEvent.change(firstLength ?? document.body, { target: { value: '2' } });
-    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいない の枠を消す' }));
+    fireEvent.click(screen.getByRole('button', { name: 'まだ選んでいない を消す' }));
 
     const [card, ...rest] = within(screen.getByRole('list', { name: '進行' })).getAllByRole(
       'listitem',
     );
     expect(rest).toEqual([]);
-    expect(card).toHaveTextContent('和音なし');
+    expect(card).toHaveTextContent('N.C.');
     expect(screen.getByRole('combobox', { name: '長さ' })).toHaveValue('2');
   });
 
   it('sends the key chosen with the progression', () => {
     render(<ProgressionScreen />);
 
-    fireEvent.change(screen.getByRole('combobox', { name: '調' }), { target: { value: 'B♭' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'キー' }), { target: { value: 'B♭' } });
 
     expect(fetch).toHaveBeenCalledWith(
       '/api/v1/progressions/readings',
@@ -140,7 +139,7 @@ describe('ProgressionScreen', () => {
     render(<ProgressionScreen createAudioContext={audio.create} />);
     addChord('Dm7');
     addChord('Fm');
-    const playSlot = screen.getByRole('button', { name: 'この枠だけ鳴らす' });
+    const playSlot = screen.getByRole('button', { name: 'このコードだけ鳴らす' });
     const stop = screen.getByRole('button', { name: '止める' });
     await within(screen.getByRole('list', { name: '進行' })).findByText('iv');
     expect(playSlot).toBeDisabled();
@@ -179,14 +178,14 @@ describe('ProgressionScreen', () => {
       '機能',
       '根音の動き',
       '共通音',
-      '好み',
+      'よく使われるか',
     ]);
     const definitions = within(f).getAllByRole('definition').map(text);
     expect(definitions[0]).toBe('F A C 〔定義〕');
     expect(definitions.at(-1)).toBe(
       'サブドミナント → サブドミナント、クラシックでは、より少ない 〔慣習〕',
     );
-    // The detail (詳しい札) holds the sentences of its mechanism, as the server writes them.
+    // The detail (詳しい解説) holds the sentences of its mechanism, as the server writes them.
     const sentence = within(f).getByText(
       'ダイアトニックの和音で、サブドミナントとして働き、動き出す。',
     );
@@ -288,7 +287,7 @@ describe('ProgressionScreen', () => {
     // In the strip: the branches have an F of their own.
     const strip = screen.getByRole('list', { name: '進行' });
     fireEvent.click(await within(strip).findByRole('button', { name: /^F IV/ }));
-    const list = await screen.findByRole('list', { name: 'F の変形' });
+    const list = await screen.findByRole('list', { name: 'F のコードタイプを変える' });
     expect(within(list).getByRole('button', { name: 'F' })).toHaveAttribute('aria-pressed', 'true');
 
     fireEvent.click(within(list).getByRole('button', { name: 'Fsus4' }));
@@ -297,7 +296,7 @@ describe('ProgressionScreen', () => {
     expect(await within(card).findByText('Fsus4')).toBeInTheDocument();
     expect(within(card).getByRole('combobox', { name: '長さ' })).toHaveValue('2');
     // The list still comes from F, the chord the slot was added with.
-    const again = await screen.findByRole('list', { name: 'F の変形' });
+    const again = await screen.findByRole('list', { name: 'F のコードタイプを変える' });
     expect(within(again).getByRole('button', { name: 'Fsus4' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -311,11 +310,11 @@ describe('ProgressionScreen', () => {
     const strip = screen.getByRole('list', { name: '進行' });
     fireEvent.click(await within(strip).findByRole('button', { name: /^F IV/ }));
 
-    const list = await screen.findByRole('list', { name: 'F の変形' });
+    const list = await screen.findByRole('list', { name: 'F のコードタイプを変える' });
     const text = (el: HTMLElement) => el.textContent;
     expect(within(list).getAllByRole('listitem').map(text)).toEqual([
       'F ダイアトニック S',
-      'Fsus4 借用和音 調の外の音 B♭',
+      'Fsus4 借用和音 ダイアトニックでない音 B♭',
     ]);
     expect(within(list).getAllByRole('button').map(text)).toEqual(['F', 'Fsus4']);
   });
@@ -325,7 +324,7 @@ describe('ProgressionScreen', () => {
     addChord('Fsus4');
 
     // The card's name grows with its reading's labels once the reading comes.
-    fireEvent.click(await screen.findByRole('button', { name: /^Fsus4(?! の枠を消す)/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Fsus4(?! を消す)/ }));
 
     await waitFor(() =>
       expect(fetch).toHaveBeenCalledWith(
@@ -335,7 +334,7 @@ describe('ProgressionScreen', () => {
     );
     // Let the refusal come in.
     await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
-    expect(screen.queryByRole('list', { name: /の変形/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: /のコードタイプを変える/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
@@ -343,7 +342,7 @@ describe('ProgressionScreen', () => {
     const audio = fakeAudio();
     render(<ProgressionScreen createAudioContext={audio.create} />);
     addChord('Dm7');
-    const trial = await screen.findByRole('button', { name: 'F を試聴する' });
+    const trial = await screen.findByRole('button', { name: 'F を聴く' });
 
     fireEvent.click(trial);
 
@@ -354,13 +353,13 @@ describe('ProgressionScreen', () => {
     const f = within(screen.getByRole('list', { name: 'ダイアトニックの候補' })).getByRole(
       'listitem',
     );
-    expect(within(f).getByText('試聴中')).toBeInTheDocument();
+    expect(within(f).getByText('聴いている')).toBeInTheDocument();
     expect(f).toHaveAttribute('aria-current', 'true');
 
     fireEvent.click(trial);
 
     expect(trial).toHaveAttribute('aria-pressed', 'false');
-    expect(within(f).queryByText('試聴中')).not.toBeInTheDocument();
+    expect(within(f).queryByText('聴いている')).not.toBeInTheDocument();
     expect(f).not.toHaveAttribute('aria-current');
   });
 

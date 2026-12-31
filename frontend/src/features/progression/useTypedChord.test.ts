@@ -18,8 +18,9 @@ function readingOf(name: string): ReadingAnswer {
     resolution: { basis: 'computation', resolution: 'none' },
     cadence: { basis: 'school', cadence: 'none' },
     tensionCautions: { basis: 'school', cautions: [] },
+    explanation: { mechanism: [], impression: [] },
   };
-  return { ok: true, reading: { slots: [slot] } };
+  return { ok: true, reading: { slots: [slot], stocks: [] } };
 }
 
 const refused: ReadingAnswer = {

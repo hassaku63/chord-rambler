@@ -29,8 +29,8 @@ for (const width of [360, 768, 1280]) {
     });
     expect(sideways.scroll).toBeLessThanOrEqual(sideways.client);
 
-    await expectWithin(page.getByRole('combobox', { name: '調' }), width);
-    await expectWithin(page.getByRole('textbox', { name: '和音名' }), width);
+    await expectWithin(page.getByRole('combobox', { name: 'キー' }), width);
+    await expectWithin(page.getByRole('textbox', { name: 'コード名' }), width);
     await expectWithin(page.getByRole('group', { name: '再生' }), width);
     await expectWithin(page.getByRole('button', { name: '進行を鳴らす', exact: true }), width);
     await expectWithin(candidates.getByRole('button', { name: 'G7 を足す', exact: true }), width);
@@ -49,7 +49,7 @@ test('at 1280 by 800 the canvas, the strip and the context panel show together',
   await strip(page)
     .getByRole('button', { name: /^Am vi\b/ })
     .click();
-  await expect(page.getByRole('list', { name: /変形/ })).toBeVisible();
+  await expect(page.getByRole('list', { name: /コードタイプを変える/ })).toBeVisible();
 
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   expect(height).toBeLessThanOrEqual(800);

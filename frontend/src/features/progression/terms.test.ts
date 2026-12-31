@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { components } from '@/shared/api/schema.gen';
 import {
+  basisTitle,
   ROLE_GROUPS,
   TERMS,
   rootMotionWord,
@@ -16,7 +17,7 @@ type Preference = Schemas['PreferenceLabel'];
 // Every enumeration of the readings in docs/api/openapi.yaml, written out. The
 // type checks below fail when the contract (through schema.gen.ts) adds a value
 // that is missing here.
-const basis = ['definition', 'computation', 'school', 'convention'] as const;
+const basis = ['definition', 'computation', 'school', 'convention', 'association'] as const;
 const kind = ['facts-only', 'diatonic', 'borrowed', 'secondary-dominant'] as const;
 const fn = ['none', 'tonic', 'subdominant', 'dominant'] as const;
 const mode = [
@@ -163,7 +164,7 @@ describe('shortenedNotice', () => {
     {
       name: 'a slot with a chord',
       slots: [{ chord: 'G', beats: 2 }],
-      want: 'G の枠を 2 拍に縮めました（フレーズをまたぐため）。',
+      want: 'G を 2 拍に縮めました（フレーズをまたぐため）。',
     },
     {
       name: 'several slots, empty ones among them',
@@ -172,7 +173,7 @@ describe('shortenedNotice', () => {
         { content: 'none' as const, beats: 1 },
         { content: 'unchosen' as const, beats: 12 },
       ],
-      want: 'Am の枠を 4 拍に、和音なしの枠を 1 拍に、まだ選んでいない枠を 12 拍に縮めました（フレーズをまたぐため）。',
+      want: 'Am を 4 拍に、N.C. を 1 拍に、まだ選んでいないコードを 12 拍に縮めました（フレーズをまたぐため）。',
     },
   ])('tells in one sentence which slots were shortened: $name', ({ slots, want }) => {
     expect(shortenedNotice(slots)).toBe(want);
@@ -181,11 +182,24 @@ describe('shortenedNotice', () => {
 
 describe('seatmatesWord', () => {
   it('names the other chords of a seat by its function or its kind', () => {
-    expect(seatmatesWord('tonic')).toBe('ほかのトニックの和音');
-    expect(seatmatesWord('subdominant')).toBe('ほかのサブドミナントの和音');
-    expect(seatmatesWord('dominant')).toBe('ほかのドミナントの和音');
+    expect(seatmatesWord('tonic')).toBe('ほかのトニックのコード');
+    expect(seatmatesWord('subdominant')).toBe('ほかのサブドミナントのコード');
+    expect(seatmatesWord('dominant')).toBe('ほかのドミナントのコード');
     expect(seatmatesWord('secondary-dominant')).toBe('ほかのセカンダリー・ドミナント');
     expect(seatmatesWord('borrowed')).toBe('ほかの借用和音');
     expect(seatmatesWord('modal')).toBe('ほかのmodal');
+  });
+});
+
+describe('basisTitle', () => {
+  it.each([
+    ['school', '根拠: 流儀（このアプリが従う教え方の決まり）'],
+    ['definition', '根拠: 定義（音の決まりから言えること）'],
+    ['computation', '根拠: 計算（数えて言えること）'],
+    ['convention', '根拠: 慣習（どれだけ使われるか、定番の進行の名前）'],
+    ['unknown', '根拠: unknown'],
+    ['流儀', '根拠: 流儀（このアプリが従う教え方の決まり）'],
+  ])('says what %s means (#375)', (basis, want) => {
+    expect(basisTitle(basis)).toBe(want);
   });
 });

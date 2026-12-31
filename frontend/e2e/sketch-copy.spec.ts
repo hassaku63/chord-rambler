@@ -126,6 +126,25 @@ test('the menu copies the progression as text, and shows it to copy by hand when
     await field.evaluate((el: HTMLTextAreaElement) => el.selectionEnd - el.selectionStart),
   ).toBe((await field.inputValue()).length);
   expect(await violations(page)).toEqual([]);
+
+  // Copying from the field by hand puts it away and says so; the focus goes back to the menu (#366).
+  const byHand = await field.inputValue();
+  await field.press('ControlOrMeta+c');
+  await expect(field).toBeHidden();
+  await expect(note).toHaveText('コピーしました');
+  await expect(menuButton).toBeFocused();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(byHand);
+  expect(await violations(page)).toEqual([]);
+
+  // Esc puts it away too, saying nothing.
+  await menuButton.click();
+  await page.getByRole('menuitem', { name: 'コード進行をコピー' }).click();
+  await expect(field).toBeFocused();
+  await field.press('Escape');
+  await expect(field).toBeHidden();
+  await expect(note).toBeEmpty();
+  await expect(menuButton).toBeFocused();
+  expect(await violations(page)).toEqual([]);
 });
 
 test('a sketch with no chords cannot copy its progression', async ({ page }) => {
@@ -154,6 +173,19 @@ test('the menu throws the sketch away as the button did, and it comes back', asy
   await expect(tiles(page)).toHaveCount(9);
 });
 
+test('a rest is written N.C. on its tile, as in the copied text, and read out with its plain word', async ({
+  page,
+}) => {
+  await seedSketch(page);
+  await openSketches(page);
+  const rest = tiles(page).nth(6);
+  await expect(rest.locator('.sk-tile-name')).toHaveText('N.C.（休み）');
+  await expect(rest).toHaveAccessibleName(/^7 番目 N\.C\. ?（休み）/);
+  await expect(rest.locator('.sk-tile-name .sk-sr')).toHaveText('（休み）');
+  await rest.click();
+  await expect(page.getByRole('button', { name: '7 番目の N.C.（休み） を消す' })).toBeVisible();
+});
+
 test('the copy keys copy the progression while nothing is chosen, and copy a field as ever', async ({
   page,
   context,
@@ -173,6 +205,20 @@ test('the copy keys copy the progression while nothing is chosen, and copy a fie
   await page.keyboard.press('Control+c');
   await expect(note).toHaveText('コピーしました');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(COPIED);
+  // With the menu closed, the focus stays where it was.
+  await expect(tiles(page).nth(1)).toBeFocused();
+
+  // With the menu open, the keys copy and close it, as choosing the item does (#366).
+  const menuButton = page.getByRole('button', { name: 'スケッチの操作' });
+  await menuButton.click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await page.keyboard.press('Control+c');
+  await expect(page.getByRole('menu')).toBeHidden();
+  await expect(menuButton).toBeFocused();
+  await expect(note).toHaveText('コピーしました');
+  // The second tile is still chosen; the keys of the editing area work from it.
+  await expect(tiles(page).nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await tiles(page).nth(1).focus();
 
   // In a field the keys copy what is chosen there, not the progression.
   await page.keyboard.press('Delete');
