@@ -67,10 +67,15 @@ type Branch struct {
 //
 // The basis of the choice is School.
 func Branches(p progression.Progression, groups []CandidateGroup) ([]Branch, error) {
-	excluded, err := excludedVariations(p)
+	excluded, err := excludedVariationsBefore(p, p.Len())
 	if err != nil {
 		return nil, err
 	}
+	return chooseBranches(groups, excluded), nil
+}
+
+// chooseBranches is Branches given the set of chords already excluded.
+func chooseBranches(groups []CandidateGroup, excluded map[material.Chord]struct{}) []Branch {
 	var diatonic, secondary, borrowed []indexedCandidate
 	order := 0
 	for _, g := range groups {
@@ -119,7 +124,7 @@ func Branches(p progression.Progression, groups []CandidateGroup) ([]Branch, err
 	for i := range out {
 		out[i].Index = i + 1
 	}
-	return out, nil
+	return out
 }
 
 type seatRep struct {
@@ -198,14 +203,16 @@ func sortSeatsByOrder(seats []seatRep) {
 	}
 }
 
-// excludedVariations returns the set of chords that are variations of the
-// last slot's chord. An empty set means nothing is excluded.
-func excludedVariations(p progression.Progression) (map[material.Chord]struct{}, error) {
+// excludedVariationsBefore returns the set of chords that are variations of
+// the chord in the slot before index i. An empty set means nothing is
+// excluded: i is 0, the slot before holds no chord, or that chord has no
+// list of variations.
+func excludedVariationsBefore(p progression.Progression, i int) (map[material.Chord]struct{}, error) {
 	out := make(map[material.Chord]struct{})
-	if p.Len() == 0 {
+	if i <= 0 {
 		return out, nil
 	}
-	last, ok := p.Slots()[p.Len()-1].Content().Chord()
+	last, ok := p.Slots()[i-1].Content().Chord()
 	if !ok {
 		return out, nil
 	}
